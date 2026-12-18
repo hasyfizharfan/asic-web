@@ -9,10 +9,8 @@
 <form action="{{ route('api.register') }}" method="POST" data-asic-api-form data-success-redirect="{{ route('auth.participant.login') }}" class="mt-5 grid gap-x-4 gap-y-3 sm:grid-cols-2">
     @csrf
     <p data-form-error role="alert" class="hidden rounded-lg bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container sm:col-span-2"></p>
-    <label class="block text-sm font-semibold">{{ $R['full_name'] }}
-        <input name="full_name" required maxlength="150" autocomplete="name" placeholder="{{ $R['full_name_ph'] }}" class="mt-1 w-full">
-    </label>
-    <label class="block text-sm font-semibold">{{ __('asic-auth.email_label') }}
+    <x-form.name-with-titles />
+    <label class="block text-sm font-semibold sm:col-span-2">{{ __('asic-auth.email_label') }}
         <input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="nama@institusi.ac.id" class="mt-1 w-full">
     </label>
     <label class="block text-sm font-semibold">{{ __('asic-auth.country_label') }}

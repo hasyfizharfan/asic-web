@@ -7,7 +7,7 @@
     <form class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6" @submit.prevent="saveProfile($event)">
         @csrf
         <div class="grid gap-4 sm:grid-cols-2">
-        @foreach(['prefix', 'first_name', 'last_name', 'job_title', 'institution', 'phone', 'passport_no', 'country', 'city', 'postcode', 'address'] as $field)
+        @foreach(['prefix', 'first_name', 'last_name', 'suffix', 'job_title', 'institution', 'phone', 'passport_no', 'country', 'city', 'postcode', 'address'] as $field)
             <div class="{{ in_array($field, ['address'], true) ? 'sm:col-span-2' : '' }}">
                 <label class="block text-sm font-semibold">{{ $t['fields'][$field] }}
                 @if($field === 'country')

@@ -150,7 +150,7 @@ return [
             'current_password' => 'Kata sandi saat ini', 'new_password' => 'Kata sandi baru', 'confirm_password' => 'Konfirmasi kata sandi baru', 'update_password' => 'Perbarui kata sandi',
             'profile_saved' => 'Profil diperbarui.', 'profile_failed' => 'Profil gagal diperbarui.', 'password_saved' => 'Kata sandi diperbarui.', 'password_failed' => 'Kata sandi gagal diperbarui.',
             'country_note' => 'Negara menentukan mata uang tagihan (Indonesia: IDR, negara lain: USD) untuk pendaftaran berikutnya.',
-            'fields' => ['prefix' => 'Gelar', 'first_name' => 'Nama depan', 'last_name' => 'Nama belakang', 'passport_no' => 'Nomor paspor', 'job_title' => 'Jabatan', 'phone' => 'Telepon', 'institution' => 'Institusi', 'address' => 'Alamat', 'city' => 'Kota', 'country' => 'Negara', 'postcode' => 'Kode pos'],
+            'fields' => ['prefix' => 'Gelar depan (cth. Prof. Dr.)', 'first_name' => 'Nama depan', 'last_name' => 'Nama belakang', 'suffix' => 'Gelar belakang (cth. S.P., M.Si., PhD)', 'passport_no' => 'Nomor paspor', 'job_title' => 'Jabatan', 'phone' => 'Telepon', 'institution' => 'Institusi', 'address' => 'Alamat', 'city' => 'Kota', 'country' => 'Negara', 'postcode' => 'Kode pos'],
         ],
         'documents' => [
             'title' => 'Dokumen', 'heading' => 'Dokumen terbit', 'subtitle' => 'Dokumen hanya tersedia untuk pendaftaran yang Anda miliki.', 'loading' => 'Memuat dokumen…',

@@ -362,6 +362,45 @@ window.asicLoadUniversities = () => {
 const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
 
 if (window.Alpine) {
+    // Permintaan panitia (Des 2026): pisahkan gelar depan / nama / gelar belakang dari satu kolom.
+    // Aturan sama dengan App\Support\PersonName (daftar gelar dikirim dari server lewat rules).
+    window.asicSplitName = (full, rules) => {
+        const key = (w) => w.replace(/[.,]/g, '').toLowerCase();
+        const upper = (w) => (w.match(/\p{Lu}/gu) || []).length;
+        const isPrefix = (w) => rules.prefixes.includes(key(w));
+        const isSuffix = (w) => {
+            const k = key(w);
+            if (rules.suffixes.includes(k)) return w.includes('.') || upper(w) >= 2 || ['jr', 'sr'].includes(k);
+            return /^(?:[A-Z][a-z]{0,3}\.){1,3}(?:[A-Z][a-z]{0,4}\.?)?$/u.test(w) && w.includes('.') && k.length <= 6 && w.length > 2;
+        };
+        let text = String(full || '').replace(/\s+/g, ' ').trim();
+        const suffixParts = [];
+        const comma = text.indexOf(',');
+        if (comma >= 0) { suffixParts.push(text.slice(comma + 1).trim()); text = text.slice(0, comma).trim(); }
+        const words = text === '' ? [] : text.split(' ');
+        const prefix = [];
+        while (words.length > 1 && isPrefix(words[0])) prefix.push(words.shift());
+        const tail = [];
+        while (words.length > 1 && isSuffix(words[words.length - 1])) tail.unshift(words.pop());
+        if (tail.length) suffixParts.unshift(tail.join(' '));
+        const strip = (v) => v.replace(/^[\s,]+|[\s,]+$/g, '');
+        const suffix = strip(suffixParts.filter((p) => strip(p) !== '').join(', '));
+        return { prefix: prefix.join(' '), given: words.join(' '), suffix };
+    };
+
+    window.Alpine.data('nameSplitter', (rules) => ({
+        full: '', prefix: '', given: '', suffix: '', confirmed: false,
+        resplit() {
+            const parts = window.asicSplitName(this.full, rules);
+            this.prefix = parts.prefix; this.given = parts.given; this.suffix = parts.suffix; this.confirmed = false;
+        },
+        preview() {
+            const name = [this.prefix, this.given].map((v) => (v || '').trim()).filter(Boolean).join(' ');
+            const suffix = (this.suffix || '').replace(/^[\s,]+|[\s,]+$/g, '');
+            return suffix ? `${name}, ${suffix}` : name;
+        },
+    }));
+
     window.Alpine.data('institutionPicker', (countryField, initial) => ({
         q: initial || '',
         list: [],

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PersonName;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -56,6 +57,7 @@ class Participant extends Model
         'prefix',
         'first_name',
         'last_name',
+        'suffix',
         'passport_no',
         'job_title',
         'phone',
@@ -96,12 +98,10 @@ class Participant extends Model
     }
 
     /**
-     * Accessor untuk mendapatkan nama lengkap beserta sapaan (prefix).
+     * Nama lengkap beserta gelar depan dan belakang, dipakai di semua dokumen.
      */
     public function getFullNameAttribute(): string
     {
-        $parts = array_filter([$this->prefix, $this->first_name, $this->last_name]);
-
-        return implode(' ', $parts);
+        return PersonName::format($this->prefix, $this->first_name, $this->last_name, $this->suffix);
     }
 }

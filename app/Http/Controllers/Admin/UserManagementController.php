@@ -11,6 +11,7 @@ use App\Models\Participant;
 use App\Models\Role;
 use App\Models\UserAccount;
 use App\Support\PermissionMatrix;
+use App\Support\PersonName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -231,6 +232,8 @@ class UserManagementController extends Controller
                 rawPrefix: $validated['prefix'] ?? null,
                 rawFirstName: $validated['first_name'] ?? null,
                 rawLastName: $validated['last_name'] ?? null,
+                rawSuffix: $validated['suffix'] ?? null,
+                rawGiven: $validated['name_given'] ?? null,
                 fallback: explode('@', $validated['email'])[0]
             );
 
@@ -239,6 +242,7 @@ class UserManagementController extends Controller
                 'prefix' => $parsedName['prefix'],
                 'first_name' => $parsedName['first_name'],
                 'last_name' => $parsedName['last_name'],
+                'suffix' => $parsedName['suffix'],
                 'passport_no' => $validated['nip'] ?? $validated['passport_no'] ?? null,
                 'job_title' => $validated['job_title'] ?? null,
                 'phone' => $validated['phone'] ?? null,
@@ -411,6 +415,8 @@ class UserManagementController extends Controller
                 rawPrefix: $validated['prefix'] ?? null,
                 rawFirstName: $validated['first_name'] ?? null,
                 rawLastName: $validated['last_name'] ?? null,
+                rawSuffix: $validated['suffix'] ?? null,
+                rawGiven: $validated['name_given'] ?? null,
                 fallback: explode('@', $validated['email'])[0]
             );
 
@@ -418,6 +424,7 @@ class UserManagementController extends Controller
                 'prefix' => $parsedName['prefix'],
                 'first_name' => $parsedName['first_name'],
                 'last_name' => $parsedName['last_name'],
+                'suffix' => $parsedName['suffix'],
                 'passport_no' => $validated['nip'] ?? $validated['passport_no'] ?? null,
                 'job_title' => $validated['job_title'] ?? null,
                 'phone' => $validated['phone'] ?? null,
@@ -836,52 +843,10 @@ class UserManagementController extends Controller
         ?string $rawPrefix = null,
         ?string $rawFirstName = null,
         ?string $rawLastName = null,
-        string $fallback = ''
+        string $fallback = '',
+        ?string $rawSuffix = null,
+        ?string $rawGiven = null
     ): array {
-        if ($rawFirstName !== null) {
-            return [
-                'prefix' => $rawPrefix ? substr(trim($rawPrefix), 0, 10) : null,
-                'first_name' => substr(trim($rawFirstName), 0, 50),
-                'last_name' => $rawLastName ? substr(trim($rawLastName), 0, 50) : null,
-            ];
-        }
-
-        $name = trim($rawName ?? '');
-        if ($name === '') {
-            return [
-                'prefix' => null,
-                'first_name' => substr($fallback, 0, 50),
-                'last_name' => null,
-            ];
-        }
-
-        $prefix = null;
-        $commonPrefixes = [
-            'Prof. Dr. Ir.', 'Prof. Dr.', 'Prof.', 'Dr. Ir.', 'Dr.', 'Ir.',
-            'Drs.', 'Dra.', 'Mr.', 'Ms.', 'Mrs.', 'Assoc. Prof.', 'Asst. Prof.',
-        ];
-
-        foreach ($commonPrefixes as $p) {
-            if (stripos($name, $p) === 0) {
-                $prefix = substr($p, 0, 10);
-                $name = trim(substr($name, strlen($p)));
-                break;
-            }
-        }
-
-        if ($rawPrefix) {
-            $prefix = substr(trim($rawPrefix), 0, 10);
-        }
-
-        $words = preg_split('/\s+/', $name);
-        $firstName = $words[0] ?? $fallback;
-        array_shift($words);
-        $lastName = ! empty($words) ? implode(' ', $words) : null;
-
-        return [
-            'prefix' => $prefix,
-            'first_name' => substr($firstName, 0, 50),
-            'last_name' => $lastName ? substr($lastName, 0, 50) : null,
-        ];
+        return PersonName::toColumns($rawName, $rawPrefix, $rawGiven, $rawSuffix, $rawFirstName, $rawLastName, $fallback);
     }
 }

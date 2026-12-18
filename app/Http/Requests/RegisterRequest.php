@@ -53,8 +53,12 @@ class RegisterRequest extends FormRequest
             'full_name' => ['required', 'string', 'max:150'],
             'name' => ['nullable', 'string', 'max:150'],
             'first_name' => ['nullable', 'string', 'max:50'],
-            'last_name' => ['nullable', 'string', 'max:50'],
-            'prefix' => ['nullable', 'string', 'max:10'],
+            'last_name' => ['nullable', 'string', 'max:100'],
+            'prefix' => ['nullable', 'string', 'max:50'],
+            // Hasil pemisahan nama yang sudah dikonfirmasi peserta di formulir (gelar depan / nama / gelar belakang).
+            'name_given' => ['nullable', 'string', 'max:150'],
+            'suffix' => ['nullable', 'string', 'max:100'],
+            'name_confirmed' => ['exclude_without:name_given', 'accepted'],
 
             // Email institusi / universitas
             'email' => ['required', 'string', 'email', 'max:100', 'unique:user_account,email'],
@@ -102,8 +106,8 @@ class RegisterRequest extends FormRequest
             'full_name.max' => 'Nama lengkap maksimal 150 karakter.',
             'name.max' => 'Nama lengkap maksimal 150 karakter.',
             'first_name.max' => 'Nama depan maksimal 50 karakter.',
-            'last_name.max' => 'Nama belakang maksimal 50 karakter.',
-            'prefix.max' => 'Gelar/sapaan (prefix) maksimal 10 karakter.',
+            'last_name.max' => 'Nama belakang maksimal 100 karakter.',
+            'prefix.max' => 'Gelar depan maksimal 50 karakter.',
             'affiliation.max' => 'Nama afiliasi/institusi maksimal 150 karakter.',
             'institution.max' => 'Nama institusi maksimal 150 karakter.',
             'agree_terms.required' => __('asic-content.validation.agree_terms', ['edition' => config('asic.edition').' ASIC']),

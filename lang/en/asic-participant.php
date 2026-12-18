@@ -150,7 +150,7 @@ return [
             'current_password' => 'Current password', 'new_password' => 'New password', 'confirm_password' => 'Confirm new password', 'update_password' => 'Update password',
             'profile_saved' => 'Profile updated.', 'profile_failed' => 'Failed to update the profile.', 'password_saved' => 'Password updated.', 'password_failed' => 'Failed to update the password.',
             'country_note' => 'Your country determines the billing currency (Indonesia: IDR, other countries: USD) for future registrations.',
-            'fields' => ['prefix' => 'Title', 'first_name' => 'First name', 'last_name' => 'Last name', 'passport_no' => 'Passport number', 'job_title' => 'Position', 'phone' => 'Phone', 'institution' => 'Institution', 'address' => 'Address', 'city' => 'City', 'country' => 'Country', 'postcode' => 'Postcode'],
+            'fields' => ['prefix' => 'Title before name (e.g. Prof. Dr.)', 'first_name' => 'First name', 'last_name' => 'Last name', 'suffix' => 'Title after name (e.g. S.P., M.Si., PhD)', 'passport_no' => 'Passport number', 'job_title' => 'Position', 'phone' => 'Phone', 'institution' => 'Institution', 'address' => 'Address', 'city' => 'City', 'country' => 'Country', 'postcode' => 'Postcode'],
         ],
         'documents' => [
             'title' => 'Documents', 'heading' => 'Issued documents', 'subtitle' => 'Documents are only available for registrations you own.', 'loading' => 'Loading documents…',

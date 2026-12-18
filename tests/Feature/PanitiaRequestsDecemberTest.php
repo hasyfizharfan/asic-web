@@ -2,14 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\DocumentTemplateController;
 use App\Models\Participant;
 use App\Models\Role;
 use App\Models\UserAccount;
-use App\Http\Controllers\DocumentTemplateController;
 use App\Services\DocumentRenderer;
 use App\Support\Countries;
 use App\Support\FeeLabel;
 use App\Support\MailGuard;
+use App\Support\PersonName;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsAsicFixtures;
 use Tests\TestCase;
@@ -102,5 +103,44 @@ class PanitiaRequestsDecemberTest extends TestCase
         $cert = $renderer->html('Sertifikat', ['certificate_lang' => 'id'] + DocumentTemplateController::sampleContext('001/CERT'));
         $this->assertStringContainsString('CERTIFICATE', $cert);
         $this->assertStringNotContainsString('SERTIFIKAT', $cert);
+    }
+
+    public function test_name_splitter_separates_titles(): void
+    {
+        $this->assertSame(['prefix' => 'Prof. Dr. Ir.', 'given' => 'Ahmad Fauzi', 'suffix' => 'S.P., M.Si.'], PersonName::split('Prof. Dr. Ir. Ahmad Fauzi, S.P., M.Si.'));
+        $this->assertSame(['prefix' => null, 'given' => 'John Smith', 'suffix' => 'PhD'], PersonName::split('John Smith PhD'));
+        $this->assertSame(['prefix' => null, 'given' => 'Jack Ma', 'suffix' => null], PersonName::split('Jack Ma'));
+        $this->assertSame(['prefix' => null, 'given' => 'Budi', 'suffix' => null], PersonName::split('Budi'));
+        $this->assertSame('Dr. Rina Wulandari, M.Si.', PersonName::format('Dr.', 'Rina', 'Wulandari', 'M.Si.'));
+    }
+
+    public function test_register_splits_full_name_into_titles(): void
+    {
+        $this->postJson('/api/register', $this->registerPayload(['full_name' => 'Prof. Dr. Ahmad Fauzi Rahman, S.P., M.Si.']))->assertCreated();
+        $p = UserAccount::where('email', 'calon@example.test')->first()->participant;
+        $this->assertSame(['Prof. Dr.', 'Ahmad', 'Fauzi Rahman', 'S.P., M.Si.'], [$p->prefix, $p->first_name, $p->last_name, $p->suffix]);
+        $this->assertSame('Prof. Dr. Ahmad Fauzi Rahman, S.P., M.Si.', $p->full_name);
+    }
+
+    public function test_register_uses_confirmed_split_from_form(): void
+    {
+        $base = $this->registerPayload(['full_name' => 'Ir Siti Aminah MP', 'prefix' => 'Ir.', 'name_given' => 'Siti Aminah', 'suffix' => 'M.P.']);
+        $this->postJson('/api/register', $base)->assertUnprocessable()->assertJsonValidationErrors('name_confirmed');
+        $this->postJson('/api/register', $base + ['name_confirmed' => '1'])->assertCreated();
+        $this->assertSame('Ir. Siti Aminah, M.P.', UserAccount::where('email', 'calon@example.test')->first()->participant->full_name);
+    }
+
+    public function test_register_page_shows_name_confirmation(): void
+    {
+        $this->get(route('auth.participant.register'))->assertOk()
+            ->assertSee('nameSplitter', false)->assertSee('name="name_confirmed"', false)->assertSee('name="suffix"', false);
+    }
+
+    public function test_profile_can_edit_title_after_name(): void
+    {
+        $user = $this->user(Role::ROLE_PESERTA, 'gelar');
+        Participant::create(['id_user' => $user->id_user, 'first_name' => 'Rina', 'country' => 'Indonesia']);
+        $this->actingAs($user, 'sanctum')->putJson('/api/me/profile', ['prefix' => 'Prof. Dr. Ir.', 'first_name' => 'Rina', 'last_name' => 'Wulandari', 'suffix' => 'S.P., M.Si., Ph.D.', 'country' => 'Indonesia'])->assertOk()
+            ->assertJsonPath('data.participant.full_name', 'Prof. Dr. Ir. Rina Wulandari, S.P., M.Si., Ph.D.');
     }
 }

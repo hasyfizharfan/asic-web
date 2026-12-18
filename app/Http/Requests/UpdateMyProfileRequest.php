@@ -17,8 +17,8 @@ class UpdateMyProfileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'prefix' => ['nullable', 'string', 'max:10'], 'first_name' => ['required', 'string', 'max:50'],
-            'last_name' => ['nullable', 'string', 'max:50'], 'passport_no' => ['nullable', 'string', 'max:50'],
+            'prefix' => ['nullable', 'string', 'max:50'], 'first_name' => ['required', 'string', 'max:50'],
+            'last_name' => ['nullable', 'string', 'max:100'], 'suffix' => ['nullable', 'string', 'max:100'], 'passport_no' => ['nullable', 'string', 'max:50'],
             'job_title' => ['nullable', 'string', 'max:100'], 'phone' => ['nullable', 'string', 'max:20'],
             'institution' => ['nullable', 'string', 'max:150'], 'address' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'], 'country' => ['nullable', 'string', 'max:100', function (string $attribute, mixed $value, Closure $fail): void {

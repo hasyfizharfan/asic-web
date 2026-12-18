@@ -14,7 +14,7 @@ class MyProfileResource extends JsonResource
             'participant' => $this->participant ? [
                 'id_participant' => $this->participant->id_participant,
                 'prefix' => $this->participant->prefix, 'first_name' => $this->participant->first_name,
-                'last_name' => $this->participant->last_name, 'full_name' => $this->participant->full_name,
+                'last_name' => $this->participant->last_name, 'suffix' => $this->participant->suffix, 'full_name' => $this->participant->full_name,
                 'passport_no' => $this->participant->passport_no, 'job_title' => $this->participant->job_title,
                 'phone' => $this->participant->phone, 'institution' => $this->participant->institution,
                 'address' => $this->participant->address, 'city' => $this->participant->city,
