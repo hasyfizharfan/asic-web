@@ -351,6 +351,58 @@ document.querySelectorAll('form[data-asic-logout]').forEach((form) => {
     });
 });
 
+// Daftar universitas sedunia (public/data/universities.json, [nama, kode negara]); dimuat sekali saat isian institusi difokus.
+let universitiesPromise = null;
+window.asicLoadUniversities = () => {
+    universitiesPromise ??= fetch('/data/universities.json')
+        .then((response) => (response.ok ? response.json() : []))
+        .catch(() => []);
+    return universitiesPromise;
+};
+const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+
+if (window.Alpine) {
+    window.Alpine.data('institutionPicker', (countryField, initial) => ({
+        q: initial || '',
+        list: [],
+        open: false,
+        active: -1,
+        async load() {
+            if (!this.list.length) this.list = await window.asicLoadUniversities();
+        },
+        countryCode() {
+            const select = this.$root.closest('form')?.querySelector(`[name="${countryField}"]`);
+            return select?.selectedOptions?.[0]?.dataset?.code || null;
+        },
+        countryName(code) {
+            try { return regionNames ? regionNames.of(code) : code; } catch { return code; }
+        },
+        get results() {
+            const words = this.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            if (!this.list.length || words.join('').length < 2) return [];
+            const code = this.countryCode();
+            const hits = this.list.filter(([name]) => {
+                const lower = name.toLowerCase();
+                return words.every((word) => lower.includes(word));
+            });
+            hits.sort((a, b) => Number(b[1] === code) - Number(a[1] === code));
+            return hits.slice(0, 8);
+        },
+        move(step) {
+            const count = this.results.length;
+            if (!count) return;
+            this.open = true;
+            this.active = (this.active + step + count) % count;
+        },
+        pick(university) {
+            if (!university) return;
+            this.q = university[0];
+            this.open = false;
+            this.active = -1;
+        },
+    }));
+}
+
 // Start Alpine safely only if not already started
 if (!window._alpineStarted && window.Alpine) {
     window._alpineStarted = true;

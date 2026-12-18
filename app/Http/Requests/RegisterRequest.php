@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Countries;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -44,7 +46,8 @@ class RegisterRequest extends FormRequest
             // Kategori delegasi & kewarganegaraan dari radio button UI
             'delegate_category' => ['nullable', 'string', 'max:50'],
             'nationality' => ['nullable', 'string', 'max:50'],
-            'country' => ['nullable', 'string', 'max:100'],
+            // Negara dari daftar baku (permintaan panitia Des 2026); menentukan mata uang tagihan.
+            'country' => ['nullable', 'string', Rule::in(Countries::names())],
 
             // Nama: Mendukung input single 'full_name' / 'name' dari UI maupun 'first_name' / 'last_name' terpisah
             'full_name' => ['required', 'string', 'max:150'],

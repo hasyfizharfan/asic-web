@@ -460,3 +460,5 @@ body {
     .act-btn:hover { background: #e6f4ea; border-color: #168348; }
     .act-btn .material-symbols-outlined { font-size: 16px; }
 }
+
+[x-cloak] { display: none !important; }

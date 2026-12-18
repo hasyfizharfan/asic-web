@@ -15,16 +15,16 @@
     <label class="block text-sm font-semibold">{{ __('asic-auth.email_label') }}
         <input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="nama@institusi.ac.id" class="mt-1 w-full">
     </label>
+    <label class="block text-sm font-semibold">{{ __('asic-auth.country_label') }}
+        <x-form.country-select name="country" value="Indonesia" required aria-describedby="country-help" />
+    </label>
+    <p id="country-help" class="flex items-end gap-2 pb-2.5 text-xs leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">payments</span>{{ __('asic-auth.country_help') }}</p>
     <label class="block text-sm font-semibold">{{ $R['affiliation'] }}
-        <input name="affiliation" maxlength="150" autocomplete="organization" placeholder="{{ $R['affiliation_ph'] }}" class="mt-1 w-full">
+        <x-form.institution-input name="affiliation" :placeholder="$R['affiliation_ph']" />
     </label>
     <label class="block text-sm font-semibold">{{ $R['phone'] }}
         <input name="phone" maxlength="20" autocomplete="tel" placeholder="+62 812…" class="mt-1 w-full">
     </label>
-    <label class="block text-sm font-semibold">{{ __('asic-auth.country_label') }}
-        <input name="country" required maxlength="100" value="Indonesia" autocomplete="country-name" aria-describedby="country-help" class="mt-1 w-full">
-    </label>
-    <p id="country-help" class="flex items-end gap-2 pb-2.5 text-xs leading-snug text-on-surface-variant"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">payments</span>{{ __('asic-auth.country_help') }}</p>
     <label class="block text-sm font-semibold">{{ __('asic-auth.password_label') }}
         <input name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="{{ $R['password_ph'] }}" class="mt-1 w-full">
     </label>

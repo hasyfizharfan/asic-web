@@ -9,7 +9,15 @@
         <div class="grid gap-4 sm:grid-cols-2">
         @foreach(['prefix', 'first_name', 'last_name', 'job_title', 'institution', 'phone', 'passport_no', 'country', 'city', 'postcode', 'address'] as $field)
             <div class="{{ in_array($field, ['address'], true) ? 'sm:col-span-2' : '' }}">
-                <label class="block text-sm font-semibold">{{ $t['fields'][$field] }}<input name="{{ $field }}" value="{{ old($field, $participant?->{$field}) }}" class="mt-1.5 block w-full"></label>
+                <label class="block text-sm font-semibold">{{ $t['fields'][$field] }}
+                @if($field === 'country')
+                    <x-form.country-select name="country" :value="$participant?->country" class="mt-1.5 block w-full" />
+                @elseif($field === 'institution')
+                    <x-form.institution-input name="institution" :value="$participant?->institution" class="mt-1.5 block w-full" />
+                @else
+                    <input name="{{ $field }}" value="{{ old($field, $participant?->{$field}) }}" class="mt-1.5 block w-full">
+                @endif
+                </label>
                 <p x-show="fieldErrors['{{ $field }}']" x-text="fieldErrors['{{ $field }}']?.[0]" class="mt-1 text-sm text-error"></p>
             </div>
         @endforeach
