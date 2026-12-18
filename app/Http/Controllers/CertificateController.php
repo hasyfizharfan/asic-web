@@ -8,7 +8,6 @@ use App\Models\Registration;
 use App\Services\CertificateEligibility;
 use App\Services\DocumentService;
 use App\Support\Audit;
-use App\Support\Currency;
 use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -49,7 +48,7 @@ class CertificateController extends Controller
                 return response()->json(['success' => false, 'message' => __('asic-documents.certificate.not_eligible'), 'data' => $result], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
             $document = $this->documents->issue($registration, 'Sertifikat', [
-                'certificate_lang' => Currency::forParticipant($registration->participant) === Currency::IDR ? 'id' : 'en',
+                'certificate_lang' => 'en',
             ]);
             Audit::log('certificate.issued', 'issued_document', $document->id_document, null, ['id_registration' => $registration->id_registration]);
         }

@@ -5,7 +5,11 @@ namespace Tests\Feature;
 use App\Models\Participant;
 use App\Models\Role;
 use App\Models\UserAccount;
+use App\Http\Controllers\DocumentTemplateController;
+use App\Services\DocumentRenderer;
 use App\Support\Countries;
+use App\Support\FeeLabel;
+use App\Support\MailGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\BuildsAsicFixtures;
 use Tests\TestCase;
@@ -69,5 +73,34 @@ class PanitiaRequestsDecemberTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('country');
         $this->actingAs($user, 'sanctum')->putJson('/api/me/profile', ['country' => 'Japan'] + $payload)->assertOk();
         $this->assertSame('Japan', UserAccount::find($user->id_user)->participant->country);
+    }
+
+    public function test_emails_are_english_for_every_country(): void
+    {
+        $this->assertSame('en', MailGuard::localeForCountry('Indonesia'));
+        $this->assertSame('en', MailGuard::localeForCountry('Malaysia'));
+    }
+
+    public function test_fee_labels_are_english_including_legacy_rows(): void
+    {
+        $this->assertSame('Registration Fee – Regular (Onsite)', FeeLabel::registration('Regular', 'Luring'));
+        $this->assertSame('Registration Fee – Student (Online)', FeeLabel::english('Biaya Registrasi Student (Daring)'));
+        $this->assertSame('Publication: Proceedings', FeeLabel::english('Publikasi: Prosiding'));
+        $this->assertSame('Publication: None', FeeLabel::english('Publikasi: Tidak'));
+        $this->assertSame('Discount', FeeLabel::english('Potongan Harga'));
+        $this->assertSame('Add-on: Field trip', FeeLabel::english('Add-on: Field trip'));
+    }
+
+    public function test_receipt_and_certificate_have_no_indonesian_labels(): void
+    {
+        $renderer = app(DocumentRenderer::class);
+        $receipt = $renderer->html('Receipt', DocumentTemplateController::sampleContext('052/SM/4th ASIC/2027'));
+        $this->assertStringContainsString('Received From', $receipt);
+        foreach (['Kuitansi', 'Sudah terima', 'Banyaknya Uang', 'Untuk Pembayaran'] as $id) {
+            $this->assertStringNotContainsString($id, $receipt);
+        }
+        $cert = $renderer->html('Sertifikat', ['certificate_lang' => 'id'] + DocumentTemplateController::sampleContext('001/CERT'));
+        $this->assertStringContainsString('CERTIFICATE', $cert);
+        $this->assertStringNotContainsString('SERTIFIKAT', $cert);
     }
 }

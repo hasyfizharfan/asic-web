@@ -1,8 +1,7 @@
-{{-- KF-27: sertifikat A4 landscape, dua bahasa. Bahasa utama Indonesia untuk peserta dari Indonesia, Inggris selain itu.
+{{-- KF-27: sertifikat A4 landscape. Permintaan panitia (Des 2026): seluruh dokumen berbahasa Inggris untuk semua peserta.
      Seluruh isi berasal dari data registrasi/event; tidak ada teks karangan di luar label. --}}
 @php
-    $primary = ($certificate_lang ?? 'id') === 'en' ? 'en' : 'id';
-    $secondary = $primary === 'id' ? 'en' : 'id';
+    $primary = 'en';
     $l = fn (string $key, string $loc) => __('asic-documents.certificate.pdf.'.$key, [], $loc);
     $role = fn (string $loc) => __('asic-documents.certificate.roles.'.($participation_type ?? 'Listener'), [], $loc);
 @endphp
@@ -27,19 +26,18 @@
 </style>
 </head>
 <body>
-@if(! empty($sample))<div class="sample-note">Pratinjau format dokumen · data peserta pada pratinjau ini bukan data sungguhan</div>@endif
+@if(! empty($sample))<div class="sample-note">Document format preview · the participant data shown here is not real</div>@endif
 <div class="frame">
     <p class="line" style="font-weight: bold;">{{ $letterhead['title'] ?? $event_name }}</p>
     <p class="title">{{ $l('title', $primary) }}</p>
-    <p class="sub">{{ $l('title', $secondary) }}</p>
-    <p class="line">{{ $l('awarded', $primary) }} <span class="muted">/ {{ $l('awarded', $secondary) }}</span></p>
+    <p class="line">{{ $l('awarded', $primary) }}</p>
     <p class="name">{{ $name }}</p>
-    <p class="line">{{ $l('as', $primary) }} <strong>{{ $role($primary) }}</strong> <span class="muted">/ {{ $l('as', $secondary) }} {{ $role($secondary) }}</span></p>
+    <p class="line">{{ $l('as', $primary) }} <strong>{{ $role($primary) }}</strong></p>
     @if(! empty($is_presenter) && ! empty($abstract_title))
-        <p class="line">{{ $l('paper', $primary) }} <span class="muted">/ {{ $l('paper', $secondary) }}</span></p>
+        <p class="line">{{ $l('paper', $primary) }}</p>
         <p class="line"><em>"{{ $abstract_title }}"</em></p>
     @endif
-    <p class="line">{{ $l('at', $primary) }} <span class="muted">/ {{ $l('at', $secondary) }}</span></p>
+    <p class="line">{{ $l('at', $primary) }}</p>
     <p class="event">{{ $event_name }}</p>
     @if(! empty($event_theme))<p class="line"><em>{{ $event_theme }}</em></p>@endif
     <p class="line">{{ collect([$event_dates ?? null, $event_location ?? null])->filter()->implode(' · ') }}</p>
@@ -51,6 +49,6 @@
         <p class="muted">{{ $signer['title'] ?? '' }}</p>
     </div>
 </div>
-<div class="number">{{ $l('number', $primary) }} / {{ $l('number', $secondary) }}: {{ $nomor }}</div>
+<div class="number">{{ $l('number', $primary) }}: {{ $nomor }}</div>
 </body>
 </html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Reset Kata Sandi</title></head>
+<html lang="en">
+<head><meta charset="UTF-8"><title>Reset Password</title></head>
 <body>
-    <h1>Reset Kata Sandi</h1>
-    <p>Kami menerima permintaan untuk mengatur ulang kata sandi akun ASIC Anda.</p>
-    <p><a href="{{ $resetUrl }}">Atur ulang kata sandi</a></p>
-    <p>Tautan ini berlaku selama {{ $expiresInMinutes }} menit. Jika Anda tidak meminta reset, abaikan email ini.</p>
+    <h1>Reset Password</h1>
+    <p>We received a request to reset the password of your ASIC account.</p>
+    <p><a href="{{ $resetUrl }}">Reset my password</a></p>
+    <p>This link is valid for {{ $expiresInMinutes }} minutes. If you did not request a password reset, please ignore this email.</p>
 </body>
 </html>

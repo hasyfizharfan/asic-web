@@ -188,7 +188,7 @@ class DocumentTemplateController extends Controller
             'participation_type' => 'Oral Presenter', 'abstract_title' => 'Effect of Biochar on Shallot Growth in Lowland Peat Soil', 'presentation_method' => 'Oral',
             'review_notes' => 'The topic is outside the scope of the conference.', 'invoice_nomor' => '001/INV/4th ASIC/'.now()->format('Y'),
             'invoice_due' => now()->addWeek()->toDateString(), 'currency' => 'IDR', 'total' => 2500000, 'amount' => 2500000, 'items' => $items,
-            'verified_at' => now(), 'payment_qr_info' => null, 'role_label' => 'Oral Presenter', 'certificate_lang' => 'id',
+            'verified_at' => now(), 'payment_qr_info' => null, 'role_label' => 'Oral Presenter', 'certificate_lang' => 'en',
         ];
     }
 

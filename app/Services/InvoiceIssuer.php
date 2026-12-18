@@ -7,6 +7,7 @@ use App\Models\InvoiceDetail;
 use App\Models\Registration;
 use App\Models\RegistrationFee;
 use App\Support\Currency;
+use App\Support\FeeLabel;
 use App\Support\PaymentSettings;
 use Illuminate\Support\Facades\DB;
 
@@ -91,22 +92,22 @@ class InvoiceIssuer
     {
         $reg->loadMissing('registrationAddOns.addOn');
         $items = [[
-            'jenis_biaya' => 'Biaya Registrasi '.$reg->registration_type.' ('.$reg->attendance_mode.')',
-            'deskripsi' => 'Publikasi: '.$reg->publication_option,
+            'jenis_biaya' => FeeLabel::registration($reg->registration_type, $reg->attendance_mode),
+            'deskripsi' => FeeLabel::publication($reg->publication_option),
             'jumlah' => 1,
             'harga_satuan' => (float) $fee->amount,
             'subtotal' => (float) $fee->amount,
         ]];
         if ((float) $fee->discount > 0) {
             $items[] = [
-                'jenis_biaya' => 'Potongan Harga', 'deskripsi' => null,
+                'jenis_biaya' => FeeLabel::DISCOUNT, 'deskripsi' => null,
                 'jumlah' => 1, 'harga_satuan' => -(float) $fee->discount, 'subtotal' => -(float) $fee->discount,
             ];
         }
         foreach ($reg->registrationAddOns as $line) {
             $qty = max(1, (int) $line->jumlah);
             $items[] = [
-                'jenis_biaya' => 'Add-on: '.($line->addOn?->nama_add_on ?? 'Layanan tambahan'),
+                'jenis_biaya' => FeeLabel::addOn($line->addOn?->nama_add_on),
                 'deskripsi' => null, 'jumlah' => $qty,
                 'harga_satuan' => round((float) $line->subtotal / $qty, 2), 'subtotal' => (float) $line->subtotal,
             ];

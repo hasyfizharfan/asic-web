@@ -32,7 +32,7 @@
 </style>
 </head>
 <body>
-@if(! empty($sample))<div class="sample-note">Pratinjau format dokumen · data peserta pada pratinjau ini bukan data sungguhan</div>@endif
+@if(! empty($sample))<div class="sample-note">Document format preview · the participant data shown here is not real</div>@endif
 <table class="kop">
     <tr>
         <td class="logo">@if($logoLeft)<img src="{{ $logoLeft }}">@endif</td>
