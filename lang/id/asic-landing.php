@@ -6,7 +6,7 @@ return [
     'hero_title' => 'Konferensi Internasional Sistem Agrifood',
     'hero_info' => ['theme' => 'Tema konferensi', 'dates' => 'Tanggal konferensi', 'venue' => 'Tempat konferensi', 'dates_default' => '9–10 Juni 2027', 'field_trip' => 'Field trip 11 Juni', 'tba' => 'Akan diumumkan', 'venue_default' => 'Convention Hall, Universitas Andalas'],
     'hero_lead' => 'Menghubungkan riset, manusia, dan peluang untuk sistem agrifood yang berkelanjutan.',
-    'btn_register' => 'Daftar',
+    'btn_register' => 'Buat Akun',
     'btn_submit_abstract' => 'Kirim Abstrak',
     'btn_login' => 'Masuk',
 
@@ -40,11 +40,11 @@ return [
     'track_5' => 'Pasar, kebijakan, dan penghidupan pedesaan',
 
     // Steps
-    'steps_title' => 'Pendaftaran dalam empat langkah',
+    'steps_title' => 'Empat langkah mengikuti ASIC 2027',
     'step_1_title' => 'Buat akun',
-    'step_1_desc' => 'Daftar sebagai pemakalah atau pendengar.',
-    'step_2_title' => 'Kirim abstrak',
-    'step_2_desc' => 'Kirimkan bersamaan dengan formulir pendaftaran Anda.',
+    'step_1_desc' => 'Buat akun peserta dengan email aktif Anda, lalu verifikasi emailnya.',
+    'step_2_title' => 'Registrasi Seminar',
+    'step_2_desc' => 'Pilih jenis peserta (pemakalah atau pendengar); pemakalah lalu mengirim abstrak.',
     'step_3_title' => 'Bayar tagihan',
     'step_3_desc' => 'Transfer sesuai invoice lalu unggah bukti, paling lambat 7 hari.',
     'step_4_title' => 'Hadir & terima sertifikat',

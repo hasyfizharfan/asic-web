@@ -42,7 +42,7 @@ return [
     'forgot_password' => 'Forgot password?',
     'sign_in_btn' => 'Sign In to Portal',
     'no_account' => "Don't have an account?",
-    'register_now' => 'Register as Participant',
+    'register_now' => 'Create a participant account',
     'demo_simulation' => 'Demo Quick Sign-In (Simulation)',
     'demo_oral' => 'Oral Presenter',
     'demo_poster' => 'Poster Presenter',

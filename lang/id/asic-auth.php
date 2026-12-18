@@ -42,7 +42,7 @@ return [
     'forgot_password' => 'Lupa kata sandi?',
     'sign_in_btn' => 'Masuk ke Portal',
     'no_account' => 'Belum memiliki akun?',
-    'register_now' => 'Daftar sebagai Peserta',
+    'register_now' => 'Buat akun peserta',
     'demo_simulation' => 'Simulasi Akun Demo Cepat',
     'demo_oral' => 'Pemakalah Oral',
     'demo_poster' => 'Pemakalah Poster',

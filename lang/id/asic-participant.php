@@ -20,7 +20,7 @@ return [
     'full_paper_card_title' => 'Makalah Lengkap (Camera-Ready)',
 
     // Registration
-    'reg_form_title' => 'Formulir Registrasi Peserta',
+    'reg_form_title' => 'Registrasi Seminar',
     'reg_form_desc' => 'Lengkapi data pribadi dan rincian keikutsertaan Anda dalam konferensi.',
     'ticket_type_legend' => 'Pilih Jenis Partisipasi',
     'category_legend' => 'Kategori Peserta & Kewarganegaraan',
@@ -158,11 +158,11 @@ return [
         ],
         'dashboard' => [
             'stat_registrations' => 'Registrasi', 'stat_abstracts' => 'Abstrak terkirim', 'stat_invoices' => 'Invoice menunggu', 'stat_documents' => 'Dokumen diterbitkan',
-            'my_registrations' => 'Registrasi saya', 'abstract' => 'Abstrak', 'not_submitted' => 'Belum dikirim', 'documents' => 'Dokumen', 'start_registration' => 'Mulai registrasi',
+            'my_registrations' => 'Registrasi saya', 'abstract' => 'Abstrak', 'not_submitted' => 'Belum dikirim', 'documents' => 'Dokumen', 'start_registration' => 'Mulai Registrasi Seminar',
             'quick_access' => 'Akses cepat · Layanan peserta', 'quick_access_hint' => 'Semua menu peserta dalam satu tempat.',
             'portal_badge' => 'Portal Peserta', 'conference_date' => 'Tanggal konferensi', 'view_abstract' => 'Lihat abstrak saya',
             'progress' => 'Tahapan Anda', 'cancelled' => 'Registrasi ini dibatalkan. Hubungi sekretariat bila ada pertanyaan.',
-            'steps' => ['account' => 'Akun', 'registration' => 'Registrasi', 'abstract' => 'Kirim abstrak', 'selection' => 'Seleksi', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Pembayaran', 'verification' => 'Verifikasi', 'reregistration' => 'Registrasi ulang', 'seminar' => 'Seminar', 'certificate' => 'Sertifikat'],
+            'steps' => ['account' => 'Buat akun', 'registration' => 'Registrasi Seminar', 'abstract' => 'Kirim abstrak', 'selection' => 'Seleksi', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Pembayaran', 'verification' => 'Verifikasi', 'reregistration' => 'Registrasi ulang', 'seminar' => 'Seminar', 'certificate' => 'Sertifikat'],
             'states' => ['done' => 'Selesai', 'current' => 'Sedang berjalan', 'failed' => 'Perlu perhatian', 'upcoming' => 'Berikutnya'],
             'phase' => 'Tahap saat ini', 'next_action' => 'Langkah berikutnya',
             'actions' => [
@@ -223,7 +223,7 @@ return [
             'waiting' => 'Bukti sudah dikirim. Menunggu verifikasi bendahara.', 'verified' => 'Pembayaran terverifikasi. QR kehadiran (peserta luring) tersedia di halaman Kehadiran.',
         ],
         'reg' => [
-            'title' => 'Registrasi konferensi', 'eyebrow' => 'Portal peserta', 'subtitle' => 'Pilih event, jenis partisipasi, dan opsi biaya. Data pribadi diambil dari profil Anda.',
+            'title' => 'Registrasi Seminar', 'eyebrow' => 'Portal peserta', 'subtitle' => 'Pilih event, jenis partisipasi, dan opsi biaya. Data pribadi diambil dari profil Anda.',
             'currency_note' => 'Tagihan dalam :currency (mengikuti negara asal di profil)', 'edit_profile' => 'Ubah profil',
             'loading' => 'Memuat event dan tarif…', 'load_failed' => 'Data pendaftaran gagal dimuat.',
             'step_event' => 'Event dan periode', 'event' => 'Event', 'period' => 'Periode pendaftaran',
@@ -241,7 +241,7 @@ return [
             'total' => 'Total biaya registrasi', 'fee_unavailable' => 'Tarif belum tersedia',
             'next_presenter' => 'Setelah ini Anda mengirim abstrak. Invoice terbit setelah abstrak diterima.',
             'next_listener' => 'Setelah ini LoA dan invoice terbit, lalu Anda bisa membayar.',
-            'cancel' => 'Batal', 'submit' => 'Daftar sekarang', 'submitting' => 'Memproses…',
+            'cancel' => 'Batal', 'submit' => 'Kirim Registrasi Seminar', 'submitting' => 'Memproses…',
             'submit_failed' => 'Pendaftaran gagal. Periksa pilihan lalu coba lagi.',
             'saved_no_invoice' => 'Pendaftaran tersimpan. Buka halaman pembayaran dari dasbor.',
         ],

@@ -20,7 +20,7 @@ return [
     'full_paper_card_title' => 'Camera-Ready Paper',
 
     // Registration
-    'reg_form_title' => 'Participant Registration Form',
+    'reg_form_title' => 'Conference Registration',
     'reg_form_desc' => 'Fill in your personal information and conference participation details.',
     'ticket_type_legend' => 'Select Participation Type',
     'category_legend' => 'Participant Category & Nationality',
@@ -158,11 +158,11 @@ return [
         ],
         'dashboard' => [
             'stat_registrations' => 'Registrations', 'stat_abstracts' => 'Abstracts submitted', 'stat_invoices' => 'Pending invoices', 'stat_documents' => 'Documents issued',
-            'my_registrations' => 'My registrations', 'abstract' => 'Abstract', 'not_submitted' => 'Not submitted', 'documents' => 'Documents', 'start_registration' => 'Start registration',
+            'my_registrations' => 'My registrations', 'abstract' => 'Abstract', 'not_submitted' => 'Not submitted', 'documents' => 'Documents', 'start_registration' => 'Start Conference Registration',
             'quick_access' => 'Quick access · Participant services', 'quick_access_hint' => 'All participant menus in one place.',
             'portal_badge' => 'Participant Portal', 'conference_date' => 'Conference date', 'view_abstract' => 'View my abstract',
             'progress' => 'Your progress', 'cancelled' => 'This registration was cancelled. Contact the secretariat if you have questions.',
-            'steps' => ['account' => 'Account', 'registration' => 'Registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
+            'steps' => ['account' => 'Create account', 'registration' => 'Conference registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
             'states' => ['done' => 'Completed', 'current' => 'In progress', 'failed' => 'Needs attention', 'upcoming' => 'Upcoming'],
             'phase' => 'Current phase', 'next_action' => 'Next action',
             'actions' => [
@@ -223,7 +223,7 @@ return [
             'waiting' => 'Proof sent. Waiting for treasurer verification.', 'verified' => 'Payment verified. The attendance QR (on-site participants) is on the Attendance page.',
         ],
         'reg' => [
-            'title' => 'Conference registration', 'eyebrow' => 'Participant portal', 'subtitle' => 'Choose the event, participation type and fee options. Personal data comes from your profile.',
+            'title' => 'Conference Registration', 'eyebrow' => 'Participant portal', 'subtitle' => 'Choose the event, participation type and fee options. Personal data comes from your profile.',
             'currency_note' => 'Billed in :currency (based on the country in your profile)', 'edit_profile' => 'Edit profile',
             'loading' => 'Loading events and fees…', 'load_failed' => 'Failed to load registration data.',
             'step_event' => 'Event and period', 'event' => 'Event', 'period' => 'Registration period',
@@ -241,7 +241,7 @@ return [
             'total' => 'Total registration fee', 'fee_unavailable' => 'Fee not available',
             'next_presenter' => 'Next, you will submit your abstract. The invoice is issued once the abstract is accepted.',
             'next_listener' => 'Next, your LoA and invoice are issued and you can pay.',
-            'cancel' => 'Cancel', 'submit' => 'Register now', 'submitting' => 'Processing…',
+            'cancel' => 'Cancel', 'submit' => 'Submit Conference Registration', 'submitting' => 'Processing…',
             'submit_failed' => 'Registration failed. Check your choices and try again.',
             'saved_no_invoice' => 'Registration saved. Open the payment page from the dashboard.',
         ],
