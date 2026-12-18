@@ -22,12 +22,14 @@ class EmailVerificationController extends Controller
         if (! $user || ! hash_equals(sha1(strtolower($user->email)), $hash)) {
             return redirect()->route('auth.participant.login')->with('verify_status', 'invalid');
         }
-        if ($user->email_verified_at === null) {
+        $alreadyVerified = $user->email_verified_at !== null;
+        if (! $alreadyVerified) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
 
-        return redirect()->route('auth.participant.login')
-            ->with('verify_status', 'verified')->with('registered_email', $user->email);
+        // Halaman khusus "email terverifikasi" (permintaan panitia Des 2026), bukan sekadar pesan di halaman masuk.
+        return redirect()->route('auth.email.verified')
+            ->with('verify_status', $alreadyVerified ? 'already' : 'verified')->with('registered_email', $user->email);
     }
 
     /** Kirim ulang tautan. Jawaban selalu sama agar tidak bisa dipakai menebak email terdaftar. */

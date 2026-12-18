@@ -2,6 +2,15 @@
 
 return [
     'verify' => [
+        'page_title' => 'Email verified',
+        'already_title' => 'Email already verified',
+        'already_body' => 'The email :email was verified earlier. Your account is active and ready to use.',
+        'done_body' => 'Thank you. The email :email is verified and your ASIC 2027 account is now active.',
+        'next_title' => 'Next steps',
+        'next_1' => 'Sign in with your email and password.',
+        'next_2' => 'Complete the Conference Registration: choose participant type, category, and attendance mode.',
+        'next_3' => 'Submit your abstract (Presenter) or pay the invoice right away (Listener).',
+        'sign_in' => 'Sign in to my account',
         'title' => 'Account created, please verify your email',
         'sent' => 'We have sent a verification link to :email. Open that email (also check your Spam folder), click "Verify my email", then sign in here.',
         'required' => 'The email :email has not been verified yet. Click the verification link we sent to your email (also check your Spam folder), or resend the link.',

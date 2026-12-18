@@ -2,6 +2,15 @@
 
 return [
     'verify' => [
+        'page_title' => 'Email terverifikasi',
+        'already_title' => 'Email sudah terverifikasi',
+        'already_body' => 'Email :email sudah diverifikasi sebelumnya. Akun Anda aktif dan siap dipakai.',
+        'done_body' => 'Terima kasih. Email :email sudah terverifikasi dan akun ASIC 2027 Anda kini aktif.',
+        'next_title' => 'Langkah berikutnya',
+        'next_1' => 'Masuk dengan email dan kata sandi Anda.',
+        'next_2' => 'Lakukan Registrasi Seminar: pilih jenis peserta, kategori, dan mode kehadiran.',
+        'next_3' => 'Kirim abstrak (Presenter) atau langsung bayar tagihan (Listener).',
+        'sign_in' => 'Masuk ke akun saya',
         'title' => 'Akun berhasil dibuat, tinggal verifikasi email',
         'sent' => 'Kami telah mengirim tautan verifikasi ke :email. Buka email itu (periksa juga folder Spam), klik "Verifikasi email saya", lalu masuk di sini.',
         'required' => 'Email :email belum diverifikasi. Klik tautan verifikasi yang kami kirim ke email Anda (periksa juga folder Spam), atau kirim ulang tautannya.',

@@ -80,9 +80,17 @@ class QaRegressionTest extends TestCase
 
         // Tautan rusak ditolak; tautan asli memverifikasi.
         $this->get(str_replace(sha1('peserta.email@example.test'), sha1('lain@example.test'), $verifyUrl))->assertForbidden();
-        $this->get($verifyUrl)->assertRedirect(route('auth.participant.login'));
+        $this->get($verifyUrl)->assertRedirect(route('auth.email.verified'));
         $this->assertNotNull($user->fresh()->email_verified_at);
-        $this->get('/participant/login')->assertSee(__('asic-auth.verify.verified_title'));
+        // Halaman khusus "email terverifikasi", lalu email tetap terisi di halaman masuk.
+        $this->get(route('auth.email.verified'))->assertOk()
+            ->assertSee(__('asic-auth.verify.verified_title'))->assertSee('peserta.email@example.test');
+        $this->get('/participant/login')->assertSee('value="peserta.email@example.test"', false);
+        // Tautan yang sama dibuka lagi: halaman "sudah terverifikasi".
+        $this->get($verifyUrl)->assertRedirect(route('auth.email.verified'));
+        $this->get(route('auth.email.verified'))->assertSee(__('asic-auth.verify.already_title'));
+        // Dibuka langsung tanpa verifikasi: kembali ke halaman masuk.
+        $this->get(route('auth.email.verified'))->assertRedirect(route('auth.participant.login'));
 
         $this->withHeaders($headers)->postJson('/api/login', ['email' => $user->email, 'password' => 'QaTest#2026'])->assertOk();
     }

@@ -27,6 +27,19 @@ class AuthPageController extends Controller
         return view('auth.'.self::PORTAL_VIEWS[$portal], ['asic' => $this->asicDetails()]);
     }
 
+    /** Halaman setelah tautan verifikasi email diklik. Tanpa status verifikasi di sesi, kembali ke halaman masuk. */
+    public function emailVerified(): View|RedirectResponse
+    {
+        $status = session('verify_status');
+        if (! in_array($status, ['verified', 'already'], true)) {
+            return redirect()->route('auth.participant.login');
+        }
+        // Email tetap terisi di halaman masuk berikutnya.
+        session()->keep(['registered_email']);
+
+        return view('auth.email-verified', ['status' => $status, 'email' => session('registered_email')]);
+    }
+
     public function registerParticipant(): View|RedirectResponse
     {
         if (auth()->check()) {
