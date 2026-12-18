@@ -34,6 +34,7 @@ use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\PublicDownloadController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RegistrationController;
+use App\Http\Controllers\AddOnController;
 use App\Http\Controllers\RegistrationFeeController;
 use App\Http\Controllers\RegistrationPeriodController;
 use App\Http\Controllers\RegistrationSearchController;
@@ -56,6 +57,7 @@ Route::post('/password/reset', [PasswordResetController::class, 'resetPassword']
 
 // Tarif pendaftaran (read-only publik: hanya event & periode Aktif)
 Route::get('/public/registration-fees', [RegistrationFeeController::class, 'publicIndex'])->name('api.public.registration-fees.index');
+Route::get('/public/add-ons', [AddOnController::class, 'publicIndex'])->name('api.public.add-ons.index');
 
 // Konten publik read-only (KF-01..05): hanya event Aktif/Selesai
 Route::get('/public/events', [EventController::class, 'publicIndex'])->name('api.public.events.index');
@@ -218,7 +220,14 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::post('/registration-fees', [RegistrationFeeController::class, 'store'])->name('api.registration-fees.store');
         Route::patch('/registration-fees/{id_fee}', [RegistrationFeeController::class, 'update'])->whereNumber('id_fee')->name('api.registration-fees.update');
         Route::delete('/registration-fees/{id_fee}', [RegistrationFeeController::class, 'destroy'])->whereNumber('id_fee')->name('api.registration-fees.destroy');
+        // Layanan tambahan berbayar, mis. Field Trip (permintaan panitia Des 2026)
+        Route::post('/add-ons', [AddOnController::class, 'store'])->name('api.add-ons.store');
+        Route::patch('/add-ons/{id}', [AddOnController::class, 'update'])->whereNumber('id')->name('api.add-ons.update');
+        Route::delete('/add-ons/{id}', [AddOnController::class, 'destroy'])->whereNumber('id')->name('api.add-ons.destroy');
     });
+    Route::get('/add-ons', [AddOnController::class, 'index'])
+        ->middleware('permission:manage_tariffs,view_only')
+        ->name('api.add-ons.index');
 
     // -----------------------------------------------------------------
     // TASK 2/3: DOKUMEN TERBIT (LOA, Surat Penolakan, Invoice, Receipt)

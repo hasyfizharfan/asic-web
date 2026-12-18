@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Http\Controllers\DocumentTemplateController;
+use App\Models\AddOn;
+use App\Models\Invoice;
 use App\Models\Participant;
 use App\Models\Role;
 use App\Models\UserAccount;
@@ -142,5 +144,42 @@ class PanitiaRequestsDecemberTest extends TestCase
         Participant::create(['id_user' => $user->id_user, 'first_name' => 'Rina', 'country' => 'Indonesia']);
         $this->actingAs($user, 'sanctum')->putJson('/api/me/profile', ['prefix' => 'Prof. Dr. Ir.', 'first_name' => 'Rina', 'last_name' => 'Wulandari', 'suffix' => 'S.P., M.Si., Ph.D.', 'country' => 'Indonesia'])->assertOk()
             ->assertJsonPath('data.participant.full_name', 'Prof. Dr. Ir. Rina Wulandari, S.P., M.Si., Ph.D.');
+    }
+
+    public function test_treasurer_manages_field_trip_with_idr_and_usd_fee(): void
+    {
+        $id = $this->as(Role::ROLE_BENDAHARA)->postJson('/api/add-ons', ['id_event' => $this->event->id_event, 'nama_add_on' => 'Field Trip 11 June 2027', 'harga' => null, 'harga_usd' => null])
+            ->assertCreated()->json('data.id_add_on');
+        $this->getJson('/api/public/add-ons')->assertOk()->assertJsonPath('data.0.nama_add_on', 'Field Trip 11 June 2027');
+        $this->as(Role::ROLE_BENDAHARA)->patchJson('/api/add-ons/'.$id, ['harga' => 350000, 'harga_usd' => 25])->assertOk();
+        $this->assertSame(25.0, AddOn::find($id)->priceFor('USD'));
+        $this->as(Role::ROLE_PESERTA, 'x')->postJson('/api/add-ons', ['id_event' => $this->event->id_event, 'nama_add_on' => 'X'])->assertForbidden();
+    }
+
+    public function test_field_trip_is_added_to_registration_in_participant_currency(): void
+    {
+        $this->fee(['registration_type' => 'Regular', 'attendance_mode' => 'Daring', 'tujuan_publikasi' => 'Tidak', 'mata_uang' => 'USD', 'amount' => 150, 'discount' => 0]);
+        $trip = AddOn::create(['id_event' => $this->event->id_event, 'nama_add_on' => 'Field Trip', 'harga' => 350000, 'harga_usd' => 25, 'status' => 'Aktif']);
+        Participant::create(['id_user' => $this->user(Role::ROLE_PESERTA, 'jp')->id_user, 'first_name' => 'Aiko', 'last_name' => 'Tanaka', 'country' => 'Japan']);
+        $id = $this->as(Role::ROLE_PESERTA, 'jp')->postJson('/api/registrations', [
+            'id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Regular',
+            'attendance_mode' => 'Daring', 'participation_type' => 'Listener', 'publication_option' => 'Tidak',
+            'add_ons' => [['id_add_on' => $trip->id_add_on, 'jumlah' => 1]],
+        ])->assertCreated()->json('data.id_registration');
+        $invoice = Invoice::where('id_registration', $id)->with('invoiceDetails')->firstOrFail();
+        $this->assertSame(175.0, (float) $invoice->total_tagihan);
+        $this->assertContains('Add-on: Field Trip', $invoice->invoiceDetails->pluck('jenis_biaya')->all());
+    }
+
+    public function test_inactive_or_other_event_add_on_is_rejected(): void
+    {
+        $this->fee(['attendance_mode' => 'Daring', 'tujuan_publikasi' => 'Tidak', 'discount' => 0]);
+        $trip = AddOn::create(['id_event' => $this->event->id_event, 'nama_add_on' => 'Field Trip', 'harga' => 350000, 'status' => 'Tidak Aktif']);
+        Participant::create(['id_user' => $this->user(Role::ROLE_PESERTA, 'id1')->id_user, 'first_name' => 'Rina', 'country' => 'Indonesia']);
+        $this->as(Role::ROLE_PESERTA, 'id1')->postJson('/api/registrations', [
+            'id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Regular',
+            'attendance_mode' => 'Daring', 'participation_type' => 'Listener', 'publication_option' => 'Tidak',
+            'add_ons' => [['id_add_on' => $trip->id_add_on, 'jumlah' => 1]],
+        ])->assertUnprocessable()->assertJsonValidationErrors('add_ons.0.id_add_on');
     }
 }

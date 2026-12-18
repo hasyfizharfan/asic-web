@@ -250,4 +250,17 @@ return [
         'share' => ':percent% dari invoice terverifikasi',
         'categories' => ['Student' => 'Mahasiswa', 'Regular' => 'Umum / dosen', 'Committee' => 'Panitia'],
     ],
+    'addons' => [
+        'heading' => 'Layanan tambahan (mis. Field Trip)',
+        'subtitle' => 'Pilihan berbayar yang bisa dicentang peserta saat Registrasi Seminar dan otomatis masuk invoice. Isi tarif IDR untuk peserta Indonesia dan USD untuk peserta luar negeri. Layanan tanpa tarif pada mata uang peserta tidak ditampilkan ke peserta tersebut.',
+        'add' => 'Tambah layanan', 'edit' => 'Ubah layanan', 'save' => 'Simpan', 'cancel' => 'Batal', 'saving' => 'Menyimpan…',
+        'event' => 'Event', 'name' => 'Nama layanan', 'name_ph' => 'cth. Field Trip 11 Juni 2027', 'description' => 'Keterangan (opsional)',
+        'description_ph' => 'cth. Kunjungan lapangan ke kebun percobaan, termasuk transportasi dan makan siang',
+        'price_idr' => 'Tarif IDR', 'price_usd' => 'Tarif USD', 'status' => 'Status', 'active' => 'Aktif', 'inactive' => 'Tidak Aktif',
+        'not_set' => 'Belum diisi', 'used' => ':count pendaftar', 'empty' => 'Belum ada layanan tambahan.',
+        'col_service' => 'Layanan', 'col_actions' => 'Aksi', 'delete_confirm' => 'Hapus layanan ini? Jika sudah dipilih pendaftar, layanan hanya dinonaktifkan.',
+        'loaded' => 'Daftar layanan tambahan dimuat.', 'saved' => 'Layanan tambahan disimpan.', 'deleted' => 'Layanan tambahan dihapus.',
+        'deactivated' => 'Layanan sudah dipilih pendaftar, jadi dinonaktifkan (tidak dihapus).',
+        'event_locked' => 'Layanan sudah dipilih pendaftar, event-nya tidak dapat diganti.', 'failed' => 'Gagal menyimpan layanan tambahan.',
+    ],
 ];

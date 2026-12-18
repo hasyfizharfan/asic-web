@@ -48,9 +48,7 @@ class InvoiceIssuer
             if (! $fee) {
                 return $this->skipped("Tarif {$currency} untuk kombinasi event/periode/kategori/mode/publikasi belum dikonfigurasi.");
             }
-            if ($currency !== Currency::IDR && $reg->registrationAddOns->isNotEmpty()) {
-                return $this->skipped('Layanan tambahan (add-on) hanya tersedia dalam IDR; invoice USD tidak dapat memuat add-on.');
-            }
+            // Add-on (mis. Field Trip) kini punya tarif IDR dan USD; subtotal sudah dihitung dalam mata uang peserta saat registrasi.
 
             $items = $this->lineItems($reg, $fee);
             $total = max(0.0, round(array_sum(array_column($items, 'subtotal')), 2));

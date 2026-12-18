@@ -9,6 +9,7 @@ use App\Models\Registration;
 use App\Models\RegistrationAddOn;
 use App\Models\RegistrationPeriod;
 use App\Models\UserAccount;
+use App\Support\Currency;
 use App\Support\PermissionMatrix;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -268,7 +269,8 @@ class RegistrationController extends Controller
                     $addOn = AddOn::find($item['id_add_on']);
                     if ($addOn) {
                         $jumlah = (int) ($item['jumlah'] ?? 1);
-                        $subtotal = $addOn->harga * $jumlah;
+                        // Harga sesuai mata uang peserta (IDR/USD); validasi sudah memastikan tarifnya ada.
+                        $subtotal = ($addOn->priceFor(Currency::forParticipant($participant)) ?? 0) * $jumlah;
 
                         RegistrationAddOn::create([
                             'id_registration' => $newRegistration->id_registration,

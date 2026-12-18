@@ -250,4 +250,17 @@ return [
         'share' => ':percent% of verified invoices',
         'categories' => ['Student' => 'Student', 'Regular' => 'Regular / lecturer', 'Committee' => 'Committee'],
     ],
+    'addons' => [
+        'heading' => 'Additional services (e.g. Field Trip)',
+        'subtitle' => 'Paid options participants can tick during Conference Registration; they are added to the invoice automatically. Fill in the IDR fee for Indonesian participants and the USD fee for international participants. A service without a fee in the participant\'s currency is hidden from that participant.',
+        'add' => 'Add service', 'edit' => 'Edit service', 'save' => 'Save', 'cancel' => 'Cancel', 'saving' => 'Saving…',
+        'event' => 'Event', 'name' => 'Service name', 'name_ph' => 'e.g. Field Trip 11 June 2027', 'description' => 'Description (optional)',
+        'description_ph' => 'e.g. Field visit to the experimental farm, including transport and lunch',
+        'price_idr' => 'IDR fee', 'price_usd' => 'USD fee', 'status' => 'Status', 'active' => 'Active', 'inactive' => 'Inactive',
+        'not_set' => 'Not set', 'used' => ':count registrants', 'empty' => 'No additional services yet.',
+        'col_service' => 'Service', 'col_actions' => 'Actions', 'delete_confirm' => 'Delete this service? If registrants already chose it, it will only be deactivated.',
+        'loaded' => 'Additional services loaded.', 'saved' => 'Additional service saved.', 'deleted' => 'Additional service deleted.',
+        'deactivated' => 'Registrants already chose this service, so it was deactivated (not deleted).',
+        'event_locked' => 'Registrants already chose this service; its event cannot be changed.', 'failed' => 'Failed to save the additional service.',
+    ],
 ];

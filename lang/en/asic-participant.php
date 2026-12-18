@@ -233,7 +233,7 @@ return [
                 'Poster Presenter' => ['title' => 'Poster presenter', 'desc' => 'Display a 60 × 160 cm X-banner poster.'],
                 'Listener' => ['title' => 'Listener', 'desc' => 'Attend without presenting; LoA issued automatically.'],
             ],
-            'step_options' => 'Category and fee', 'category' => 'Participant category', 'mode' => 'Attendance mode', 'publication' => 'Publication target',
+            'step_options' => 'Category and fee', 'step_addons' => 'Field trip & additional services (optional)', 'addons_hint' => 'Tick to join. The fee will be added to your invoice.', 'category' => 'Participant category', 'mode' => 'Attendance mode', 'publication' => 'Publication target',
             'categories' => ['Student' => 'Student', 'Regular' => 'Regular / lecturer', 'Committee' => 'Committee'],
             'modes' => ['Luring' => 'Onsite', 'Daring' => 'Online'],
             'publications' => ['Tidak' => 'No publication', 'Prosiding' => 'Proceedings', 'Jurnal' => 'Journal'],

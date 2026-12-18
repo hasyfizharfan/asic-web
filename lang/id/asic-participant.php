@@ -233,7 +233,7 @@ return [
                 'Poster Presenter' => ['title' => 'Pemakalah poster', 'desc' => 'Menampilkan poster X-banner 60 × 160 cm.'],
                 'Listener' => ['title' => 'Listener', 'desc' => 'Peserta pendengar; LoA terbit otomatis.'],
             ],
-            'step_options' => 'Kategori dan biaya', 'category' => 'Kategori peserta', 'mode' => 'Mode kehadiran', 'publication' => 'Tujuan publikasi',
+            'step_options' => 'Kategori dan biaya', 'step_addons' => 'Field trip & layanan tambahan (opsional)', 'addons_hint' => 'Centang bila ingin ikut. Biayanya ditambahkan ke invoice Anda.', 'category' => 'Kategori peserta', 'mode' => 'Mode kehadiran', 'publication' => 'Tujuan publikasi',
             'categories' => ['Student' => 'Mahasiswa', 'Regular' => 'Umum / dosen', 'Committee' => 'Panitia'],
             'modes' => ['Luring' => 'Luring (onsite)', 'Daring' => 'Daring (online)'],
             'publications' => ['Tidak' => 'Tanpa publikasi', 'Prosiding' => 'Prosiding', 'Jurnal' => 'Jurnal'],

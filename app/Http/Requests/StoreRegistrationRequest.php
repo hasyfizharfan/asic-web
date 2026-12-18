@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AddOn;
 use App\Support\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -32,7 +33,7 @@ class StoreRegistrationRequest extends FormRequest
             'participation_type' => ['required', 'in:Oral Presenter,Poster Presenter,Listener'],
             'publication_option' => ['nullable', 'in:Prosiding,Jurnal,Tidak'],
             'add_ons' => ['nullable', 'array'],
-            'add_ons.*.id_add_on' => ['required_with:add_ons', 'integer', 'exists:add_on,id_add_on'],
+            'add_ons.*.id_add_on' => ['required_with:add_ons', 'integer', 'distinct', 'exists:add_on,id_add_on'],
             'add_ons.*.jumlah' => ['required_with:add_ons', 'integer', 'min:1'],
         ];
     }
@@ -62,7 +63,8 @@ class StoreRegistrationRequest extends FormRequest
     }
 
     /**
-     * Add-on hanya memiliki harga IDR; peserta bertarif USD tidak dapat memilihnya.
+     * Layanan tambahan (mis. Field Trip) harus aktif, milik event yang sama, dan sudah bertarif
+     * dalam mata uang peserta (IDR untuk Indonesia, USD untuk negara lain).
      *
      * @return array<int, callable>
      */
@@ -70,11 +72,21 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if (empty($this->input('add_ons'))) {
+                $items = $this->input('add_ons');
+                if (empty($items) || ! is_array($items)) {
                     return;
                 }
-                if (Currency::forParticipant($this->user()?->participant) !== Currency::IDR) {
-                    $validator->errors()->add('add_ons', __('asic-api.payment.addons_idr_only'));
+                $currency = Currency::forParticipant($this->user()?->participant);
+                foreach ($items as $i => $item) {
+                    $addOn = AddOn::find($item['id_add_on'] ?? null);
+                    if (! $addOn) {
+                        continue;
+                    }
+                    if ($addOn->status !== 'Aktif' || (int) $addOn->id_event !== (int) $this->input('id_event')) {
+                        $validator->errors()->add("add_ons.$i.id_add_on", __('asic-api.payment.addon_unavailable'));
+                    } elseif ($addOn->priceFor($currency) === null) {
+                        $validator->errors()->add("add_ons.$i.id_add_on", __('asic-api.payment.addon_no_price', ['currency' => $currency]));
+                    }
                 }
             },
         ];
