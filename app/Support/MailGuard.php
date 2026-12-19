@@ -17,9 +17,12 @@ class MailGuard
             && preg_match('/\.(test|example|invalid|localhost)$/i', $email));
     }
 
-    /** Bahasa email peserta: Indonesia = id, negara lain = en. */
+    /**
+     * Bahasa email ke peserta. Permintaan panitia (Des 2026): semua email & dokumen berbahasa Inggris,
+     * termasuk untuk peserta dari Indonesia. Parameter negara dipertahankan agar pemanggil tidak berubah.
+     */
     public static function localeForCountry(?string $country): string
     {
-        return strcasecmp(trim((string) $country), 'Indonesia') === 0 ? 'id' : 'en';
+        return 'en';
     }
 }

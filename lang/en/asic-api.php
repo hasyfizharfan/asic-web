@@ -12,7 +12,8 @@ return [
         'first_day_only' => 'Re-registration is only open on the first day of the event.',
     ],
     'payment' => [
-        'addons_idr_only' => 'Add-on services are only available for IDR fees.',
+        'addon_unavailable' => 'The selected additional service is not available for this event.',
+        'addon_no_price' => 'The fee for this additional service in :currency has not been set by the committee yet.',
         'presenter_abstract_not_accepted' => 'Presenter payment proof can only be uploaded after the abstract has been accepted.',
     ],
     'attendance' => [

@@ -12,7 +12,8 @@ return [
         'first_day_only' => 'Registrasi ulang hanya dibuka pada hari pertama kegiatan.',
     ],
     'payment' => [
-        'addons_idr_only' => 'Layanan tambahan (add-on) hanya tersedia untuk tarif IDR.',
+        'addon_unavailable' => 'Layanan tambahan yang dipilih tidak tersedia untuk event ini.',
+        'addon_no_price' => 'Tarif layanan tambahan ini dalam :currency belum diisi panitia.',
         'presenter_abstract_not_accepted' => 'Bukti bayar presenter baru dapat diunggah setelah abstrak diterima.',
     ],
     'attendance' => [

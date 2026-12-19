@@ -20,7 +20,7 @@ return [
     'full_paper_card_title' => 'Camera-Ready Paper',
 
     // Registration
-    'reg_form_title' => 'Participant Registration Form',
+    'reg_form_title' => 'Conference Registration',
     'reg_form_desc' => 'Fill in your personal information and conference participation details.',
     'ticket_type_legend' => 'Select Participation Type',
     'category_legend' => 'Participant Category & Nationality',
@@ -150,7 +150,7 @@ return [
             'current_password' => 'Current password', 'new_password' => 'New password', 'confirm_password' => 'Confirm new password', 'update_password' => 'Update password',
             'profile_saved' => 'Profile updated.', 'profile_failed' => 'Failed to update the profile.', 'password_saved' => 'Password updated.', 'password_failed' => 'Failed to update the password.',
             'country_note' => 'Your country determines the billing currency (Indonesia: IDR, other countries: USD) for future registrations.',
-            'fields' => ['prefix' => 'Title', 'first_name' => 'First name', 'last_name' => 'Last name', 'passport_no' => 'Passport number', 'job_title' => 'Position', 'phone' => 'Phone', 'institution' => 'Institution', 'address' => 'Address', 'city' => 'City', 'country' => 'Country', 'postcode' => 'Postcode'],
+            'fields' => ['prefix' => 'Title before name (e.g. Prof. Dr.)', 'first_name' => 'First name', 'last_name' => 'Last name', 'suffix' => 'Title after name (e.g. S.P., M.Si., PhD)', 'passport_no' => 'Passport number', 'job_title' => 'Position', 'phone' => 'Phone', 'institution' => 'Institution', 'address' => 'Address', 'city' => 'City', 'country' => 'Country', 'postcode' => 'Postcode'],
         ],
         'documents' => [
             'title' => 'Documents', 'heading' => 'Issued documents', 'subtitle' => 'Documents are only available for registrations you own.', 'loading' => 'Loading documents…',
@@ -158,11 +158,11 @@ return [
         ],
         'dashboard' => [
             'stat_registrations' => 'Registrations', 'stat_abstracts' => 'Abstracts submitted', 'stat_invoices' => 'Pending invoices', 'stat_documents' => 'Documents issued',
-            'my_registrations' => 'My registrations', 'abstract' => 'Abstract', 'not_submitted' => 'Not submitted', 'documents' => 'Documents', 'start_registration' => 'Start registration',
+            'my_registrations' => 'My registrations', 'abstract' => 'Abstract', 'not_submitted' => 'Not submitted', 'documents' => 'Documents', 'start_registration' => 'Start Conference Registration',
             'quick_access' => 'Quick access · Participant services', 'quick_access_hint' => 'All participant menus in one place.',
             'portal_badge' => 'Participant Portal', 'conference_date' => 'Conference date', 'view_abstract' => 'View my abstract',
             'progress' => 'Your progress', 'cancelled' => 'This registration was cancelled. Contact the secretariat if you have questions.',
-            'steps' => ['account' => 'Account', 'registration' => 'Registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
+            'steps' => ['account' => 'Create account', 'registration' => 'Conference registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
             'states' => ['done' => 'Completed', 'current' => 'In progress', 'failed' => 'Needs attention', 'upcoming' => 'Upcoming'],
             'phase' => 'Current phase', 'next_action' => 'Next action',
             'actions' => [
@@ -223,7 +223,7 @@ return [
             'waiting' => 'Proof sent. Waiting for treasurer verification.', 'verified' => 'Payment verified. The attendance QR (on-site participants) is on the Attendance page.',
         ],
         'reg' => [
-            'title' => 'Conference registration', 'eyebrow' => 'Participant portal', 'subtitle' => 'Choose the event, participation type and fee options. Personal data comes from your profile.',
+            'title' => 'Conference Registration', 'eyebrow' => 'Participant portal', 'subtitle' => 'Choose the event, participation type and fee options. Personal data comes from your profile.',
             'currency_note' => 'Billed in :currency (based on the country in your profile)', 'edit_profile' => 'Edit profile',
             'loading' => 'Loading events and fees…', 'load_failed' => 'Failed to load registration data.',
             'step_event' => 'Event and period', 'event' => 'Event', 'period' => 'Registration period',
@@ -233,7 +233,7 @@ return [
                 'Poster Presenter' => ['title' => 'Poster presenter', 'desc' => 'Display a 60 × 160 cm X-banner poster.'],
                 'Listener' => ['title' => 'Listener', 'desc' => 'Attend without presenting; LoA issued automatically.'],
             ],
-            'step_options' => 'Category and fee', 'category' => 'Participant category', 'mode' => 'Attendance mode', 'publication' => 'Publication target',
+            'step_options' => 'Category and fee', 'step_addons' => 'Field trip & additional services (optional)', 'addons_hint' => 'Tick to join. The fee will be added to your invoice.', 'category' => 'Participant category', 'mode' => 'Attendance mode', 'publication' => 'Publication target',
             'categories' => ['Student' => 'Student', 'Regular' => 'Regular / lecturer', 'Committee' => 'Committee'],
             'modes' => ['Luring' => 'Onsite', 'Daring' => 'Online'],
             'publications' => ['Tidak' => 'No publication', 'Prosiding' => 'Proceedings', 'Jurnal' => 'Journal'],
@@ -241,7 +241,7 @@ return [
             'total' => 'Total registration fee', 'fee_unavailable' => 'Fee not available',
             'next_presenter' => 'Next, you will submit your abstract. The invoice is issued once the abstract is accepted.',
             'next_listener' => 'Next, your LoA and invoice are issued and you can pay.',
-            'cancel' => 'Cancel', 'submit' => 'Register now', 'submitting' => 'Processing…',
+            'cancel' => 'Cancel', 'submit' => 'Submit Conference Registration', 'submitting' => 'Processing…',
             'submit_failed' => 'Registration failed. Check your choices and try again.',
             'saved_no_invoice' => 'Registration saved. Open the payment page from the dashboard.',
         ],

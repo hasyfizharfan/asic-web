@@ -77,7 +77,7 @@ class CurrencySupportTest extends TestCase
         $this->assertStringContainsString('USD', $result['reason']);
     }
 
-    public function test_usd_participant_cannot_choose_idr_only_add_on(): void
+    public function test_usd_participant_cannot_choose_add_on_without_usd_fee(): void
     {
         $addOn = $this->addOn();
         Participant::create(['id_user' => $this->user(Role::ROLE_PESERTA, 'addon')->id_user, 'first_name' => 'Aiko', 'last_name' => 'Tanaka', 'country' => 'Japan']);
@@ -86,7 +86,7 @@ class CurrencySupportTest extends TestCase
             'id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Regular',
             'attendance_mode' => 'Daring', 'participation_type' => 'Listener', 'publication_option' => 'Tidak',
             'add_ons' => [['id_add_on' => $addOn->id_add_on, 'jumlah' => 1]],
-        ])->assertUnprocessable()->assertJsonValidationErrors('add_ons');
+        ])->assertUnprocessable()->assertJsonValidationErrors('add_ons.0.id_add_on');
     }
 
     public function test_money_format_and_words_follow_currency(): void

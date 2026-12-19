@@ -16,7 +16,7 @@ class ResetPasswordMail extends Mailable
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Instruksi Reset Kata Sandi ASIC');
+        return new Envelope(subject: 'ASIC Password Reset Instructions');
     }
 
     public function content(): Content

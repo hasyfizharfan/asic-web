@@ -460,3 +460,30 @@ body {
     .act-btn:hover { background: #e6f4ea; border-color: #168348; }
     .act-btn .material-symbols-outlined { font-size: 16px; }
 }
+
+[x-cloak] { display: none !important; }
+
+/* Halaman masuk & daftar: gerak halus, dimatikan bila pengguna memilih gerak minimal. */
+@keyframes auth-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes auth-photo { from { transform: scale(1.08); } to { transform: scale(1); } }
+@keyframes asic-draw { to { stroke-dashoffset: 0; } }
+.auth-rise { animation: auth-rise .5s cubic-bezier(.2, .7, .2, 1) backwards; }
+.auth-photo { animation: auth-photo 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+.asic-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .4s cubic-bezier(.2, .7, .2, 1), opacity .3s ease, visibility .4s; }
+.asic-reveal.is-open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.asic-reveal > * { min-height: 0; overflow: hidden; }
+.asic-choice { border-color: #d5ded8; transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
+.asic-choice:hover { border-color: #9aaa9e; }
+.asic-choice:active { transform: scale(.97); }
+.asic-choice.is-on { border-color: var(--color-primary); background-color: #e6f4ea; }
+.asic-choice:has(:focus-visible) { outline: 2px solid #168348; outline-offset: 2px; }
+.asic-check { fill: none; stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.asic-check circle { stroke-dasharray: 208; stroke-dashoffset: 208; }
+.asic-check path { stroke-dasharray: 46; stroke-dashoffset: 46; }
+.asic-check.is-drawn circle { animation: asic-draw .6s ease-out forwards; }
+.asic-check.is-drawn path { animation: asic-draw .35s .5s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+    .auth-rise, .auth-photo { animation: none; }
+    .asic-reveal, .asic-choice { transition: none; }
+    .asic-check circle, .asic-check path { stroke-dashoffset: 0; animation: none !important; }
+}

@@ -125,7 +125,7 @@ class PhaseTwoDocumentsTest extends TestCase
         $pdf = $this->as(Role::ROLE_ADMIN)->get('/api/document-templates/preview/Sertifikat')->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
         $this->assertStringStartsWith('%PDF', $pdf);
         $html = app(DocumentRenderer::class)->html('Sertifikat', DocumentTemplateController::sampleContext('001/CERT'));
-        $this->assertStringContainsString('Pratinjau format dokumen', $html);
+        $this->assertStringContainsString('Document format preview', $html);
         $this->as(Role::ROLE_ADMIN)->get('/api/document-templates/preview/Invoice')->assertOk();
         $this->assertSame(0, IssuedDocument::count());
     }

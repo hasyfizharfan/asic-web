@@ -65,7 +65,7 @@ class TreasurerController extends Controller
     public function tariffs(Request $request): View
     {
         $fees = RegistrationFee::query()->with(['event', 'registrationPeriod'])->withCount('invoices')->orderBy('id_event')->orderBy('id_period')->get();
-        $events = Event::query()->orderBy('nama_event')->get(['id_event', 'nama_event']);
+        $events = Event::query()->orderBy('nama_event')->get(['id_event', 'nama_event', 'status_event']);
         $periods = RegistrationPeriod::query()->with('event:id_event,nama_event')->orderBy('id_event')->orderBy('tanggal_mulai')->get();
 
         return view('treasurer.tariffs', $this->identity($request) + compact('fees', 'events', 'periods'));

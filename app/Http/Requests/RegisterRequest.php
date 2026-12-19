@@ -2,8 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Services\SeminarRegistrar;
+use App\Support\Countries;
+use App\Support\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
@@ -44,14 +49,19 @@ class RegisterRequest extends FormRequest
             // Kategori delegasi & kewarganegaraan dari radio button UI
             'delegate_category' => ['nullable', 'string', 'max:50'],
             'nationality' => ['nullable', 'string', 'max:50'],
-            'country' => ['nullable', 'string', 'max:100'],
+            // Negara dari daftar baku (permintaan panitia Des 2026); menentukan mata uang tagihan.
+            'country' => ['nullable', 'string', Rule::in(Countries::names())],
 
             // Nama: Mendukung input single 'full_name' / 'name' dari UI maupun 'first_name' / 'last_name' terpisah
             'full_name' => ['required', 'string', 'max:150'],
             'name' => ['nullable', 'string', 'max:150'],
             'first_name' => ['nullable', 'string', 'max:50'],
-            'last_name' => ['nullable', 'string', 'max:50'],
-            'prefix' => ['nullable', 'string', 'max:10'],
+            'last_name' => ['nullable', 'string', 'max:100'],
+            'prefix' => ['nullable', 'string', 'max:50'],
+            // Hasil pemisahan nama yang sudah dikonfirmasi peserta di formulir (gelar depan / nama / gelar belakang).
+            'name_given' => ['nullable', 'string', 'max:150'],
+            'suffix' => ['nullable', 'string', 'max:100'],
+            'name_confirmed' => ['exclude_without:name_given', 'accepted'],
 
             // Email institusi / universitas
             'email' => ['required', 'string', 'email', 'max:100', 'unique:user_account,email'],
@@ -77,6 +87,30 @@ class RegisterRequest extends FormRequest
 
             // Atribut opsional tambahan
             'phone' => ['nullable', 'string', 'max:20'],
+
+            // Registrasi Seminar dalam formulir yang sama (opsional; bisa diisi nanti lewat portal).
+            'seminar' => ['nullable', 'array'],
+        ] + ($this->filled('seminar') ? SeminarRegistrar::rules('seminar.') : []);
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if (! $this->filled('seminar') || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+                $registrar = app(SeminarRegistrar::class);
+                $currency = Currency::forCountry($this->input('country') ?: 'Indonesia');
+                $seminar = $this->input('seminar');
+                if (! $registrar->isOpen($seminar, $currency)) {
+                    $validator->errors()->add('seminar', __('asic-auth.wizard.seminar_unavailable'));
+                }
+                foreach ($registrar->addOnProblems($seminar['add_ons'] ?? [], (int) $seminar['id_event'], $currency) as $message) {
+                    $validator->errors()->add('seminar', $message);
+                }
+            },
         ];
     }
 
@@ -99,8 +133,8 @@ class RegisterRequest extends FormRequest
             'full_name.max' => 'Nama lengkap maksimal 150 karakter.',
             'name.max' => 'Nama lengkap maksimal 150 karakter.',
             'first_name.max' => 'Nama depan maksimal 50 karakter.',
-            'last_name.max' => 'Nama belakang maksimal 50 karakter.',
-            'prefix.max' => 'Gelar/sapaan (prefix) maksimal 10 karakter.',
+            'last_name.max' => 'Nama belakang maksimal 100 karakter.',
+            'prefix.max' => 'Gelar depan maksimal 50 karakter.',
             'affiliation.max' => 'Nama afiliasi/institusi maksimal 150 karakter.',
             'institution.max' => 'Nama institusi maksimal 150 karakter.',
             'agree_terms.required' => __('asic-content.validation.agree_terms', ['edition' => config('asic.edition').' ASIC']),

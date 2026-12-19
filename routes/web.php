@@ -45,6 +45,7 @@ Route::get('/reviewer/login', [AuthPageController::class, 'login'])->defaults('p
 Route::get('/admin/login', [AuthPageController::class, 'login'])->defaults('portal', 'admin')->name('auth.admin.login');
 Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
     ->whereNumber('id')->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
+Route::get('/email/verified', [AuthPageController::class, 'emailVerified'])->name('auth.email.verified');
 Route::get('/password/reset/{token}', [AuthPageController::class, 'passwordReset'])->name('password.reset');
 
 Route::middleware('auth:sanctum')->group(function (): void {

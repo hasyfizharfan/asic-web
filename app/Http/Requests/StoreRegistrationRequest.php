@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\SeminarRegistrar;
 use App\Support\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -24,17 +25,7 @@ class StoreRegistrationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'id_event' => ['required', 'integer', 'exists:event,id_event'],
-            'id_period' => ['required', 'integer', 'exists:registration_period,id_period'],
-            'registration_type' => ['required', 'in:Student,Regular,Committee'],
-            'attendance_mode' => ['required', 'in:Daring,Luring'],
-            'participation_type' => ['required', 'in:Oral Presenter,Poster Presenter,Listener'],
-            'publication_option' => ['nullable', 'in:Prosiding,Jurnal,Tidak'],
-            'add_ons' => ['nullable', 'array'],
-            'add_ons.*.id_add_on' => ['required_with:add_ons', 'integer', 'exists:add_on,id_add_on'],
-            'add_ons.*.jumlah' => ['required_with:add_ons', 'integer', 'min:1'],
-        ];
+        return SeminarRegistrar::rules();
     }
 
     /**
@@ -62,7 +53,8 @@ class StoreRegistrationRequest extends FormRequest
     }
 
     /**
-     * Add-on hanya memiliki harga IDR; peserta bertarif USD tidak dapat memilihnya.
+     * Layanan tambahan (mis. Field Trip) harus aktif, milik event yang sama, dan sudah bertarif
+     * dalam mata uang peserta (IDR untuk Indonesia, USD untuk negara lain).
      *
      * @return array<int, callable>
      */
@@ -70,11 +62,11 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                if (empty($this->input('add_ons'))) {
-                    return;
-                }
-                if (Currency::forParticipant($this->user()?->participant) !== Currency::IDR) {
-                    $validator->errors()->add('add_ons', __('asic-api.payment.addons_idr_only'));
+                $problems = app(SeminarRegistrar::class)->addOnProblems(
+                    $this->input('add_ons'), (int) $this->input('id_event'), Currency::forParticipant($this->user()?->participant)
+                );
+                foreach ($problems as $i => $message) {
+                    $validator->errors()->add("add_ons.$i.id_add_on", $message);
                 }
             },
         ];

@@ -10,7 +10,9 @@ use App\Models\Role;
 use App\Models\UserAccount;
 use App\Notifications\WelcomeParticipant;
 use App\Services\ConsentRecorder;
+use App\Services\SeminarRegistrar;
 use App\Support\MailGuard;
+use App\Support\PersonName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -97,6 +99,8 @@ class AuthController extends Controller
                 rawPrefix: $validated['prefix'] ?? null,
                 rawFirstName: $validated['first_name'] ?? null,
                 rawLastName: $validated['last_name'] ?? null,
+                rawSuffix: $validated['suffix'] ?? null,
+                rawGiven: $validated['name_given'] ?? null,
                 fallback: explode('@', $email)[0]
             );
 
@@ -114,11 +118,12 @@ class AuthController extends Controller
             }
 
             // 5. Inisialisasi baris data pada tabel participant (1:1 dengan user_account)
-            Participant::create([
+            $participant = Participant::create([
                 'id_user' => $userAccount->id_user,
                 'prefix' => $parsedName['prefix'],
                 'first_name' => $parsedName['first_name'],
                 'last_name' => $parsedName['last_name'],
+                'suffix' => $parsedName['suffix'],
                 'passport_no' => null,
                 'job_title' => null,
                 'phone' => $validated['phone'] ?? null,
@@ -128,6 +133,11 @@ class AuthController extends Controller
                 'country' => $country,
                 'postcode' => null,
             ]);
+
+            // Pilihan Registrasi Seminar disimpan dulu; registrasinya dibuat setelah email diverifikasi.
+            if (! empty($validated['seminar'])) {
+                $participant->forceFill(['pending_registration' => $validated['seminar']])->save();
+            }
 
             // KF-35: persetujuan syarat/privasi/etika dicatat dalam transaksi yang sama.
             app(ConsentRecorder::class)->record($userAccount, $request->ip());
@@ -143,6 +153,9 @@ class AuthController extends Controller
         $needsVerification = $canMail && config('asic.require_email_verification', true);
         if ($needsVerification) {
             $user->forceFill(['email_verified_at' => null])->save();
+        }
+        if (! $needsVerification) {
+            app(SeminarRegistrar::class)->completePending($user->participant);
         }
         $emailSent = false;
         try {
@@ -296,6 +309,7 @@ class AuthController extends Controller
                         'prefix' => $user->participant?->prefix,
                         'first_name' => $user->participant?->first_name,
                         'last_name' => $user->participant?->last_name,
+                        'suffix' => $user->participant?->suffix,
                         'full_name' => $user->participant?->full_name ?? explode('@', $user->email)[0],
                         'institution' => $user->participant?->institution,
                         'country' => $user->participant?->country,
@@ -518,52 +532,10 @@ class AuthController extends Controller
         ?string $rawPrefix = null,
         ?string $rawFirstName = null,
         ?string $rawLastName = null,
-        string $fallback = ''
+        string $fallback = '',
+        ?string $rawSuffix = null,
+        ?string $rawGiven = null
     ): array {
-        if ($rawFirstName !== null) {
-            return [
-                'prefix' => $rawPrefix ? substr(trim($rawPrefix), 0, 10) : null,
-                'first_name' => substr(trim($rawFirstName), 0, 50),
-                'last_name' => $rawLastName ? substr(trim($rawLastName), 0, 50) : null,
-            ];
-        }
-
-        $name = trim($rawName ?? '');
-        if ($name === '') {
-            return [
-                'prefix' => null,
-                'first_name' => substr($fallback, 0, 50),
-                'last_name' => null,
-            ];
-        }
-
-        $prefix = null;
-        $commonPrefixes = [
-            'Prof. Dr. Ir.', 'Prof. Dr.', 'Prof.', 'Dr. Ir.', 'Dr.', 'Ir.',
-            'Drs.', 'Dra.', 'Mr.', 'Ms.', 'Mrs.', 'Assoc. Prof.', 'Asst. Prof.',
-        ];
-
-        foreach ($commonPrefixes as $p) {
-            if (stripos($name, $p) === 0) {
-                $prefix = substr($p, 0, 10);
-                $name = trim(substr($name, strlen($p)));
-                break;
-            }
-        }
-
-        if ($rawPrefix) {
-            $prefix = substr(trim($rawPrefix), 0, 10);
-        }
-
-        $words = preg_split('/\s+/', $name);
-        $firstName = $words[0] ?? $fallback;
-        array_shift($words);
-        $lastName = ! empty($words) ? implode(' ', $words) : null;
-
-        return [
-            'prefix' => $prefix,
-            'first_name' => substr($firstName, 0, 50),
-            'last_name' => $lastName ? substr($lastName, 0, 50) : null,
-        ];
+        return PersonName::toColumns($rawName, $rawPrefix, $rawGiven, $rawSuffix, $rawFirstName, $rawLastName, $fallback);
     }
 }

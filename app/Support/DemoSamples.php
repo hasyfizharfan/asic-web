@@ -365,7 +365,7 @@ class DemoSamples
                 'tanggal_check_in' => now()->subHours(2), 'status_kehadiran' => 'Hadir', 'status_presentasi' => 'Sudah',
             ]);
         }
-        $docs->issue($reg->fresh(), 'Sertifikat', ['certificate_lang' => 'id']);
+        $docs->issue($reg->fresh(), 'Sertifikat', ['certificate_lang' => 'en']);
     }
 
     private function uploadProof(Registration $reg): ?PaymentProof

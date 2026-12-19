@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Currency;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +27,7 @@ class AddOn extends Model
         'nama_add_on',
         'deskripsi',
         'harga',
+        'harga_usd',
         'status',
     ];
 
@@ -37,5 +39,15 @@ class AddOn extends Model
     public function registrationAddOns(): HasMany
     {
         return $this->hasMany(RegistrationAddOn::class, 'id_add_on', 'id_add_on');
+    }
+
+    /**
+     * Harga per unit untuk mata uang peserta; null bila panitia belum mengisi tarif untuk mata uang itu.
+     */
+    public function priceFor(string $currency): ?float
+    {
+        $price = $currency === Currency::USD ? $this->harga_usd : $this->harga;
+
+        return $price !== null && (float) $price > 0 ? (float) $price : null;
     }
 }

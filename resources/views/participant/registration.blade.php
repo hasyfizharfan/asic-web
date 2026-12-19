@@ -12,17 +12,18 @@
     participationType: @js($startType),
     currency: @js($currency),
     category: '', attendanceMode: '', publicationOption: '',
-    events: [], fees: [], loading: true, loadError: '', fieldErrors: {},
+    events: [], fees: [], addOns: [], chosenAddOns: [], loading: true, loadError: '', fieldErrors: {},
     idEvent: '', idPeriod: '', submitting: false,
     order: { type: ['Student', 'Regular', 'Committee'], mode: ['Luring', 'Daring'], pub: ['Tidak', 'Prosiding', 'Jurnal'] },
     async init() {
         try {
-            const [events, fees] = await Promise.all([window.asicApi.get('/api/public/events'), window.asicApi.get('/api/public/registration-fees')]);
+            const [events, fees, addOns] = await Promise.all([window.asicApi.get('/api/public/events'), window.asicApi.get('/api/public/registration-fees'), window.asicApi.get('/api/public/add-ons')]);
             if (!events.ok || !fees.ok) throw new Error(events.error || fees.error || this.i18n.load_failed);
             const eventData = events.data?.data, feeData = fees.data?.data;
             this.events = Array.isArray(eventData) ? eventData : (eventData?.data || []);
             const allFees = Array.isArray(feeData) ? feeData : (feeData?.data || []);
             this.fees = allFees.filter(f => (f.mata_uang || 'IDR') === this.currency);
+            this.addOns = addOns.ok ? (addOns.data?.data || []) : [];
             this.idEvent = String(this.fees[0]?.id_event || '');
             this.syncPeriod();
             if (!this.fees.length) this.loadError = @js(__('asic-participant.flow.no_fee_currency')).replace(':currency', this.currency);
@@ -42,11 +43,15 @@
     },
     get selectedFee() { return this.periodFees.find(f => f.registration_type === this.category && f.attendance_mode === this.attendanceMode && f.tujuan_publikasi === this.publicationOption); },
     money(v) { return window.asicMoney(v, this.currency); },
+    addOnPrice(a) { const v = Number(this.currency === 'USD' ? a.harga_usd : a.harga); return v > 0 ? v : null; },
+    get eventAddOns() { return this.addOns.filter(a => String(a.id_event) === this.idEvent && this.addOnPrice(a) !== null); },
+    get addOnTotal() { return this.eventAddOns.filter(a => this.chosenAddOns.includes(String(a.id_add_on))).reduce((s, a) => s + this.addOnPrice(a), 0); },
     async handleSubmit() {
         this.fieldErrors = {}; this.submitting = true;
         const res = await window.asicApi.post('/api/registrations', {
             id_event: Number(this.idEvent), id_period: Number(this.idPeriod), registration_type: this.category,
-            attendance_mode: this.attendanceMode, participation_type: this.participationType, publication_option: this.publicationOption
+            attendance_mode: this.attendanceMode, participation_type: this.participationType, publication_option: this.publicationOption,
+            add_ons: this.eventAddOns.filter(a => this.chosenAddOns.includes(String(a.id_add_on))).map(a => ({ id_add_on: a.id_add_on, jumlah: 1 }))
         });
         this.submitting = false;
         if (!res.ok || res.status !== 201) { this.fieldErrors = res.errors || {}; window.asicApi.showToast(res.error || this.i18n.submit_failed); return; }
@@ -84,7 +89,7 @@
             <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">1</span>{{ $t['step_event'] }}</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold">{{ $t['event'] }}
-                    <select x-model="idEvent" @change="syncPeriod()" class="mt-1.5 w-full">
+                    <select x-model="idEvent" @change="syncPeriod(); chosenAddOns = []" class="mt-1.5 w-full">
                         <template x-for="event in eventOptions" :key="event.id_event"><option :value="String(event.id_event)" x-text="event.nama_event"></option></template>
                     </select>
                     <span x-show="fieldErrors.id_event" x-text="fieldErrors.id_event?.[0]" class="mt-1 block text-sm font-normal text-error"></span>
@@ -136,11 +141,29 @@
             <p class="mt-4 text-sm text-on-surface-variant">{{ $t['publication_hint'] }}</p>
         </section>
 
+        {{-- 4. Layanan tambahan, mis. Field Trip (permintaan panitia Des 2026) --}}
+        <section x-show="eventAddOns.length" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6" style="display: none;">
+            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">4</span>{{ $t['step_addons'] }}</h2>
+            <p class="mt-1 text-sm text-on-surface-variant">{{ $t['addons_hint'] }}</p>
+            <div class="mt-4 grid gap-3">
+                <template x-for="addOn in eventAddOns" :key="addOn.id_add_on">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition" :class="chosenAddOns.includes(String(addOn.id_add_on)) ? 'border-primary bg-[#E6F4EA]' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
+                        <input type="checkbox" :value="String(addOn.id_add_on)" x-model="chosenAddOns" class="mt-1" data-addon-option>
+                        <span class="flex-1">
+                            <span class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold" x-text="addOn.nama_add_on"></span><span class="font-mono font-bold text-primary" x-text="'+ ' + money(addOnPrice(addOn))"></span></span>
+                            <span x-show="addOn.deskripsi" class="mt-1 block text-sm text-on-surface-variant" x-text="addOn.deskripsi"></span>
+                        </span>
+                    </label>
+                </template>
+            </div>
+            <span x-show="fieldErrors.add_ons" x-text="fieldErrors.add_ons?.[0]" class="mt-2 block text-sm text-error"></span>
+        </section>
+
         {{-- Ringkasan --}}
         <section class="sticky bottom-4 z-10 flex flex-col gap-4 rounded-2xl border border-primary/30 bg-surface-container-lowest p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ $t['total'] }}</p>
-                <p class="font-mono text-2xl font-bold text-primary" x-text="selectedFee ? money(selectedFee.final_amount) : i18n.fee_unavailable"></p>
+                <p class="font-mono text-2xl font-bold text-primary" x-text="selectedFee ? money(Number(selectedFee.final_amount) + addOnTotal) : i18n.fee_unavailable"></p>
                 <p class="text-sm text-on-surface-variant" x-text="participationType === 'Listener' ? i18n.next_listener : i18n.next_presenter"></p>
             </div>
             <div class="flex gap-3">

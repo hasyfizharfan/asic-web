@@ -351,6 +351,235 @@ document.querySelectorAll('form[data-asic-logout]').forEach((form) => {
     });
 });
 
+// Daftar universitas sedunia (public/data/universities.json, [nama, kode negara]); dimuat sekali saat isian institusi difokus.
+let universitiesPromise = null;
+window.asicLoadUniversities = () => {
+    universitiesPromise ??= fetch('/data/universities.json')
+        .then((response) => (response.ok ? response.json() : []))
+        .catch(() => []);
+    return universitiesPromise;
+};
+const regionNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+
+if (window.Alpine) {
+    // Permintaan panitia (Des 2026): pisahkan gelar depan / nama / gelar belakang dari satu kolom.
+    // Aturan sama dengan App\Support\PersonName (daftar gelar dikirim dari server lewat rules).
+    window.asicSplitName = (full, rules) => {
+        const key = (w) => w.replace(/[.,]/g, '').toLowerCase();
+        const upper = (w) => (w.match(/\p{Lu}/gu) || []).length;
+        const isPrefix = (w) => rules.prefixes.includes(key(w));
+        const isSuffix = (w) => {
+            const k = key(w);
+            if (rules.suffixes.includes(k)) return w.includes('.') || upper(w) >= 2 || ['jr', 'sr'].includes(k);
+            return /^(?:[A-Z][a-z]{0,3}\.){1,3}(?:[A-Z][a-z]{0,4}\.?)?$/u.test(w) && w.includes('.') && k.length <= 6 && w.length > 2;
+        };
+        let text = String(full || '').replace(/\s+/g, ' ').trim();
+        const suffixParts = [];
+        const comma = text.indexOf(',');
+        if (comma >= 0) { suffixParts.push(text.slice(comma + 1).trim()); text = text.slice(0, comma).trim(); }
+        const words = text === '' ? [] : text.split(' ');
+        const prefix = [];
+        while (words.length > 1 && isPrefix(words[0])) prefix.push(words.shift());
+        const tail = [];
+        while (words.length > 1 && isSuffix(words[words.length - 1])) tail.unshift(words.pop());
+        if (tail.length) suffixParts.unshift(tail.join(' '));
+        const strip = (v) => v.replace(/^[\s,]+|[\s,]+$/g, '');
+        const suffix = strip(suffixParts.filter((p) => strip(p) !== '').join(', '));
+        return { prefix: prefix.join(' '), given: words.join(' '), suffix };
+    };
+
+    window.Alpine.data('nameSplitter', (rules) => ({
+        full: '', prefix: '', given: '', suffix: '', confirmed: false, shown: false, last: '',
+        resplit() {
+            this.shown = this.full.trim() !== '';
+            if (this.full === this.last) return; // nama tidak berubah: jangan timpa perbaikan peserta
+            this.last = this.full;
+            const parts = window.asicSplitName(this.full, rules);
+            this.prefix = parts.prefix; this.given = parts.given; this.suffix = parts.suffix; this.confirmed = false;
+        },
+        preview() {
+            const name = [this.prefix, this.given].map((v) => (v || '').trim()).filter(Boolean).join(' ');
+            const suffix = (this.suffix || '').replace(/^[\s,]+|[\s,]+$/g, '');
+            return suffix ? `${name}, ${suffix}` : name;
+        },
+    }));
+
+    // Formulir daftar bertahap: nama, kontak, Registrasi Seminar, kata sandi, lalu layar selesai.
+    window.Alpine.data('registerWizard', ({ i18n }) => ({
+        i18n, step: 1, total: 4, busy: false, errors: {}, formError: '', resent: '',
+        email: '', country: 'Indonesia', password: '', showPassword: false, needsVerification: true,
+        loading: true, allEvents: [], allFees: [], allAddOns: [], withSeminar: false,
+        idEvent: '', idPeriod: '', type: 'Oral Presenter', category: 'Regular', mode: 'Luring', publication: 'Tidak', chosen: [],
+        async init() {
+            const list = (r) => { const d = r.ok ? r.data?.data : null; return Array.isArray(d) ? d : (d?.data || []); };
+            const urls = ['/api/public/events', '/api/public/registration-fees', '/api/public/add-ons'];
+            const [events, fees, addOns] = await Promise.all(urls.map((url) => window.asicApi.get(url)));
+            this.allEvents = list(events); this.allFees = list(fees); this.allAddOns = list(addOns);
+            this.loading = false;
+            this.syncSeminar();
+        },
+        get currency() { return this.country === 'Indonesia' || !this.country ? 'IDR' : 'USD'; },
+        get fees() { return this.allFees.filter((f) => (f.mata_uang || 'IDR') === this.currency); },
+        get events() { return this.allEvents.filter((e) => this.fees.some((f) => f.id_event === e.id_event)); },
+        get periods() { return [...new Map(this.fees.filter((f) => String(f.id_event) === this.idEvent && f.period).map((f) => [f.id_period, f.period])).values()]; },
+        get periodFees() { return this.fees.filter((f) => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod); },
+        get seminarReady() { return !this.loading && this.periodFees.length > 0; },
+        get fee() { return this.periodFees.find((f) => f.registration_type === this.category && f.attendance_mode === this.mode && f.tujuan_publikasi === this.publication); },
+        get addOns() { return this.allAddOns.filter((a) => String(a.id_event) === this.idEvent && this.price(a) > 0); },
+        get totalFee() { return Number(this.fee?.final_amount || 0) + this.addOns.filter((a) => this.chosen.includes(String(a.id_add_on))).reduce((sum, a) => sum + this.price(a), 0); },
+        // Sama dengan aturan Password di RegisterRequest.
+        get rules() { const p = this.password; return { length: p.length >= 8, cases: /\p{Ll}/u.test(p) && /\p{Lu}/u.test(p), number: /\p{N}/u.test(p), symbol: /[\p{Z}\p{S}\p{P}]/u.test(p) }; },
+        price(addOn) { return Number(this.currency === 'USD' ? addOn.harga_usd : addOn.harga) || 0; },
+        money(value) { return window.asicMoney(value, this.currency); },
+        // Hanya pilihan yang punya tarif bersama pilihan di baris atasnya.
+        options(field) {
+            const order = { registration_type: ['Student', 'Regular', 'Committee'], attendance_mode: ['Luring', 'Daring'], tujuan_publikasi: ['Tidak', 'Prosiding', 'Jurnal'] }[field];
+            let rows = this.periodFees;
+            if (field !== 'registration_type') rows = rows.filter((f) => f.registration_type === this.category);
+            if (field === 'tujuan_publikasi') rows = rows.filter((f) => f.attendance_mode === this.mode);
+            const have = new Set(rows.map((f) => f[field]));
+            return order.filter((v) => have.has(v));
+        },
+        syncSeminar() {
+            const keep = (list, current) => (list.includes(current) ? current : (list[0] || ''));
+            this.idEvent = keep(this.events.map((e) => String(e.id_event)), this.idEvent);
+            this.idPeriod = keep(this.periods.map((p) => String(p.id_period)), this.idPeriod);
+            this.category = keep(this.options('registration_type'), this.category || 'Regular');
+            this.mode = keep(this.options('attendance_mode'), this.mode);
+            this.publication = keep(this.options('tujuan_publikasi'), this.publication);
+            this.chosen = this.chosen.filter((id) => this.addOns.some((a) => String(a.id_add_on) === id));
+        },
+        panel(step) { return this.$root.querySelector(`[data-step="${step}"]`); },
+        // Pindah langkah: isi bergeser masuk, tinggi kotak ikut menyesuaikan.
+        async go(step) {
+            const stage = this.$refs.stage;
+            const from = stage.offsetHeight;
+            const direction = step > this.step ? 1 : -1;
+            this.step = step;
+            await this.$nextTick();
+            const panel = this.panel(step);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const timing = { duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' };
+                stage.animate([{ height: `${from}px` }, { height: `${stage.offsetHeight}px` }], timing);
+                panel.animate([{ opacity: 0, transform: `translateX(${direction * 32}px)` }, { opacity: 1, transform: 'none' }], timing);
+            }
+            // Laptop: langsung ke isian pertama. HP: ke judul, supaya papan ketik tidak menutup layar.
+            let target = window.matchMedia('(pointer: fine)').matches ? panel.querySelector('input:not([type="radio"]):not([type="checkbox"])') : null;
+            if (!target) {
+                target = panel.querySelector('h1');
+                target.tabIndex = -1;
+                target.style.outline = 'none';
+            }
+            target.focus({ preventScroll: true });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        validate(step) {
+            const errors = {};
+            const text = this.i18n.errors;
+            this.panel(step).querySelectorAll('input[name], select[name]').forEach((input) => {
+                if (input.validity.valid) return;
+                if (input.type === 'checkbox') errors[input.name] = text[input.name] || text.required;
+                else errors[input.name] = input.validity.typeMismatch ? text.email : text.required;
+            });
+            if (step === 4 && !errors.password) {
+                const data = new FormData(this.$refs.form);
+                if (Object.values(this.rules).includes(false)) errors.password = text.password;
+                else if (data.get('password') !== data.get('password_confirmation')) errors.password_confirmation = text.password_confirmation;
+            }
+            this.errors = errors;
+            const first = Object.keys(errors)[0];
+            if (first) this.panel(step).querySelector(`[name="${first}"]`)?.focus();
+            return !first;
+        },
+        // Pesan merah hilang begitu isiannya diubah (isian tanpa nama = pilihan seminar).
+        clearError(input) { delete this.errors[input.name || 'seminar']; },
+        async next() {
+            this.formError = '';
+            await this.$nextTick(); // kotak gelar terbuka dulu bila tombol ditekan tepat setelah mengetik
+            if (!this.validate(this.step)) return;
+            if (this.step === 3) {
+                if (this.seminarReady && !this.fee) { this.errors = { seminar: this.i18n.no_fee }; return; }
+                this.withSeminar = this.seminarReady;
+            }
+            this.go(this.step + 1);
+        },
+        skipSeminar() { this.withSeminar = false; this.errors = {}; this.go(4); },
+        back() { this.errors = {}; this.formError = ''; this.go(this.step - 1); },
+        async submit() {
+            if (this.busy || !this.validate(4)) return;
+            this.busy = true; this.formError = '';
+            const payload = Object.fromEntries(new FormData(this.$refs.form).entries());
+            if (this.withSeminar) {
+                payload.seminar = {
+                    id_event: Number(this.idEvent), id_period: Number(this.idPeriod), registration_type: this.category, attendance_mode: this.mode,
+                    participation_type: this.type, publication_option: this.publication, add_ons: this.chosen.map((id) => ({ id_add_on: Number(id), jumlah: 1 })),
+                };
+            }
+            const result = await window.asicApi.post(this.$refs.form.action, payload);
+            this.busy = false;
+            if (result.ok) {
+                this.needsVerification = Boolean(result.data?.activation_link_required);
+                this.password = '';
+                this.go(5);
+                return;
+            }
+            // Pesan dari server ditaruh di langkah yang isiannya bermasalah.
+            const errors = {};
+            Object.entries(result.errors || {}).forEach(([field, messages]) => { errors[field.startsWith('seminar') ? 'seminar' : field] ??= [].concat(messages)[0]; });
+            const step = [1, 2, 3, 4].find((n) => Object.keys(errors).some((f) => (f === 'seminar' ? n === 3 : this.panel(n).querySelector(`[name="${f}"]`))));
+            if (!step) this.formError = result.error || this.i18n.errors.failed;
+            else if (step !== 4) await this.go(step);
+            this.errors = errors;
+        },
+        async resend() {
+            this.busy = true;
+            const result = await window.asicApi.post('/api/email/verification-notification', { email: this.email });
+            this.busy = false;
+            this.resent = result.data?.message || result.error || '';
+        },
+    }));
+
+    window.Alpine.data('institutionPicker', (countryField, initial) => ({
+        q: initial || '',
+        list: [],
+        open: false,
+        active: -1,
+        async load() {
+            if (!this.list.length) this.list = await window.asicLoadUniversities();
+        },
+        countryCode() {
+            const select = this.$root.closest('form')?.querySelector(`[name="${countryField}"]`);
+            return select?.selectedOptions?.[0]?.dataset?.code || null;
+        },
+        countryName(code) {
+            try { return regionNames ? regionNames.of(code) : code; } catch { return code; }
+        },
+        get results() {
+            const words = this.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            if (!this.list.length || words.join('').length < 2) return [];
+            const code = this.countryCode();
+            const hits = this.list.filter(([name]) => {
+                const lower = name.toLowerCase();
+                return words.every((word) => lower.includes(word));
+            });
+            hits.sort((a, b) => Number(b[1] === code) - Number(a[1] === code));
+            return hits.slice(0, 8);
+        },
+        move(step) {
+            const count = this.results.length;
+            if (!count) return;
+            this.open = true;
+            this.active = (this.active + step + count) % count;
+        },
+        pick(university) {
+            if (!university) return;
+            this.q = university[0];
+            this.open = false;
+            this.active = -1;
+        },
+    }));
+}
+
 // Start Alpine safely only if not already started
 if (!window._alpineStarted && window.Alpine) {
     window._alpineStarted = true;

@@ -6,6 +6,7 @@ use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Mail\ResetPasswordMail;
 use App\Models\UserAccount;
+use App\Services\SeminarRegistrar;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -210,6 +211,7 @@ class PasswordResetController extends Controller
         // Tautan reset dikirim ke email ini, jadi email terbukti milik pengguna.
         if ($user->email_verified_at === null) {
             $user->forceFill(['email_verified_at' => now()])->save();
+            app(SeminarRegistrar::class)->completePending($user->participant);
         }
 
         // Hapus token yang telah berhasil digunakan

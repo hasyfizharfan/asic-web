@@ -26,7 +26,7 @@
     <tr><th>DESCRIPTION OF FEE PAYMENT</th><th class="right" style="width:30%">AMOUNT ({{ $currency ?? 'IDR' }})</th></tr>
     @foreach($items as $item)
     <tr>
-        <td>{{ $item['jenis_biaya'] }}@if(!empty($item['deskripsi']))<br><span class="note">{{ $item['deskripsi'] }}</span>@endif
+        <td>{{ \App\Support\FeeLabel::english($item['jenis_biaya']) }}@if(!empty($item['deskripsi']))<br><span class="note">{{ \App\Support\FeeLabel::english($item['deskripsi']) }}</span>@endif
             @if(($item['jumlah'] ?? 1) > 1) (×{{ $item['jumlah'] }})@endif</td>
         <td class="right">{{ \App\Services\DocumentRenderer::money($item['subtotal'], $currency ?? 'IDR') }}</td>
     </tr>

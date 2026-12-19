@@ -6,7 +6,7 @@ return [
     'hero_title' => 'Agrifood System International Conference',
     'hero_info' => ['theme' => 'Conference theme', 'dates' => 'Conference dates', 'venue' => 'Conference venue', 'dates_default' => '9–10 June 2027', 'field_trip' => 'Field trip 11 June', 'tba' => 'To be announced', 'venue_default' => 'Convention Hall, Universitas Andalas'],
     'hero_lead' => 'Connecting research, people and possibilities for sustainable agrifood systems.',
-    'btn_register' => 'Register',
+    'btn_register' => 'Create Account',
     'btn_submit_abstract' => 'Submit Abstract',
     'btn_login' => 'Login',
 
@@ -42,9 +42,9 @@ return [
     // Steps
     'steps_title' => 'Joining takes four steps',
     'step_1_title' => 'Create account',
-    'step_1_desc' => 'Sign up as a presenter or a listener.',
-    'step_2_title' => 'Send abstract',
-    'step_2_desc' => 'Submit it together with your registration.',
+    'step_1_desc' => 'Fill in the step-by-step form with your active email, then verify it.',
+    'step_2_title' => 'Conference Registration',
+    'step_2_desc' => 'Chosen in the same form (presenter or listener); presenters then submit an abstract.',
     'step_3_title' => 'Pay the invoice',
     'step_3_desc' => 'Transfer the invoice amount and upload the proof within 7 days.',
     'step_4_title' => 'Attend and collect',
