@@ -42,9 +42,9 @@ return [
     // Steps
     'steps_title' => 'Joining takes four steps',
     'step_1_title' => 'Create account',
-    'step_1_desc' => 'Create a participant account with your active email, then verify it.',
+    'step_1_desc' => 'Fill in the step-by-step form with your active email, then verify it.',
     'step_2_title' => 'Conference Registration',
-    'step_2_desc' => 'Choose your participant type (presenter or listener); presenters then submit an abstract.',
+    'step_2_desc' => 'Chosen in the same form (presenter or listener); presenters then submit an abstract.',
     'step_3_title' => 'Pay the invoice',
     'step_3_desc' => 'Transfer the invoice amount and upload the proof within 7 days.',
     'step_4_title' => 'Attend and collect',

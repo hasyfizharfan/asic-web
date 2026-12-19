@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Role;
 use App\Models\UserAccount;
 use App\Notifications\WelcomeParticipant;
+use App\Services\SeminarRegistrar;
 use App\Support\MailGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -23,13 +24,17 @@ class EmailVerificationController extends Controller
             return redirect()->route('auth.participant.login')->with('verify_status', 'invalid');
         }
         $alreadyVerified = $user->email_verified_at !== null;
+        $hadChoice = (bool) $user->participant?->pending_registration;
         if (! $alreadyVerified) {
             $user->forceFill(['email_verified_at' => now()])->save();
         }
+        // Pilihan seminar dari formulir daftar baru dijadikan registrasi setelah email terbukti benar.
+        $registration = app(SeminarRegistrar::class)->completePending($user->participant);
 
         // Halaman khusus "email terverifikasi" (permintaan panitia Des 2026), bukan sekadar pesan di halaman masuk.
         return redirect()->route('auth.email.verified')
-            ->with('verify_status', $alreadyVerified ? 'already' : 'verified')->with('registered_email', $user->email);
+            ->with('verify_status', $alreadyVerified ? 'already' : 'verified')->with('registered_email', $user->email)
+            ->with('seminar_type', $registration?->participation_type)->with('seminar_failed', $hadChoice && ! $registration);
     }
 
     /** Kirim ulang tautan. Jawaban selalu sama agar tidak bisa dipakai menebak email terdaftar. */

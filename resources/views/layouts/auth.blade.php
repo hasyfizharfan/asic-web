@@ -20,21 +20,21 @@
 <div class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
     {{-- Panel foto (desktop) --}}
     <aside class="relative hidden overflow-hidden lg:block">
-        <img src="{{ asset($authPhoto) }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+        <img src="{{ asset($authPhoto) }}" alt="" class="auth-photo absolute inset-0 h-full w-full object-cover">
         <div class="absolute inset-0 bg-gradient-to-t from-[#072b1b] via-[#072b1b]/70 to-[#072b1b]/20" aria-hidden="true"></div>
         <div class="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
             <a href="{{ route('portal.landing') }}" class="flex w-fit items-center gap-3">
                 <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 p-1.5"><img src="{{ asset('images/asic/logo.svg') }}" alt="" class="h-full w-full"></span>
                 <span class="leading-tight"><span class="block font-serif text-2xl font-semibold">ASIC 2027</span><span class="text-xs tracking-[0.2em] text-white/80">UNIVERSITAS ANDALAS</span></span>
             </a>
-            <div class="max-w-md">
-                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#F5C518]">{{ $A['eyebrow'] }}</p>
-                <h2 class="mt-3 font-serif text-4xl font-semibold leading-tight xl:text-5xl">{{ $asideTitle ?? $A['title'] }}</h2>
-                <ul class="mt-8 space-y-3 text-[15px] text-white/90">
-                    <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[#F5C518]">calendar_month</span>{{ $authEvent ? \App\Support\DateRange::format($authEvent->tanggal_mulai, $authEvent->tanggal_selesai) : __('asic-landing.hero_info.dates_default') }}</li>
-                    <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[#F5C518]">location_on</span>{{ $authEvent?->lokasi ?: __('asic-landing.hero_info.venue_default') }}</li>
-                    <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[#F5C518]">groups</span>{{ $A['hybrid'] }}</li>
-                </ul>
+            {{-- Judul acara selalu bahasa Inggris, apa pun bahasa halamannya --}}
+            <div class="auth-rise max-w-lg">
+                <h2 class="font-serif text-4xl font-semibold leading-tight xl:text-5xl" lang="en">Agrifood System International Conference</h2>
+                <p class="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-white/90">
+                    <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-[#F5C518]" aria-hidden="true">calendar_month</span>{{ $authEvent ? \App\Support\DateRange::format($authEvent->tanggal_mulai, $authEvent->tanggal_selesai) : __('asic-landing.hero_info.dates_default') }}</span>
+                    <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-[#F5C518]" aria-hidden="true">location_on</span>{{ $authEvent?->lokasi ?: __('asic-landing.hero_info.venue_default') }}</span>
+                    <span class="inline-flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-[#F5C518]" aria-hidden="true">groups</span>{{ $A['hybrid'] }}</span>
+                </p>
             </div>
             <p class="text-xs text-white/60">© {{ date('Y') }} ASIC 2027 · {{ __('asic-landing.fact_organizer_val') }}</p>
         </div>

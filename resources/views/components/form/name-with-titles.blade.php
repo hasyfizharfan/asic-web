@@ -1,30 +1,34 @@
-{{-- Permintaan panitia (Des 2026): peserta mengetik nama lengkap beserta gelar di satu kolom,
-     sistem memisahkan gelar depan / nama / gelar belakang, lalu peserta mengonfirmasi. Aturan pemisah = App\Support\PersonName. --}}
+{{-- Peserta mengetik nama lengkap beserta gelar di satu kolom, sistem memisahkan gelar depan / nama / gelar belakang,
+     lalu peserta mengonfirmasi. Kotak pemeriksaan terbuka halus setelah nama diketik. Aturan pemisah = App\Support\PersonName.
+     Dipakai di dalam registerWizard (memakai `errors` milik formulirnya). --}}
 @php $R = trans('asic-auth.split'); @endphp
-<div class="sm:col-span-2" x-data="nameSplitter(@js(\App\Support\PersonName::rules()))">
+<div x-data="nameSplitter(@js(\App\Support\PersonName::rules()))">
     <label class="block text-sm font-semibold">{{ $R['full_name'] }}
         <input name="full_name" required maxlength="150" autocomplete="name" placeholder="{{ $R['full_name_ph'] }}" class="mt-1 w-full"
-               x-model="full" @input.debounce.250ms="resplit()">
+               x-model="full" @input.debounce.350ms="resplit()" @change="resplit()">
+        <span x-show="errors.full_name" x-text="errors.full_name" role="alert" class="mt-1 block text-[13px] font-medium text-error" style="display:none"></span>
     </label>
-    <div x-show="full.trim() !== ''" x-cloak class="mt-2 rounded-xl border border-primary/30 bg-primary/5 p-3">
-        <p class="text-sm font-bold text-on-surface">{{ $R['name_check_title'] }}</p>
-        <p class="text-xs text-on-surface-variant">{{ $R['name_check_hint'] }}</p>
-        <div class="mt-2 grid gap-2 sm:grid-cols-[1fr_1.6fr_1.3fr]">
-            <label class="block text-xs font-semibold">{{ $R['name_prefix'] }}
-                <input name="prefix" maxlength="50" x-model="prefix" placeholder="{{ $R['name_none'] }}" class="mt-1 w-full text-sm">
-            </label>
-            <label class="block text-xs font-semibold">{{ $R['name_given'] }}
-                <input name="name_given" maxlength="150" x-model="given" :required="full.trim() !== ''" class="mt-1 w-full text-sm">
-            </label>
-            <label class="block text-xs font-semibold">{{ $R['name_suffix'] }}
-                <input name="suffix" maxlength="100" x-model="suffix" placeholder="{{ $R['name_none'] }}" class="mt-1 w-full text-sm">
-            </label>
+    <div class="asic-reveal" :class="shown ? 'is-open' : ''" :inert="!shown">
+        <div>
+            <div class="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-3.5">
+                <p class="text-sm font-bold text-on-surface">{{ $R['name_check_title'] }}</p>
+                <div class="mt-2 grid grid-cols-2 gap-2">
+                    <label class="col-span-2 block text-xs font-semibold">{{ $R['name_given'] }}
+                        <input name="name_given" maxlength="150" x-model="given" :required="shown" class="mt-1 w-full text-sm">
+                    </label>
+                    <label class="block text-xs font-semibold">{{ $R['name_prefix'] }}
+                        <input name="prefix" maxlength="50" x-model="prefix" placeholder="–" class="mt-1 w-full text-sm">
+                    </label>
+                    <label class="block text-xs font-semibold">{{ $R['name_suffix'] }}
+                        <input name="suffix" maxlength="100" x-model="suffix" placeholder="–" class="mt-1 w-full text-sm">
+                    </label>
+                </div>
+                <label class="mt-3 flex items-start gap-2.5 text-sm">
+                    <input name="name_confirmed" type="checkbox" value="1" :required="shown" x-model="confirmed" class="mt-0.5">
+                    <span><strong x-text="preview()" data-name-preview></strong><span class="block text-xs text-on-surface-variant">{{ $R['name_confirm'] }}</span></span>
+                </label>
+                <span x-show="errors.name_confirmed && !confirmed" x-text="errors.name_confirmed" role="alert" class="mt-1 block text-[13px] font-medium text-error" style="display:none"></span>
+            </div>
         </div>
-        <p class="mt-2 text-xs text-on-surface-variant">{{ $R['name_preview'] }}</p>
-        <p class="font-bold text-on-surface" x-text="preview()" data-name-preview></p>
-        <label class="mt-2 flex items-start gap-2 text-sm">
-            <input name="name_confirmed" type="checkbox" value="1" :required="full.trim() !== ''" x-model="confirmed" class="mt-0.5">
-            <span>{{ $R['name_confirm'] }}</span>
-        </label>
     </div>
 </div>

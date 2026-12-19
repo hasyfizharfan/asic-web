@@ -3,20 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreRegistrationRequest;
-use App\Models\AddOn;
 use App\Models\Participant;
 use App\Models\Registration;
-use App\Models\RegistrationAddOn;
 use App\Models\RegistrationPeriod;
 use App\Models\UserAccount;
-use App\Support\Currency;
+use App\Services\SeminarRegistrar;
 use App\Support\PermissionMatrix;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -208,7 +205,7 @@ class RegistrationController extends Controller
             new OA\Response(response: 422, description: 'Periode pendaftaran ditutup atau input tidak valid'),
         ]
     )]
-    public function store(StoreRegistrationRequest $request): JsonResponse|RedirectResponse
+    public function store(StoreRegistrationRequest $request, SeminarRegistrar $registrar): JsonResponse|RedirectResponse
     {
         /** @var UserAccount $user */
         $user = Auth::user();
@@ -225,23 +222,14 @@ class RegistrationController extends Controller
 
         $this->closeExpiredPeriods();
         $period = RegistrationPeriod::findOrFail($validated['id_period']);
-        $today = Carbon::today();
-
-        if (
-            $period->status_periode !== 'Aktif' ||
-            $today->lt(Carbon::parse($period->tanggal_mulai)) ||
-            $today->gt(Carbon::parse($period->tanggal_selesai))
-        ) {
+        if ((int) $period->id_event !== (int) $validated['id_event'] || ! $registrar->periodIsOpen($period)) {
             return response()->json([
                 'success' => false,
                 'message' => __('asic-api.messages.periode_pendaftaran_yang_dipilih_sudah_ditutup_ata'),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $existing = Registration::where('id_participant', $participant->id_participant)
-            ->where('id_event', $validated['id_event'])
-            ->where('registration_status', 'Terdaftar')
-            ->first();
+        $existing = $registrar->existing($participant, (int) $validated['id_event']);
 
         if ($existing) {
             return response()->json([
@@ -251,40 +239,7 @@ class RegistrationController extends Controller
             ], Response::HTTP_CONFLICT);
         }
 
-        $registration = DB::transaction(function () use ($validated, $participant) {
-            $newRegistration = Registration::create([
-                'id_participant' => $participant->id_participant,
-                'id_event' => $validated['id_event'],
-                'id_period' => $validated['id_period'],
-                'registration_type' => $validated['registration_type'],
-                'attendance_mode' => $validated['attendance_mode'],
-                'participation_type' => $validated['participation_type'],
-                'publication_option' => $validated['publication_option'] ?? 'Tidak',
-                'registration_date' => now(),
-                'registration_status' => 'Terdaftar',
-            ]);
-
-            if (! empty($validated['add_ons'])) {
-                foreach ($validated['add_ons'] as $item) {
-                    $addOn = AddOn::find($item['id_add_on']);
-                    if ($addOn) {
-                        $jumlah = (int) ($item['jumlah'] ?? 1);
-                        // Harga sesuai mata uang peserta (IDR/USD); validasi sudah memastikan tarifnya ada.
-                        $subtotal = ($addOn->priceFor(Currency::forParticipant($participant)) ?? 0) * $jumlah;
-
-                        RegistrationAddOn::create([
-                            'id_registration' => $newRegistration->id_registration,
-                            'id_add_on' => $addOn->id_add_on,
-                            'jumlah' => $jumlah,
-                            'subtotal' => $subtotal,
-                        ]);
-                    }
-                }
-            }
-
-            return $newRegistration;
-        });
-
+        $registration = $registrar->create($participant, $validated);
         $registration->load(['event', 'registrationPeriod', 'addOns', 'participant']);
 
         if ($request->expectsJson()) {

@@ -37,7 +37,10 @@ class AuthPageController extends Controller
         // Email tetap terisi di halaman masuk berikutnya.
         session()->keep(['registered_email']);
 
-        return view('auth.email-verified', ['status' => $status, 'email' => session('registered_email')]);
+        return view('auth.email-verified', [
+            'status' => $status, 'email' => session('registered_email'),
+            'seminarType' => session('seminar_type'), 'seminarFailed' => (bool) session('seminar_failed'),
+        ]);
     }
 
     public function registerParticipant(): View|RedirectResponse

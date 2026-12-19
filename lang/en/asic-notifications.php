@@ -28,6 +28,7 @@ return [
         'verify_expiry' => 'The link is valid for :hours hours. If it expires, open the sign-in page and choose "Resend verification link".',
         'subject' => 'Account registration successful - :event',
         'created' => 'Your :event account has been created with the email :email and is ready to use.',
+        'next_seminar' => 'Once your email is verified, your conference registration is processed automatically. Presenters then sign in to submit their abstract; Listeners receive the LoA and invoice. All documents will also be sent to this email.',
         'next' => 'Next steps: sign in to the participant portal, complete the registration form (choose your participant type), then submit your abstract if you are a presenter. All documents (LoA, invoice, receipt, certificate) will also be sent to this email.',
         'button' => 'Sign in to the participant portal',
         'not_you' => 'If you did not register, please ignore this email or contact the committee.',

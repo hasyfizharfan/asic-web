@@ -248,7 +248,7 @@
                     <h3 class="text-base font-bold text-on-surface font-display">
                         {{ __('asic-reviewer.confirm_title') ?? 'Konfirmasi Pengiriman Review' }}
                     </h3>
-                    <p class="text-xs text-on-surface-variant">Konferensi Internasional ASIC 2027</p>
+                    <p class="text-xs text-on-surface-variant">Agrifood System International Conference (ASIC) 2027</p>
                 </div>
             </div>
 

@@ -68,6 +68,11 @@ class Participant extends Model
         'postcode',
     ];
 
+    /** Pilihan seminar yang menunggu verifikasi email (SeminarRegistrar); bukan data untuk ditampilkan. */
+    protected $hidden = ['pending_registration'];
+
+    protected $casts = ['pending_registration' => 'array'];
+
     /**
      * Atribut tambahan yang otomatis disertakan dalam serialisasi JSON/Array.
      *

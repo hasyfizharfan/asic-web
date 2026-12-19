@@ -46,7 +46,7 @@ class WelcomeParticipant extends Notification
         if ($verify) {
             $mail->action(__('asic-notifications.welcome.verify_button'), self::verificationUrl($notifiable))
                 ->line(__('asic-notifications.welcome.verify_expiry', ['hours' => self::LINK_HOURS]))
-                ->line(__('asic-notifications.welcome.next'));
+                ->line(__($notifiable->participant?->pending_registration ? 'asic-notifications.welcome.next_seminar' : 'asic-notifications.welcome.next'));
         } else {
             $mail->line(__('asic-notifications.welcome.next'))
                 ->action(__('asic-notifications.welcome.button'), route('auth.participant.login'));

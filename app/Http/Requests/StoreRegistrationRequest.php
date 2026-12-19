@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests;
 
-use App\Models\AddOn;
+use App\Services\SeminarRegistrar;
 use App\Support\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
@@ -25,17 +25,7 @@ class StoreRegistrationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'id_event' => ['required', 'integer', 'exists:event,id_event'],
-            'id_period' => ['required', 'integer', 'exists:registration_period,id_period'],
-            'registration_type' => ['required', 'in:Student,Regular,Committee'],
-            'attendance_mode' => ['required', 'in:Daring,Luring'],
-            'participation_type' => ['required', 'in:Oral Presenter,Poster Presenter,Listener'],
-            'publication_option' => ['nullable', 'in:Prosiding,Jurnal,Tidak'],
-            'add_ons' => ['nullable', 'array'],
-            'add_ons.*.id_add_on' => ['required_with:add_ons', 'integer', 'distinct', 'exists:add_on,id_add_on'],
-            'add_ons.*.jumlah' => ['required_with:add_ons', 'integer', 'min:1'],
-        ];
+        return SeminarRegistrar::rules();
     }
 
     /**
@@ -72,21 +62,11 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
-                $items = $this->input('add_ons');
-                if (empty($items) || ! is_array($items)) {
-                    return;
-                }
-                $currency = Currency::forParticipant($this->user()?->participant);
-                foreach ($items as $i => $item) {
-                    $addOn = AddOn::find($item['id_add_on'] ?? null);
-                    if (! $addOn) {
-                        continue;
-                    }
-                    if ($addOn->status !== 'Aktif' || (int) $addOn->id_event !== (int) $this->input('id_event')) {
-                        $validator->errors()->add("add_ons.$i.id_add_on", __('asic-api.payment.addon_unavailable'));
-                    } elseif ($addOn->priceFor($currency) === null) {
-                        $validator->errors()->add("add_ons.$i.id_add_on", __('asic-api.payment.addon_no_price', ['currency' => $currency]));
-                    }
+                $problems = app(SeminarRegistrar::class)->addOnProblems(
+                    $this->input('add_ons'), (int) $this->input('id_event'), Currency::forParticipant($this->user()?->participant)
+                );
+                foreach ($problems as $i => $message) {
+                    $validator->errors()->add("add_ons.$i.id_add_on", $message);
                 }
             },
         ];

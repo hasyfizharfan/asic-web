@@ -1,31 +1,30 @@
 @extends('layouts.auth', ['title' => __('asic-auth.verify.page_title') . ' - ASIC 2027', 'photo' => 'images/asic/photos/farmer-field.jpg'])
 
-@php $V = trans('asic-auth.verify'); $already = $status === 'already'; @endphp
+@php
+    $V = trans('asic-auth.verify');
+    $already = $status === 'already';
+    $next = match (true) {
+        $seminarType === 'Listener' => __('asic-auth.wizard.after_listener'),
+        filled($seminarType) => __('asic-auth.wizard.after_presenter'),
+        $seminarFailed => __('asic-auth.wizard.failed_note'),
+        default => null,
+    };
+@endphp
 
 @section('content')
-<div class="text-center">
-    <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#E6F4EA] text-primary" aria-hidden="true">
-        <span class="material-symbols-outlined text-[46px]">{{ $already ? 'verified' : 'mark_email_read' }}</span>
-    </span>
-    <h1 class="mt-5 font-serif text-[30px] font-semibold leading-tight text-[#182820]">{{ $already ? $V['already_title'] : $V['verified_title'] }}</h1>
-    <p class="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-on-surface-variant">
-        {{ __($already ? 'asic-auth.verify.already_body' : 'asic-auth.verify.done_body', ['email' => $email]) }}
-    </p>
+<div class="auth-rise text-center">
+    <svg viewBox="0 0 72 72" class="asic-check is-drawn mx-auto h-20 w-20" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
+    <h1 class="mt-5 font-serif text-[28px] font-semibold leading-tight text-[#182820]">{{ $already ? $V['already_title'] : $V['verified_title'] }}</h1>
+    <p class="mt-2 break-words text-[15px] text-on-surface-variant">{{ $email }}</p>
+    @if ($next)
+        <p class="mt-4 rounded-xl p-3.5 text-sm {{ $seminarFailed ? 'bg-[#FEF6D8] text-[#5c4600]' : 'bg-[#E6F4EA] text-[#0B5D2E]' }}">{{ $next }}</p>
+    @else
+        <ol class="mt-5 space-y-2.5 text-left text-sm text-on-surface-variant">
+            @foreach (['next_1', 'next_2', 'next_3'] as $i => $step)
+                <li class="flex items-start gap-3"><span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{{ $i + 1 }}</span><span class="pt-0.5">{{ $V[$step] }}</span></li>
+            @endforeach
+        </ol>
+    @endif
+    <a href="{{ route('auth.participant.login') }}" class="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-bold text-white transition hover:bg-[#168348]">{{ $V['sign_in'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
 </div>
-
-<div class="mt-7 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
-    <p class="text-sm font-bold text-[#182820]">{{ $V['next_title'] }}</p>
-    <ol class="mt-3 space-y-3 text-sm text-on-surface-variant">
-        @foreach (['next_1', 'next_2', 'next_3'] as $i => $step)
-            <li class="flex items-start gap-3">
-                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">{{ $i + 1 }}</span>
-                <span class="pt-0.5 leading-relaxed">{{ $V[$step] }}</span>
-            </li>
-        @endforeach
-    </ol>
-</div>
-
-<a href="{{ route('auth.participant.login') }}" class="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-bold text-white transition hover:bg-[#168348]">
-    {{ $V['sign_in'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
-</a>
 @endsection

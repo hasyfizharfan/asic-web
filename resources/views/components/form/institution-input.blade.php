@@ -3,7 +3,7 @@
     sumber: Hipo university-domains-list, lisensi MIT). Tetap boleh diketik bebas bila institusi tidak ada di daftar.
     Saran dari negara yang dipilih di field `countryField` pada form yang sama ditampilkan lebih dulu.
 --}}
-@props(['name' => 'institution', 'value' => null, 'countryField' => 'country', 'placeholder' => null])
+@props(['name' => 'institution', 'value' => null, 'countryField' => 'country', 'placeholder' => null, 'hintOnFocus' => false])
 <div x-data="institutionPicker(@js($countryField), @js($value ?? old($name) ?? ''))" class="relative" @click.outside="open = false">
     <input name="{{ $name }}" x-model="q" maxlength="150" autocomplete="off" role="combobox" aria-autocomplete="list"
         :aria-expanded="open && results.length > 0" placeholder="{{ $placeholder }}"
@@ -25,5 +25,5 @@
             </li>
         </template>
     </ul>
-    <p class="mt-1 text-xs font-normal text-on-surface-variant">{{ __('asic-common.institution_hint') }}</p>
+    <p @if($hintOnFocus) x-show="open && !results.length" style="display:none" @endif class="mt-1 text-xs font-normal text-on-surface-variant">{{ __('asic-common.institution_hint') }}</p>
 </div>

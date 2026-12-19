@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\UserAccount;
 use App\Notifications\WelcomeParticipant;
 use App\Services\ConsentRecorder;
+use App\Services\SeminarRegistrar;
 use App\Support\MailGuard;
 use App\Support\PersonName;
 use Illuminate\Http\JsonResponse;
@@ -117,7 +118,7 @@ class AuthController extends Controller
             }
 
             // 5. Inisialisasi baris data pada tabel participant (1:1 dengan user_account)
-            Participant::create([
+            $participant = Participant::create([
                 'id_user' => $userAccount->id_user,
                 'prefix' => $parsedName['prefix'],
                 'first_name' => $parsedName['first_name'],
@@ -133,6 +134,11 @@ class AuthController extends Controller
                 'postcode' => null,
             ]);
 
+            // Pilihan Registrasi Seminar disimpan dulu; registrasinya dibuat setelah email diverifikasi.
+            if (! empty($validated['seminar'])) {
+                $participant->forceFill(['pending_registration' => $validated['seminar']])->save();
+            }
+
             // KF-35: persetujuan syarat/privasi/etika dicatat dalam transaksi yang sama.
             app(ConsentRecorder::class)->record($userAccount, $request->ip());
 
@@ -147,6 +153,9 @@ class AuthController extends Controller
         $needsVerification = $canMail && config('asic.require_email_verification', true);
         if ($needsVerification) {
             $user->forceFill(['email_verified_at' => null])->save();
+        }
+        if (! $needsVerification) {
+            app(SeminarRegistrar::class)->completePending($user->participant);
         }
         $emailSent = false;
         try {

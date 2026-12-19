@@ -28,6 +28,7 @@ return [
         'verify_expiry' => 'Tautan berlaku :hours jam. Bila kedaluwarsa, buka halaman masuk lalu pilih "Kirim ulang tautan verifikasi".',
         'subject' => 'Pendaftaran akun berhasil - :event',
         'created' => 'Akun Anda untuk :event sudah berhasil dibuat dengan email :email dan sudah bisa langsung dipakai.',
+        'next_seminar' => 'Setelah email diverifikasi, registrasi seminar Anda diproses otomatis. Pemakalah lalu masuk untuk mengirim abstrak; Listener menerima LoA dan invoice. Semua dokumen juga dikirim ke email ini.',
         'next' => 'Langkah berikutnya: masuk ke portal peserta, lengkapi formulir registrasi (pilih jenis peserta), lalu kirim abstrak bila Anda pemakalah. Semua dokumen (LoA, invoice, receipt, sertifikat) juga akan dikirim ke email ini.',
         'button' => 'Masuk ke portal peserta',
         'not_you' => 'Bila Anda tidak merasa mendaftar, abaikan email ini atau hubungi panitia.',

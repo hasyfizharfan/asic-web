@@ -2,8 +2,11 @@
 
 namespace App\Http\Requests;
 
+use App\Services\SeminarRegistrar;
 use App\Support\Countries;
+use App\Support\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -84,6 +87,30 @@ class RegisterRequest extends FormRequest
 
             // Atribut opsional tambahan
             'phone' => ['nullable', 'string', 'max:20'],
+
+            // Registrasi Seminar dalam formulir yang sama (opsional; bisa diisi nanti lewat portal).
+            'seminar' => ['nullable', 'array'],
+        ] + ($this->filled('seminar') ? SeminarRegistrar::rules('seminar.') : []);
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if (! $this->filled('seminar') || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+                $registrar = app(SeminarRegistrar::class);
+                $currency = Currency::forCountry($this->input('country') ?: 'Indonesia');
+                $seminar = $this->input('seminar');
+                if (! $registrar->isOpen($seminar, $currency)) {
+                    $validator->errors()->add('seminar', __('asic-auth.wizard.seminar_unavailable'));
+                }
+                foreach ($registrar->addOnProblems($seminar['add_ons'] ?? [], (int) $seminar['id_event'], $currency) as $message) {
+                    $validator->errors()->add('seminar', $message);
+                }
+            },
         ];
     }
 

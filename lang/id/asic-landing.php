@@ -3,7 +3,7 @@
 return [
     'title' => 'ASIC 2027 — Agrifood System International Conference',
     'location_badge' => 'PADANG, INDONESIA',
-    'hero_title' => 'Konferensi Internasional Sistem Agrifood',
+    'hero_title' => 'Agrifood System International Conference',
     'hero_info' => ['theme' => 'Tema konferensi', 'dates' => 'Tanggal konferensi', 'venue' => 'Tempat konferensi', 'dates_default' => '9–10 Juni 2027', 'field_trip' => 'Field trip 11 Juni', 'tba' => 'Akan diumumkan', 'venue_default' => 'Convention Hall, Universitas Andalas'],
     'hero_lead' => 'Menghubungkan riset, manusia, dan peluang untuk sistem agrifood yang berkelanjutan.',
     'btn_register' => 'Buat Akun',
@@ -42,9 +42,9 @@ return [
     // Steps
     'steps_title' => 'Empat langkah mengikuti ASIC 2027',
     'step_1_title' => 'Buat akun',
-    'step_1_desc' => 'Buat akun peserta dengan email aktif Anda, lalu verifikasi emailnya.',
+    'step_1_desc' => 'Isi formulir bertahap dengan email aktif Anda, lalu verifikasi emailnya.',
     'step_2_title' => 'Registrasi Seminar',
-    'step_2_desc' => 'Pilih jenis peserta (pemakalah atau pendengar); pemakalah lalu mengirim abstrak.',
+    'step_2_desc' => 'Dipilih di formulir yang sama (pemakalah atau pendengar); pemakalah lalu mengirim abstrak.',
     'step_3_title' => 'Bayar tagihan',
     'step_3_desc' => 'Transfer sesuai invoice lalu unggah bukti, paling lambat 7 hari.',
     'step_4_title' => 'Hadir & terima sertifikat',
