@@ -10,7 +10,7 @@ return [
     'tariffs' => [
         'title' => 'Tarif Pendaftaran',
         'heading' => 'Tarif pendaftaran',
-        'subtitle' => 'Kelola tarif per mata uang. Peserta berkewarganegaraan Indonesia ditagih dengan tarif IDR, peserta negara lain dengan tarif USD.',
+        'subtitle' => 'Peserta Indonesia ditagih IDR, negara lain USD.',
         'add' => 'Tambah tarif',
         'edit' => 'Ubah tarif #:id',
         'event' => 'Event',
@@ -139,7 +139,7 @@ return [
     // E6 - Official Receipt
     'receipt' => [
         'breadcrumb' => 'Kuitansi Terverifikasi',
-        'title' => 'Kuitansi Pembayaran Konferensi Resmi',
+        'title' => 'Receipt Pembayaran',
         'subtitle' => 'Diterbitkan oleh Sekretariat Keuangan, Fakultas Pertanian, Universitas Andalas',
         'btn_print' => 'Cetak / Unduh PDF',
         'btn_email' => 'Kirim Ulang ke Email Peserta',
@@ -163,9 +163,9 @@ return [
     ],
     'settings_panel' => [
         'periods_title' => 'Periode pendaftaran',
-        'periods_help' => 'Atur tanggal buka dan tutup early bird dan reguler. Periode yang lewat tanggal selesai otomatis dinonaktifkan; tarif diatur per periode di tabel tarif.',
+        'periods_help' => 'Periode yang lewat tanggal tutup nonaktif otomatis.',
         'payment_title' => 'Informasi pembayaran',
-        'payment_help' => 'Tampil di invoice, receipt, dan halaman pembayaran peserta untuk dokumen yang terbit berikutnya. Kosongkan untuk memakai pengaturan server.',
+        'payment_help' => 'Tampil di halaman bayar, invoice, dan receipt berikutnya.',
         'event' => 'Event',
         'name' => 'Nama periode',
         'start' => 'Tanggal buka',
@@ -182,8 +182,8 @@ return [
         'load_failed' => 'Data gagal dimuat.',
         'save_failed' => 'Data gagal disimpan.',
         'hints' => [
-            'usd_idr_rate' => 'Opsional. Dipakai untuk menampilkan nilai Rupiah tagihan USD (transfer bank/Wise/Flip). Kosongkan bila tidak dipakai.',
-            'paypal_fee_percent' => 'Opsional. Bila diisi, peserta USD diminta mengirim tagihan + biaya ini lewat PayPal.',
+            'usd_idr_rate' => 'Opsional. Menampilkan nilai rupiah untuk tagihan USD.',
+            'paypal_fee_percent' => 'Opsional. Ditambahkan ke jumlah yang dikirim lewat PayPal.',
         ],
         'fields' => [
             'bank_name' => 'Nama bank',
@@ -195,7 +195,7 @@ return [
             'paypal_fee_percent' => 'Biaya PayPal yang dibebankan ke peserta (%)',
             'qr_info' => 'Informasi QR/kanal pembayaran lain',
             'paypal_account' => 'Akun PayPal panitia (email atau tautan paypal.me)',
-            'international_note' => 'Catatan tambahan untuk peserta internasional (biaya transfer, kurs, dll.)',
+            'international_note' => 'Catatan untuk peserta internasional',
         ],
     ],
     'payment_queue' => [
@@ -210,9 +210,9 @@ return [
         'verify' => 'Verifikasi', 'reject' => 'Tolak', 'reject_prompt' => 'Alasan penolakan bukti transfer:', 'verify_failed' => 'Verifikasi gagal.', 'updated' => 'Status pembayaran diperbarui.',
     ],
     'refund_policy' => [
-        'title' => 'Pengembalian dana', 'lead' => 'Sesuai kesepakatan dengan panitia, pengembalian dana diproses manual di luar sistem.',
+        'title' => 'Pengembalian dana', 'lead' => 'Pengembalian dana diproses manual di luar sistem.',
         'rules_title' => 'Aturan pengembalian',
-        'rules' => ['Biaya publikasi dapat dikembalikan bila artikel batal diproses.', 'Biaya seminar tidak dikembalikan walau peserta batal hadir.', 'Transfer pengembalian dilakukan manual oleh bendahara dan dicatat di laporan keuangan panitia.'],
+        'rules' => ['Biaya publikasi dapat dikembalikan bila artikel batal diproses.', 'Biaya seminar tidak dikembalikan walau peserta batal hadir.', 'Bendahara mentransfer manual dan mencatatnya di laporan keuangan.'],
         'to_payments' => 'Buka antrean pembayaran',
     ],
     'payment_detail' => [
@@ -220,9 +220,9 @@ return [
         'invoice_no' => 'Nomor invoice', 'participant' => 'Peserta', 'total' => 'Total', 'status' => 'Status', 'method' => 'Metode pembayaran', 'note' => 'Catatan peserta',
         'uploaded_at' => 'Diunggah', 'view_proof' => 'Lihat bukti transfer', 'verify' => 'Verifikasi', 'reject' => 'Tolak', 'reject_prompt' => 'Alasan penolakan:',
         'due' => 'Jatuh tempo', 'extensions' => 'Perpanjangan', 'cancelled' => 'Registrasi dibatalkan', 'early_bird' => 'tarif early bird',
-        'extend_title' => 'Perpanjang batas bayar', 'extend_help' => 'Untuk peserta bertarif reguler yang meminta tambahan waktu. Peserta mendapat notifikasi dan email.',
-        'extend_early_bird' => 'Invoice ini bertarif early bird sehingga tidak dapat diperpanjang. Setelah jatuh tempo, sistem otomatis memindahkannya ke tarif reguler dengan batas bayar baru 7 hari.',
-        'extend_limit' => 'Batas perpanjangan sudah tercapai (:max kali). Jika lewat lagi, registrasi otomatis dibatalkan.',
+        'extend_title' => 'Perpanjang batas bayar', 'extend_help' => 'Hanya tarif reguler. Peserta diberi tahu lewat notifikasi dan email.',
+        'extend_early_bird' => 'Tarif early bird tidak bisa diperpanjang. Bila lewat, otomatis pindah ke tarif reguler dengan batas 7 hari.',
+        'extend_limit' => 'Sudah diperpanjang :max kali. Bila lewat lagi, registrasi dibatalkan otomatis.',
         'extend_date' => 'Batas bayar baru', 'extend_btn' => 'Perpanjang', 'extend_confirm' => 'Perpanjang batas bayar sampai :date?', 'extend_failed' => 'Perpanjangan gagal.',
         'verify_failed' => 'Verifikasi gagal.', 'updated' => 'Pembayaran diperbarui.',
     ],
@@ -252,7 +252,7 @@ return [
     ],
     'addons' => [
         'heading' => 'Layanan tambahan (mis. Field Trip)',
-        'subtitle' => 'Pilihan berbayar yang bisa dicentang peserta saat Registrasi Seminar dan otomatis masuk invoice. Isi tarif IDR untuk peserta Indonesia dan USD untuk peserta luar negeri. Layanan tanpa tarif pada mata uang peserta tidak ditampilkan ke peserta tersebut.',
+        'subtitle' => 'Pilihan berbayar saat registrasi, otomatis masuk invoice. Layanan hanya tampil bila tarif untuk mata uang peserta sudah diisi.',
         'add' => 'Tambah layanan', 'edit' => 'Ubah layanan', 'save' => 'Simpan', 'cancel' => 'Batal', 'saving' => 'Menyimpan…',
         'event' => 'Event', 'name' => 'Nama layanan', 'name_ph' => 'cth. Field Trip 11 Juni 2027', 'description' => 'Keterangan (opsional)',
         'description_ph' => 'cth. Kunjungan lapangan ke kebun percobaan, termasuk transportasi dan makan siang',

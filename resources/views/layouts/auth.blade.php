@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Login - ASIC 2027' }}</title>
     @include('partials.fonts')
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asic/logo.svg') }}">
+    @include('partials.favicon')
     @include('partials.asic-i18n')
     @vite(['resources/css/asic.css', 'resources/js/asic.js'])
     @stack('styles')
@@ -24,8 +24,7 @@
         <div class="absolute inset-0 bg-gradient-to-t from-[#072b1b] via-[#072b1b]/70 to-[#072b1b]/20" aria-hidden="true"></div>
         <div class="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
             <a href="{{ route('portal.landing') }}" class="flex w-fit items-center gap-3">
-                <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/95 p-1.5"><img src="{{ asset('images/asic/logo.svg') }}" alt="" class="h-full w-full"></span>
-                <span class="leading-tight"><span class="block font-serif text-2xl font-semibold">ASIC 2027</span><span class="text-xs tracking-[0.2em] text-white/80">UNIVERSITAS ANDALAS</span></span>
+                <img src="{{ asset('images/asic/logo-asic-2027.png') }}" width="640" height="555" alt="4th ASIC 2027, Faculty of Agriculture, Universitas Andalas" class="h-auto w-36 drop-shadow-lg xl:w-44">
             </a>
             {{-- Judul acara selalu bahasa Inggris, apa pun bahasa halamannya --}}
             <div class="auth-rise max-w-lg">
@@ -48,7 +47,7 @@
             </a>
             <x-layout.lang-switcher theme="light" />
         </header>
-        <main class="flex flex-1 items-center justify-center px-5 pb-4 sm:px-10">
+        <main class="flex flex-1 justify-center px-5 pb-8 sm:px-10 {{ ($anchorTop ?? false) ? 'items-start pt-4 sm:pt-[9vh]' : 'items-center' }}">
             <div class="w-full {{ $formWidth ?? 'max-w-md' }}">
                 @yield('content')
             </div>

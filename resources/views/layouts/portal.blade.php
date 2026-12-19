@@ -31,13 +31,13 @@
     <title>{{ $title ?? 'Portal - ASIC 2027' }}</title>
     @include('partials.fonts')
     
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asic/logo.svg') }}">
+    @include('partials.favicon')
     @include('partials.asic-i18n')
     <script>window.ASIC_STATUS = @js(trans('asic-common.status_values')); window.asicStatus = (v) => (v && window.ASIC_STATUS[v]) || v || '';</script>
     @vite(['resources/css/asic.css', 'resources/js/asic.js'])
     @stack('styles')
 </head>
-<body x-data="{ sidebarOpen: false }" class="bg-surface text-on-surface min-h-screen flex flex-col font-sans selection:bg-primary selection:text-white">
+<body x-data="{ sidebarOpen: false }" class="bg-surface text-on-surface asic-portal min-h-screen flex flex-col font-sans selection:bg-primary selection:text-white">
     <div class="flex flex-1 min-h-screen">
         <!-- Sidebar Component (Desktop & Mobile Drawer) -->
         <x-layout.sidebar :role="$role" :role-name="$effectiveRoleName" :nav="$effectiveNav" />

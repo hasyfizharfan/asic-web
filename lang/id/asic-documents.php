@@ -73,7 +73,7 @@ return [
         'issuing' => 'Menerbitkan…',
         'download' => 'Unduh sertifikat',
         'issued' => 'Sertifikat sudah terbit dengan nomor :number.',
-        'name_note' => 'Nama pada sertifikat mengikuti profil Anda saat diterbitkan dan tidak berubah setelahnya. Periksa profil sebelum menerbitkan.',
+        'name_note' => 'Nama sertifikat mengikuti profil. Periksa dulu sebelum menerbitkan.',
         'checks' => [
             'registered' => 'Status pendaftaran Terdaftar',
             'attendance' => 'Tercatat hadir minimal :count sesi',

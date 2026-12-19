@@ -8,7 +8,7 @@
     @isset($metaDescription)<meta name="description" content="{{ $metaDescription }}">@endisset
     @include('partials.fonts')
     
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asic/logo.svg') }}">
+    @include('partials.favicon')
     <style>
         ::-webkit-scrollbar { display: none !important; width: 0px !important; }
         * { scrollbar-width: none !important; -ms-overflow-style: none !important; }
@@ -31,7 +31,7 @@
                 <div class="grid gap-10 md:grid-cols-12">
                     <div class="space-y-4 md:col-span-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white p-1.5"><img src="{{ asset('images/asic/logo.svg') }}" alt="" class="h-full w-full"></span>
+                            <img src="{{ asset('images/asic/logo-asic-2027.png') }}" width="640" height="555" alt="" class="h-auto w-28 shrink-0" loading="lazy">
                             <div>
                                 <p class="font-serif text-2xl font-semibold text-white">ASIC 2027</p>
                                 <p class="text-xs font-semibold uppercase tracking-wider text-[#cfe6d6]">Agrifood System International Conference</p>

@@ -12,7 +12,7 @@ return [
     'payment' => 'Pembayaran',
     'documents' => 'Dokumen',
     'attendance_qr' => 'QR Kehadiran',
-    'full_paper' => 'Makalah Lengkap & Berkas',
+    'full_paper' => 'Makalah & Presentasi',
     'certificate' => 'Sertifikat',
     'notifications' => 'Notifikasi',
     'profile' => 'Profil',
@@ -29,14 +29,14 @@ return [
     // Treasurer
     'tariffs' => 'Tarif Seminar',
     'payment_queue' => 'Antrean Pembayaran',
-    'refund_requests' => 'Permintaan Pengembalian',
+    'refund_requests' => 'Pengembalian Dana',
 
     // Admin
     'overview' => 'Ringkasan Sistem',
     'users_roles' => 'Pengguna & Peran',
     'permissions' => 'Hak Akses',
     'document_templates' => 'Template Dokumen',
-    'website_settings' => 'Pengaturan Website',
-    'archive' => 'Manajemen Arsip',
-    'public_content' => 'Konten publik',
+    'website_settings' => 'Pengaturan',
+    'archive' => 'Arsip Seminar',
+    'public_content' => 'Konten Website',
 ];

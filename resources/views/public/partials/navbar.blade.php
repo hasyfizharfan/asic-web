@@ -22,7 +22,7 @@
          class="mx-auto flex items-center justify-between gap-4 text-white transition-all duration-300"
          :class="scrolled ? 'h-16 max-w-[1360px] rounded-full bg-[#0f3d24]/92 px-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.45)] ring-1 ring-white/10 backdrop-blur-md lg:px-6' : 'h-20 max-w-none px-3 lg:h-24 lg:px-7'">
         <a href="{{ $overlay ? '#top' : route('portal.landing') }}" class="flex shrink-0 items-center gap-2.5 leading-none">
-            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 p-1"><img src="{{ asset('images/asic/logo.svg') }}" alt="" class="h-full w-full"></span>
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-white p-1"><img src="{{ asset('images/asic/logo-asic-2027-mark.png') }}" alt="" class="h-full w-full object-contain"></span>
             <span><span class="block font-serif text-[22px] font-semibold">ASIC 2027</span><span class="mt-0.5 block text-[10px] font-semibold tracking-[1.6px] text-white/80">UNIVERSITAS ANDALAS</span></span>
         </a>
         <div class="hidden min-w-0 items-center text-[15px] font-medium xl:flex">

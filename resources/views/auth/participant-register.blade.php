@@ -1,12 +1,11 @@
 {{-- Daftar bertahap (permintaan Bang, Des 2026): nama → kontak → Registrasi Seminar → kata sandi, dalam satu formulir.
      Registrasi seminar dibuat server setelah email diverifikasi (App\Services\SeminarRegistrar). --}}
-@extends('layouts.auth', ['title' => __('asic-auth.wizard.title') . ' - ASIC 2027', 'photo' => 'images/asic/photos/farmers-planting.jpg', 'formWidth' => 'max-w-[460px]'])
+@extends('layouts.auth', ['title' => __('asic-auth.wizard.title') . ' - ASIC 2027', 'photo' => 'images/asic/photos/farmers-planting.jpg', 'formWidth' => 'max-w-[460px]', 'anchorTop' => true])
 
 @php
     $R = trans('asic-auth.split');
     $W = trans('asic-auth.wizard');
     $G = trans('asic-participant.portal.reg');
-    $typeDesc = collect($G['types'])->map(fn ($t) => $t['desc']);
     $choices = [
         ['category', 'registration_type', $G['category'], $G['categories']],
         ['mode', 'attendance_mode', $G['mode'], $G['modes']],
@@ -20,18 +19,19 @@
 @section('content')
 <div x-data="registerWizard(@js(['i18n' => $W]))" class="auth-rise">
     {{-- Kemajuan --}}
-    <div x-show="step <= total" class="mb-6">
+    <div class="asic-reveal" :class="step <= total ? 'is-open' : ''"><div><div class="pb-6">
         <div class="flex gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" :aria-valuenow="step" aria-label="{{ $W['title'] }}">
             @foreach (range(1, 4) as $n)
                 <span class="h-1 flex-1 overflow-hidden rounded-full bg-surface-container-highest"><span class="block h-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out" :class="step >= {{ $n }} ? 'scale-x-100' : 'scale-x-0'"></span></span>
             @endforeach
         </div>
         <p class="mt-3 text-[13px] text-on-surface-variant" aria-live="polite" x-text="i18n.step_of.replace(':n', step).replace(':total', total)"></p>
-    </div>
+    </div></div></div>
 
-    <div x-ref="stage">
-        <form x-ref="form" x-show="step <= total" action="{{ route('api.register') }}" method="POST" novalidate @submit.prevent="step < total ? next() : submit()" @input="clearError($event.target)" @change="clearError($event.target)">
+    <div>
+        <form x-ref="form" action="{{ route('api.register') }}" method="POST" novalidate @submit.prevent="step < total ? next() : submit()" @input="clearError($event.target)" @change="clearError($event.target)">
             @csrf
+            <div x-ref="stage" class="asic-stage">
 
             {{-- 1. Nama --}}
             <section data-step="1" x-show="step === 1">
@@ -44,7 +44,8 @@
                 <h1 class="{{ $h1 }}">{{ $W['steps'][1] }}</h1>
                 <div class="mt-5 space-y-4">
                     <label class="block text-sm font-semibold">{{ __('asic-auth.email_label') }}
-                        <input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="nama@institusi.ac.id" class="mt-1 w-full" x-model="email">
+                        <input name="email" type="email" required maxlength="100" autocomplete="email" placeholder="{{ __('asic-auth.email_placeholder') }}" class="mt-1 w-full" x-model="email">
+                        <span x-show="!errors.email" class="mt-1 block text-[13px] font-normal text-on-surface-variant">{{ __('asic-auth.email_hint') }}</span>
                         {{ $err('email') }}
                     </label>
                     <label class="block text-sm font-semibold">
@@ -53,9 +54,8 @@
                         {{ $err('country') }}
                     </label>
                     <div>
-                        <label class="block text-sm font-semibold">{{ $R['affiliation'] }}
-                            <x-form.institution-input name="affiliation" :placeholder="$R['affiliation_ph']" :hint-on-focus="true" />
-                        </label>
+                        <label for="reg-affiliation" class="block text-sm font-semibold">{{ $R['affiliation'] }}</label>
+                        <x-form.institution-input id="reg-affiliation" name="affiliation" :placeholder="$R['affiliation_ph']" :hint-on-focus="true" :allow-none="true" />
                         {{ $err('affiliation') }}
                     </div>
                     <label class="block text-sm font-semibold">{{ $R['phone'] }}
@@ -67,7 +67,10 @@
 
             {{-- 3. Registrasi Seminar --}}
             <section data-step="3" x-show="step === 3" style="display:none">
-                <h1 class="{{ $h1 }}">{{ $W['steps'][2] }}</h1>
+                <div class="flex items-baseline justify-between gap-4">
+                    <h1 class="{{ $h1 }}">{{ $W['steps'][2] }}</h1>
+                    <button type="button" x-show="seminarReady" @click="skipSeminar()" class="shrink-0 rounded-lg py-1 text-[15px] font-bold text-primary underline underline-offset-4 hover:text-[#168348]">{{ $W['later'] }}</button>
+                </div>
                 <p x-show="seminarReady && events.length === 1 && periods.length === 1" class="mt-1 text-sm text-on-surface-variant" x-text="[events[0]?.nama_event, periods[0]?.nama_periode].filter(Boolean).join(' · ')"></p>
                 <p x-show="loading" role="status" class="mt-5 text-sm text-on-surface-variant">{{ $G['loading'] }}</p>
                 <p x-show="!loading && !seminarReady" class="mt-5 rounded-xl bg-surface-container-low p-4 text-sm">{{ $W['seminar_closed'] }}</p>
@@ -91,7 +94,7 @@
                                 </label>
                             @endforeach
                         </div>
-                        <p class="mt-2 text-[13px] text-on-surface-variant" aria-live="polite" x-text="(@js($typeDesc))[type]"></p>
+                        <x-form.type-points model="type" />
                     </fieldset>
 
                     @foreach ($choices as [$model, $field, $label, $labels])
@@ -104,12 +107,13 @@
                                     </label>
                                 </template>
                             </div>
+                            @if ($model === 'mode')<x-form.field-trip-choice mode="mode" />@endif
                         </fieldset>
                     @endforeach
 
-                    <fieldset x-show="addOns.length">
-                        <legend class="text-sm font-semibold">{{ $G['step_addons'] }}</legend>
-                        <template x-for="a in addOns" :key="a.id_add_on">
+                    <fieldset x-show="extras.length">
+                        <legend class="text-sm font-semibold">{{ $G['extras'] }}</legend>
+                        <template x-for="a in extras" :key="a.id_add_on">
                             <label class="mt-2 flex cursor-pointer items-start gap-2.5 text-sm">
                                 <input type="checkbox" :value="String(a.id_add_on)" x-model="chosen" class="mt-0.5" data-addon-option>
                                 <span class="flex-1">
@@ -163,29 +167,29 @@
                 </div>
             </section>
 
+            {{-- Selesai --}}
+            <section data-step="5" x-show="step === 5" class="text-center" style="display:none">
+                <svg viewBox="0 0 72 72" class="asic-check mx-auto h-20 w-20" :class="step === 5 ? 'is-drawn' : ''" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
+                <h1 class="mt-5 {{ $h1 }}" x-text="needsVerification ? i18n.done_title : i18n.done_ready"></h1>
+                <p class="mt-2 text-[15px] text-on-surface-variant" x-show="needsVerification">{{ $W['done_sent'] }} <strong class="break-all text-on-surface" x-text="email"></strong></p>
+                <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="needsVerification ? i18n.done_seminar : (type === 'Listener' ? i18n.after_listener : i18n.after_presenter)"></p>
+                <a href="{{ route('auth.participant.login') }}" class="{{ $primaryBtn }} mt-6 w-full">{{ __('asic-auth.sign_in_btn') }}</a>
+                <div x-show="needsVerification" class="mt-4 text-sm">
+                    <button type="button" @click="resend()" :disabled="busy" class="font-bold text-primary hover:underline disabled:opacity-60" x-text="busy ? i18n.sending : @js(__('asic-auth.verify.resend'))"></button>
+                    <p class="mt-1 text-[13px] text-on-surface-variant" x-text="resent || @js(__('asic-common.email_spam_short'))" aria-live="polite"></p>
+                </div>
+            </section>
+            </div>
+
             <p x-show="formError" x-text="formError" role="alert" class="mt-4 rounded-lg bg-error-container px-3 py-2 text-sm font-semibold text-on-error-container" style="display:none"></p>
 
-            <div class="mt-6 flex items-center gap-3">
-                <button type="button" x-show="step > 1" @click="back()" aria-label="{{ $W['back'] }}" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-surface-container-highest text-primary transition hover:border-primary" style="display:none"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span></button>
-                <button type="button" x-show="step === 3 && seminarReady" @click="skipSeminar()" class="h-12 shrink-0 rounded-xl px-2 text-sm font-semibold text-on-surface-variant transition hover:text-primary" style="display:none">{{ $W['later'] }}</button>
+            <div class="asic-reveal" :class="step <= total ? 'is-open' : ''"><div class="-mx-1 px-1"><div class="flex items-center pb-1 pt-6">
+                <button type="button" @click="back()" aria-label="{{ $W['back'] }}" :disabled="step === 1" class="asic-back flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border text-primary hover:border-primary" :class="step > 1 ? 'is-open' : ''"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span></button>
                 <button type="submit" :disabled="busy || (step === 3 && loading)" class="{{ $primaryBtn }} flex-1"><span x-text="busy ? i18n.sending : (step < total ? i18n.next : (withSeminar ? i18n.finish_seminar : i18n.finish))">{{ $W['next'] }}</span><span x-show="!busy" class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></button>
-            </div>
+            </div></div></div>
         </form>
-
-        {{-- Selesai --}}
-        <section data-step="5" x-show="step === 5" class="text-center" style="display:none">
-            <svg viewBox="0 0 72 72" class="asic-check mx-auto h-20 w-20" :class="step === 5 ? 'is-drawn' : ''" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
-            <h1 class="mt-5 {{ $h1 }}" x-text="needsVerification ? i18n.done_title : i18n.done_ready"></h1>
-            <p class="mt-2 text-[15px] text-on-surface-variant" x-show="needsVerification">{{ $W['done_sent'] }} <strong class="break-all text-on-surface" x-text="email"></strong></p>
-            <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="needsVerification ? i18n.done_seminar : (type === 'Listener' ? i18n.after_listener : i18n.after_presenter)"></p>
-            <a href="{{ route('auth.participant.login') }}" class="{{ $primaryBtn }} mt-6 w-full">{{ __('asic-auth.sign_in_btn') }}</a>
-            <div x-show="needsVerification" class="mt-4 text-sm">
-                <button type="button" @click="resend()" :disabled="busy" class="font-bold text-primary hover:underline disabled:opacity-60" x-text="busy ? i18n.sending : @js(__('asic-auth.verify.resend'))"></button>
-                <p class="mt-1 text-[13px] text-on-surface-variant" x-text="resent || @js(__('asic-common.email_spam_short'))" aria-live="polite"></p>
-            </div>
-        </section>
     </div>
 
-    <p x-show="step <= total" class="mt-6 text-center text-sm text-on-surface-variant">{{ $R['have_account'] }} <a href="{{ route('auth.participant.login') }}" class="font-bold text-primary hover:underline">{{ __('asic-auth.sign_in_btn') }}</a></p>
+    <div class="asic-reveal" :class="step <= total ? 'is-open' : ''"><div><p class="pt-5 text-center text-sm text-on-surface-variant">{{ $R['have_account'] }} <a href="{{ route('auth.participant.login') }}" class="font-bold text-primary hover:underline">{{ __('asic-auth.sign_in_btn') }}</a></p></div></div>
 </div>
 @endsection

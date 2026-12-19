@@ -4,6 +4,7 @@
 <main class="space-y-6" x-data="{
     registrations: null, participants: null, abstracts: null, attendance: null, invoices: null, payments: null,
     loading: true, loadError: '',
+    amounts(byCurrency) { return ['IDR', 'USD'].map(c => window.asicMoney(byCurrency?.[c] ?? 0, c)).join(' · '); },
     async init() {
         const requests = [
             window.asicApi.get('/api/recap/registrations'), window.asicApi.get('/api/recap/participants'),
@@ -49,8 +50,8 @@
     </section>
     @if($canSeePayments)
     <section class="grid gap-4 sm:grid-cols-2">
-        <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 shadow-sm"><h2 class="font-bold">Invoice</h2><p class="mt-2 text-3xl font-bold" x-text="invoices?.total ?? 0"></p><p class="text-sm text-on-surface-variant" x-text="'Total tagihan: ' + (invoices?.total_tagihan ?? '0')"></p><template x-for="row in invoices?.by_status || []" :key="row.key"><p class="mt-2 flex justify-between border-t pt-2 text-sm"><span x-text="row.key"></span><b x-text="row.total + ' · ' + row.total_tagihan"></b></p></template></article>
-        <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 shadow-sm"><h2 class="font-bold">Pembayaran</h2><template x-for="item in [{label:'Bukti masuk', value:payments?.proofs_total},{label:'Menunggu verifikasi', value:payments?.awaiting_verification},{label:'Valid', value:payments?.verified_valid},{label:'Tidak valid', value:payments?.verified_invalid},{label:'Nominal terverifikasi', value:payments?.amount_verified}]" :key="item.label"><p class="flex justify-between border-t py-2 text-sm"><span x-text="item.label"></span><b x-text="item.value ?? 0"></b></p></template></article>
+        <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 shadow-sm"><h2 class="font-bold">Invoice</h2><p class="mt-2 text-3xl font-bold" x-text="invoices?.total ?? 0"></p><p class="text-sm text-on-surface-variant" x-text="'Total tagihan: ' + amounts(invoices?.total_tagihan_by_currency)"></p><template x-for="row in invoices?.by_status || []" :key="row.key"><p class="mt-2 flex justify-between border-t pt-2 text-sm"><span x-text="row.key"></span><b x-text="row.total + ' · ' + amounts(row.total_tagihan_by_currency)"></b></p></template></article>
+        <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 shadow-sm"><h2 class="font-bold">Pembayaran</h2><template x-for="item in [{label:'Bukti masuk', value:payments?.proofs_total},{label:'Menunggu verifikasi', value:payments?.awaiting_verification},{label:'Valid', value:payments?.verified_valid},{label:'Tidak valid', value:payments?.verified_invalid},{label:'Nominal terverifikasi', value:amounts(payments?.amount_verified_by_currency)}]" :key="item.label"><p class="flex justify-between border-t py-2 text-sm"><span x-text="item.label"></span><b x-text="item.value ?? 0"></b></p></template></article>
     </section>
     @endif
 </main>

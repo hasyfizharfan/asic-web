@@ -73,7 +73,7 @@ return [
         'issuing' => 'Issuing…',
         'download' => 'Download certificate',
         'issued' => 'The certificate has been issued with number :number.',
-        'name_note' => 'The name on the certificate follows your profile at the time of issue and does not change afterwards. Check your profile before issuing.',
+        'name_note' => 'The certificate uses the name in your profile. Check it before issuing.',
         'checks' => [
             'registered' => 'Registration status is Registered',
             'attendance' => 'Recorded present in at least :count session(s)',

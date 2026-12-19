@@ -11,5 +11,12 @@ Foto stok dari [Pexels](https://www.pexels.com/license/) (gratis, boleh dipakai 
 | farmer-portrait.jpg | https://www.pexels.com/photo/asian-farmer-in-rice-field-11166327/ |
 | smart-farming-lab.jpg | https://www.pexels.com/photo/scientists-in-indoor-farm-3912480/ |
 | smart-farming-team.jpg | https://www.pexels.com/photo/scientist-checking-crops-in-laboratory-3912479/ |
+| scope-cp.jpg | potongan farmers-planting.jpg |
+| scope-pb.jpg | https://www.pexels.com/photo/micropropagation-of-plants-8851075/ |
+| scope-pp.jpg | https://www.pexels.com/photo/green-caterpillar-on-green-leaf-plant-760078/ |
+| scope-sm.jpg | https://www.pexels.com/photo/close-up-of-a-hand-holding-soil-and-earthworm-33534747/ |
+| scope-se.jpg | https://www.pexels.com/photo/traditional-indonesian-market-vendor-displaying-fresh-produce-41078737/ |
+| scope-ot.jpg | https://www.pexels.com/photo/advanced-agricultural-drone-spraying-crops-34182367/ |
+| ../logo-asic-2027*.png, ../favicon-64.png, ../apple-touch-icon.png | Logo resmi dari panitia ASIC 2027 |
 | jam-gadang.jpg | https://www.pexels.com/photo/jam-gadang-a-monument-in-bukittinggi-indonesia-16584273/ |
 | ../hero-rice-terraces.jpg | Desain Figma tim (lisensi belum dikonfirmasi) |

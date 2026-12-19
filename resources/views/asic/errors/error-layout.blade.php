@@ -10,7 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
     
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asic/logo.svg') }}">
+    @include('partials.favicon')
     <style>::-webkit-scrollbar{display:none !important;width:0px !important;}*{scrollbar-width:none !important;-ms-overflow-style:none !important;}</style>
     @vite(['resources/css/asic.css', 'resources/js/asic.js'])
 </head>
@@ -18,7 +18,7 @@
     <!-- Top Nav Minimal -->
     <header class="bg-[#084A26] text-white py-4 px-6 sm:px-12 flex items-center justify-between border-b border-white/10">
         <a href="{{ route('portal.landing') }}" class="flex items-center gap-3">
-            <img src="{{ asset('images/asic/logo.svg') }}" alt="ASIC Logo" class="w-8 h-8 rounded-md bg-white p-0.5 shadow-sm">
+            <img src="{{ asset('images/asic/logo-asic-2027-mark.png') }}" alt="ASIC Logo" class="w-8 h-8 rounded-md bg-white p-0.5 shadow-sm">
             <div>
                 <span class="block text-base font-bold tracking-tight text-white font-display">ASIC 2027</span>
                 <span class="block text-[10px] text-[#cfe6d6] font-semibold uppercase tracking-wider">Universitas Andalas</span>

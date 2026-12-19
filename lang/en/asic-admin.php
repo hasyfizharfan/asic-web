@@ -215,7 +215,7 @@ return [
     'commit_archive_record' => 'Commit Archive Record',
     'metadata_note' => 'All proceedings registered here automatically push digital metadata schema to Universitas Andalas Institutional Repository (UNAND-IR) and Crossref indexing servers for Scopus trackability.',
     'dash' => [
-        'title' => 'Admin Dashboard', 'eyebrow' => 'Command center', 'heading' => 'Conference overview', 'subtitle' => 'Key figures, abstract progress, payments, and recent activity from stored data.',
+        'title' => 'Admin Dashboard', 'eyebrow' => 'Command center', 'heading' => 'Conference overview', 'subtitle' => 'Key figures and recent activity.',
         'active_period' => 'Active registration period', 'no_period' => 'No active period.', 'export' => 'Export report',
         'registrants' => 'Total registrants', 'presenters' => 'Presenters', 'listeners' => 'Listeners',
         'abstracts' => 'Abstracts submitted', 'pending' => 'Pending', 'accepted' => 'Accepted', 'rejected' => 'Rejected',
@@ -269,7 +269,7 @@ return [
         'save_failed' => 'The signature file could not be saved.',
         'saved' => 'Digital signature saved.',
         'heading' => 'Digital signatures and stamps',
-        'subtitle' => 'Files are stored privately and only served to authorised roles.',
+        'subtitle' => 'Added automatically to LoA, invoices and other documents. Only authorised committee members can open them.',
         'loading' => 'Loading…',
         'role' => 'Role',
         'choose_role' => 'Choose a role',
@@ -290,6 +290,6 @@ return [
     'settings_page' => [
         'heading' => 'Settings',
         'title' => 'Settings',
-        'subtitle' => 'Registration periods and payment information (bank account, PayPal, Wise/Flip) shown on invoices and the participant payment page.',
+        'subtitle' => 'Registration periods and the payment details participants see.',
     ],
 ];

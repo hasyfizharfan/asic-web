@@ -42,10 +42,11 @@ class SeminarRegistrar
 
     /**
      * Layanan tambahan harus aktif, milik event yang sama, dan sudah bertarif dalam mata uang peserta.
+     * Field trip hanya untuk peserta luring.
      *
      * @return array<int, string> indeks add_ons => pesan
      */
-    public function addOnProblems(mixed $items, int $idEvent, string $currency): array
+    public function addOnProblems(mixed $items, int $idEvent, string $currency, ?string $mode = null): array
     {
         $problems = [];
         foreach (is_array($items) ? $items : [] as $i => $item) {
@@ -55,6 +56,8 @@ class SeminarRegistrar
             }
             if ($addOn->status !== 'Aktif' || (int) $addOn->id_event !== $idEvent) {
                 $problems[$i] = __('asic-api.payment.addon_unavailable');
+            } elseif ($mode === 'Daring' && $addOn->is_field_trip) {
+                $problems[$i] = __('asic-api.payment.addon_onsite_only');
             } elseif ($addOn->priceFor($currency) === null) {
                 $problems[$i] = __('asic-api.payment.addon_no_price', ['currency' => $currency]);
             }
@@ -154,7 +157,7 @@ class SeminarRegistrar
                     return null;
                 }
                 // Layanan yang sudah tidak tersedia dilewati, registrasinya tetap dibuat.
-                $data['add_ons'] = array_values(array_diff_key($data['add_ons'] ?? [], $this->addOnProblems($data['add_ons'] ?? [], (int) $data['id_event'], $currency)));
+                $data['add_ons'] = array_values(array_diff_key($data['add_ons'] ?? [], $this->addOnProblems($data['add_ons'] ?? [], (int) $data['id_event'], $currency, $data['attendance_mode'])));
 
                 return $this->create($locked, $data);
             });

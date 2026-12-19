@@ -3,9 +3,9 @@
     sumber: Hipo university-domains-list, lisensi MIT). Tetap boleh diketik bebas bila institusi tidak ada di daftar.
     Saran dari negara yang dipilih di field `countryField` pada form yang sama ditampilkan lebih dulu.
 --}}
-@props(['name' => 'institution', 'value' => null, 'countryField' => 'country', 'placeholder' => null, 'hintOnFocus' => false])
+@props(['name' => 'institution', 'value' => null, 'countryField' => 'country', 'placeholder' => null, 'hintOnFocus' => false, 'allowNone' => false])
 <div x-data="institutionPicker(@js($countryField), @js($value ?? old($name) ?? ''))" class="relative" @click.outside="open = false">
-    <input name="{{ $name }}" x-model="q" maxlength="150" autocomplete="off" role="combobox" aria-autocomplete="list"
+    <input name="{{ $name }}" x-model="q" @if($allowNone) :disabled="none" :required="!none" @endif maxlength="150" autocomplete="off" role="combobox" aria-autocomplete="list"
         :aria-expanded="open && results.length > 0" placeholder="{{ $placeholder }}"
         @focus="load(); open = true" @input="open = true; active = -1"
         @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
@@ -26,4 +26,7 @@
         </template>
     </ul>
     <p @if($hintOnFocus) x-show="open && !results.length" style="display:none" @endif class="mt-1 text-xs font-normal text-on-surface-variant">{{ __('asic-common.institution_hint') }}</p>
+    @if($allowNone)
+        <label class="mt-2 inline-flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" data-clears="{{ $name }}" x-model="none" @change="if (none) { q = ''; open = false }"> {{ __('asic-auth.split.affiliation_none') }}</label>
+    @endif
 </div>

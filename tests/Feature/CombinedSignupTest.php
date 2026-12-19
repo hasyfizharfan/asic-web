@@ -131,4 +131,32 @@ class CombinedSignupTest extends TestCase
             }
         }
     }
+
+    public function test_field_trip_is_only_for_onsite_participants(): void
+    {
+        $this->fee(['tujuan_publikasi' => 'Tidak', 'attendance_mode' => 'Daring', 'amount' => 300000, 'discount' => 0]);
+        $trip = AddOn::create(['id_event' => $this->event->id_event, 'nama_add_on' => 'Field Trip 11 June 2027', 'harga' => 350000, 'status' => 'Aktif']);
+        $items = [['id_add_on' => $trip->id_add_on, 'jumlah' => 1]];
+
+        $this->getJson('/api/public/add-ons')->assertOk()->assertJsonPath('data.0.is_field_trip', true);
+        $this->postJson('/api/register', $this->payload(['attendance_mode' => 'Daring', 'add_ons' => $items]))
+            ->assertUnprocessable()->assertJsonValidationErrors('seminar');
+        $this->assertSame(0, UserAccount::where('email', self::EMAIL)->count());
+        $this->postJson('/api/register', $this->payload(['add_ons' => $items]))->assertCreated();
+    }
+
+    public function test_landing_shows_field_trip_fee_or_says_it_follows(): void
+    {
+        $this->withSession(['locale' => 'id'])->get('/')->assertOk()->assertSee(__('asic-landing.v2.fee_trip_soon', [], 'id'));
+
+        AddOn::create(['id_event' => $this->event->id_event, 'nama_add_on' => 'Field trip', 'harga' => 350000, 'harga_usd' => 25, 'status' => 'Aktif']);
+        $this->withSession(['locale' => 'id'])->get('/')->assertOk()
+            ->assertDontSee(__('asic-landing.v2.fee_trip_soon', [], 'id'))->assertSee('350.000');
+    }
+
+    public function test_personal_email_and_missing_institution_are_accepted(): void
+    {
+        $this->postJson('/api/register', ['seminar' => null, 'affiliation' => null] + $this->payload([], ['email' => 'peserta@gmail.com']))->assertCreated();
+        $this->assertNull(UserAccount::where('email', 'peserta@gmail.com')->firstOrFail()->participant->institution);
+    }
 }

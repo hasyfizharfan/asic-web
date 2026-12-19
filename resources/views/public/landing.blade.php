@@ -84,7 +84,7 @@
             </div>
             <dl class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
                 @foreach([['4th', $V['stat_edition']], [count($scopes), $V['stat_scopes']], [$speakers->count() ?: '—', $V['stat_speakers']], ['2+1', $V['stat_days']]] as [$num, $label])
-                    <div><dt class="sr-only">{{ $label }}</dt><dd><span class="block font-serif text-4xl font-semibold text-[#0B5D2E]">{{ $num }}</span><span class="mt-1 block text-sm text-[#66746C]">{{ $label }}</span></dd></div>
+                    <div><dt class="sr-only">{{ $label }}</dt><dd><span class="block font-serif text-4xl font-semibold text-[#0B5D2E]">{{ $num }}</span><span class="mt-1 block text-sm text-[#4F5D55]">{{ $label }}</span></dd></div>
                 @endforeach
             </dl>
         </div>
@@ -97,7 +97,7 @@
                 <p class="text-xs font-bold uppercase tracking-wider text-[#168348]">{{ $L['history'] }}</p>
                 <ol class="mt-2 flex gap-3 text-center">
                     @foreach(['1st' => '2018', '2nd' => '2022', '3rd' => '2024', '4th' => '2027'] as $ed => $year)
-                        <li><span class="block font-serif text-lg font-semibold {{ $loop->last ? 'text-[#0B5D2E]' : 'text-[#9aaa9e]' }}">{{ $ed }}</span><span class="text-xs text-[#66746C]">{{ $year }}</span></li>
+                        <li><span class="block font-serif text-lg font-semibold {{ $loop->last ? 'text-[#0B5D2E]' : 'text-[#6b7a70]' }}">{{ $ed }}</span><span class="text-xs text-[#4F5D55]">{{ $year }}</span></li>
                     @endforeach
                 </ol>
             </div>
@@ -128,44 +128,36 @@
                 <a href="{{ route('public.downloads') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-bold text-[#0B5D2E] ring-1 ring-[#0B5D2E] hover:bg-[#E6F4EA]"><span class="material-symbols-outlined text-[20px]">download</span>{{ $L['templates'] }}</a>
             @endif
         </div>
-        <div class="mt-12 grid gap-4 lg:grid-cols-4">
-            <div class="relative min-h-[380px] overflow-hidden rounded-[28px] lg:row-span-2">
-                <img src="{{ $photo('farmers-planting') }}" alt="{{ $V['alt_farmers'] }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
-                <div class="absolute inset-0 bg-gradient-to-t from-[#072b1b] via-[#072b1b]/40 to-transparent" aria-hidden="true"></div>
-                <div class="absolute inset-x-0 bottom-0 p-6 text-white">
-                    <p class="font-serif text-2xl font-semibold leading-tight">{{ $V['cfa_card_title'] }}</p>
-                    <ul class="mt-4 space-y-1.5 text-sm text-white/90">
-                        @foreach($L['cfa_rules'] as $rule)<li class="flex gap-2"><span class="material-symbols-outlined text-[18px] text-[#F5C518]">check</span>{{ $rule }}</li>@endforeach
-                    </ul>
-                    <a href="{{ route('auth.participant.register') }}" class="mt-5 inline-flex items-center gap-2 rounded-full bg-[#F5C518] px-5 py-3 text-sm font-bold text-[#0f3d24] hover:bg-[#fed649]">{{ __('asic-landing.btn_submit_abstract') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
-                </div>
-            </div>
+        {{-- Enam petak tema, masing-masing dengan foto bidangnya --}}
+        <ul class="mt-10 grid gap-1.5 overflow-hidden rounded-2xl sm:grid-cols-2 lg:grid-cols-3">
             @foreach($scopes as $code => $name)
                 @php $extra = $scopeText[mb_strtolower($name)] ?? null; @endphp
-                <article class="group rounded-[24px] bg-white p-6 ring-1 ring-[#dce4da] transition hover:-translate-y-0.5 hover:shadow-lg hover:ring-[#168348]">
-                    <div class="flex items-center justify-between">
-                        <span class="font-serif text-3xl font-semibold text-[#0B5D2E]">{{ $code }}</span>
-                        <span class="text-sm font-semibold text-[#9aaa9e]">0{{ $loop->iteration }}</span>
+                <li class="group relative flex min-h-[250px] items-end overflow-hidden bg-[#0f3d24] sm:min-h-[280px]">
+                    <img src="{{ $photo('scope-'.strtolower($code)) }}" alt="" width="760" height="570" class="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]" loading="lazy">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#04170d] via-[#04170d]/60 via-45% to-transparent" aria-hidden="true"></div>
+                    <span class="absolute left-5 top-0 rounded-b-md bg-[#F5C518] px-2.5 pb-1.5 pt-3 text-base font-bold leading-none text-[#0f3d24]">{{ $code }}</span>
+                    <div class="relative p-5 text-white">
+                        <h3 class="text-[23px] font-bold leading-tight">{{ $name }}</h3>
+                        @if($extra?->localized('isi'))<p class="mt-1.5 text-[16px] leading-snug text-white/90">{{ $extra->localized('isi') }}</p>@endif
                     </div>
-                    <h3 class="mt-6 text-lg font-bold leading-snug text-[#182820]">{{ $name }}</h3>
-                    @if($extra?->localized('isi'))<p class="mt-2 text-sm leading-relaxed text-[#66746C]">{{ $extra->localized('isi') }}</p>@endif
-                </article>
+                </li>
             @endforeach
+        </ul>
+        <div class="mt-6 flex flex-col gap-5 rounded-2xl bg-white p-5 ring-1 ring-[#dce4da] lg:flex-row lg:items-center lg:justify-between lg:px-7">
+            <ul class="flex flex-col gap-x-8 gap-y-2 text-[17px] font-bold text-[#182820] md:flex-row md:flex-wrap">
+                @foreach($L['cfa_rules'] as $rule)<li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px] text-[#168348]" aria-hidden="true">check</span>{{ $rule }}</li>@endforeach
+            </ul>
+            <a href="{{ route('auth.participant.register') }}" class="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-[#F5C518] px-6 py-3 text-[16px] font-bold text-[#0f3d24] hover:bg-[#fed649]">{{ __('asic-landing.btn_submit_abstract') }} <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_outward</span></a>
         </div>
         @php $otherScopes = $scopeBlocks->reject(fn ($b) => in_array(mb_strtolower((string) $b->localized('judul')), array_map('mb_strtolower', $scopes), true)); @endphp
-        @if($otherScopes->isNotEmpty() || $guideBlocks->isNotEmpty())
+        @if($otherScopes->isNotEmpty())
             <div class="mt-4 grid gap-4 md:grid-cols-2">
                 @foreach($otherScopes as $block)
-                    <article class="rounded-[24px] bg-white p-6 ring-1 ring-[#dce4da]"><h3 class="font-bold text-[#182820]">{{ $block->localized('judul') }}</h3>@if($block->localized('isi'))<p class="mt-2 text-sm text-[#66746C]">{!! nl2br(e($block->localized('isi'))) !!}</p>@endif</article>
-                @endforeach
-                @foreach($guideBlocks as $block)
-                    <article class="flex gap-4 rounded-[24px] bg-[#FEF6D8] p-6">
-                        <span class="material-symbols-outlined text-[28px] text-[#7a5d00]">{{ $block->section === 'presentation_poster' ? 'image' : 'co_present' }}</span>
-                        <div><h3 class="font-bold text-[#182820]">{{ $block->localized('judul') ?: __('asic-content.sections.'.$block->section) }}</h3><p class="mt-1 text-sm text-[#3b4a40]">{!! nl2br(e($block->localized('isi'))) !!}</p></div>
-                    </article>
+                    <article class="rounded-2xl bg-white p-6 ring-1 ring-[#dce4da]"><h3 class="text-lg font-bold text-[#182820]">{{ $block->localized('judul') }}</h3>@if($block->localized('isi'))<p class="mt-2 text-[#4F5D55]">{!! nl2br(e($block->localized('isi'))) !!}</p>@endif</article>
                 @endforeach
             </div>
         @endif
+        @include('public.partials.presentation-types', ['guides' => $guideBlocks->keyBy('section')])
     </div>
 </section>
 
@@ -175,34 +167,22 @@
     <div class="mx-auto max-w-7xl">
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#F5C518]">{{ $L['nav_speakers'] }}</p>
         <h2 class="mt-4 font-serif text-4xl font-semibold sm:text-5xl">{{ $L['speakers_title'] }}</h2>
-        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             @foreach($speakers as $speaker)
-                @if($speaker->foto)
-                    <article class="group overflow-hidden rounded-[28px] bg-white/[0.06] ring-1 ring-white/10">
-                        <div class="relative aspect-square overflow-hidden">
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($speaker->foto) }}" alt="{{ $speaker->nama_speaker }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#072b1b] via-[#072b1b]/20 to-transparent" aria-hidden="true"></div>
-                            <div class="absolute inset-x-0 bottom-0 p-5">
-                                <h3 class="text-lg font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
-                                <p class="mt-0.5 text-sm text-white/80">{{ collect([$speaker->institusi, $speaker->negara])->filter()->implode(', ') }}</p>
-                            </div>
-                        </div>
-                        @if($speaker->deskripsi)<p class="p-5 font-serif text-lg italic leading-snug text-[#F5C518]">“{{ $speaker->deskripsi }}”</p>@endif
-                    </article>
-                @else
-                    <article class="rounded-[28px] bg-white/[0.06] p-6 ring-1 ring-white/10">
-                        <div class="flex items-center gap-4">
-                            <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F5C518] to-[#e0a800] font-serif text-xl font-semibold text-[#0f3d24]" aria-hidden="true">{{ $initials($speaker->nama_speaker) }}</span>
-                            <div>
-                                <h3 class="text-lg font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
-                                <p class="mt-0.5 text-sm text-white/70">{{ collect([$speaker->institusi, $speaker->negara])->filter()->implode(', ') }}</p>
-                            </div>
-                        </div>
-                        @if($speaker->deskripsi)<p class="mt-5 border-t border-white/10 pt-4 font-serif text-lg italic leading-snug text-[#F5C518]">“{{ $speaker->deskripsi }}”</p>@endif
-                    </article>
-                @endif
+                <li>
+                    <div class="aspect-[4/5] overflow-hidden rounded-xl bg-[#168348]/40">
+                        @if($speaker->foto)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($speaker->foto) }}" alt="{{ $speaker->nama_speaker }}" class="h-full w-full object-cover" loading="lazy">
+                        @else
+                            <span class="flex h-full items-center justify-center text-4xl font-bold text-[#F5C518]" aria-hidden="true">{{ $initials($speaker->nama_speaker) }}</span>
+                        @endif
+                    </div>
+                    <h3 class="mt-3 text-[18px] font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
+                    <p class="mt-1 text-[15px] leading-snug text-white/85">{{ $speaker->institusi }}@if($speaker->negara)<span class="block font-bold text-[#F5C518]">{{ $speaker->negara }}</span>@endif</p>
+                    @if($speaker->deskripsi)<p class="mt-2 border-t border-white/20 pt-2 text-[15px] leading-snug text-white/85">{{ $speaker->deskripsi }}</p>@endif
+                </li>
             @endforeach
-        </div>
+        </ul>
     </div>
 </section>
 @endif
@@ -220,9 +200,9 @@
                         <span class="h-4 w-4 shrink-0 rounded-full {{ $past ? 'bg-[#cfd8d1]' : 'bg-[#F5C518] ring-4 ring-[#FEF6D8]' }}" aria-hidden="true"></span>
                         @if(! $loop->last)<span class="h-0.5 flex-1 bg-[#dce4da]" aria-hidden="true"></span>@endif
                     </div>
-                    <p class="mt-4 font-serif text-xl font-semibold {{ $past ? 'text-[#9aaa9e]' : 'text-[#0B5D2E]' }}">{{ \App\Support\DateRange::format($date->tanggal_mulai, $date->tanggal_selesai) }}</p>
-                    <p class="mt-1 pr-4 text-[15px] font-semibold {{ $past ? 'text-[#9aaa9e]' : 'text-[#182820]' }}">{{ $date->localized('label') }}</p>
-                    @if($past)<p class="mt-1 text-xs uppercase tracking-wider text-[#9aaa9e]">{{ $L['passed'] }}</p>@endif
+                    <p class="mt-4 font-serif text-xl font-semibold {{ $past ? 'text-[#6b7a70]' : 'text-[#0B5D2E]' }}">{{ \App\Support\DateRange::format($date->tanggal_mulai, $date->tanggal_selesai) }}</p>
+                    <p class="mt-1 pr-4 text-[15px] font-semibold {{ $past ? 'text-[#6b7a70]' : 'text-[#182820]' }}">{{ $date->localized('label') }}</p>
+                    @if($past)<p class="mt-1 text-xs uppercase tracking-wider text-[#6b7a70]">{{ $L['passed'] }}</p>@endif
                 </li>
             @endforeach
         </ol>
@@ -248,7 +228,7 @@
                 @foreach($items as $item)
                     <li class="grid gap-3 rounded-2xl bg-[#F7FAF8] p-5 ring-1 ring-[#e3ebe5] sm:grid-cols-[150px_1fr_auto] sm:items-center">
                         <span class="text-[15px] font-bold tabular-nums text-[#168348]">{{ substr($item->waktu_mulai, 0, 5) }}@if($item->waktu_selesai) – {{ substr($item->waktu_selesai, 0, 5) }}@endif</span>
-                        <div><p class="text-[17px] font-bold text-[#182820]">{{ $item->nama_kegiatan }}</p>@if($item->deskripsi)<p class="mt-0.5 text-sm text-[#66746C]">{{ $item->deskripsi }}</p>@endif</div>
+                        <div><p class="text-[17px] font-bold text-[#182820]">{{ $item->nama_kegiatan }}</p>@if($item->deskripsi)<p class="mt-0.5 text-sm text-[#4F5D55]">{{ $item->deskripsi }}</p>@endif</div>
                         @if($item->lokasi)<span class="w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#3b4a40] ring-1 ring-[#dce4da]">{{ $item->lokasi }}</span>@endif
                     </li>
                 @endforeach
@@ -326,10 +306,27 @@
                             @foreach($V['includes'][$m] as $item)<li class="flex gap-3"><span class="material-symbols-outlined text-[20px] text-[#F5C518]">check_circle</span>{{ $item }}</li>@endforeach
                         </ul>
                     @endforeach
-                    <p class="mt-6 border-t border-white/10 pt-5 text-sm text-white/70">{{ $L['fee_note'] }}</p>
+                    <p class="mt-6 border-t border-white/10 pt-5 text-sm text-white/85">{{ $L['fee_note'] }}</p>
                 </article>
             </div>
         @endif
+        {{-- Keterangan field trip: tarif diisi Bendahara di menu Tarif > Layanan tambahan --}}
+        <article class="mt-5 flex flex-col overflow-hidden rounded-2xl bg-white text-[#182820] sm:flex-row sm:items-stretch">
+            <img src="{{ $photo('jam-gadang') }}" alt="{{ $V['alt_jamgadang'] }}" class="h-48 w-full object-cover object-[center_45%] sm:w-72" loading="lazy">
+            <div class="flex flex-1 flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
+                <div class="max-w-xl">
+                    <h3 class="text-2xl font-bold">{{ __('asic-landing.hero_info.field_trip') }}</h3>
+                    <p class="mt-1.5 text-[17px] leading-snug text-[#3b4a40]">{{ $V['fee_trip_desc'] }}</p>
+                </div>
+                <div class="shrink-0 md:text-right">
+                    @forelse($tripPrices as $c => $price)
+                        <p @if(count($tripPrices) > 1) x-show="cur === @js($c)" @if($c !== $firstCurrency) style="display: none;" @endif @endif class="text-3xl font-bold tabular-nums text-[#0B5D2E]">+ {{ $price }}</p>
+                    @empty
+                        <p class="text-lg font-bold text-[#7a5d00]">{{ $V['fee_trip_soon'] }}</p>
+                    @endforelse
+                </div>
+            </div>
+        </article>
     </div>
 </section>
 
@@ -344,8 +341,8 @@
                 <ol class="mt-8 divide-y divide-[#dce4da] rounded-[24px] bg-white ring-1 ring-[#dce4da]">
                     @foreach($publicationBlocks as $block)
                         <li class="flex items-center gap-5 p-5">
-                            <span class="font-serif text-2xl font-semibold text-[#9aaa9e]">0{{ $loop->iteration }}</span>
-                            <div class="flex-1"><h3 class="font-bold text-[#182820]">@if($block->tautan)<a href="{{ $block->tautan }}" target="_blank" rel="noopener" class="hover:underline">{{ $block->localized('judul') }}</a>@else{{ $block->localized('judul') }}@endif</h3>@if($block->localized('isi'))<p class="text-sm text-[#66746C]">{{ $block->localized('isi') }}</p>@endif</div>
+                            <span class="font-serif text-2xl font-semibold text-[#6b7a70]">0{{ $loop->iteration }}</span>
+                            <div class="flex-1"><h3 class="font-bold text-[#182820]">@if($block->tautan)<a href="{{ $block->tautan }}" target="_blank" rel="noopener" class="hover:underline">{{ $block->localized('judul') }}</a>@else{{ $block->localized('judul') }}@endif</h3>@if($block->localized('isi'))<p class="text-sm text-[#4F5D55]">{{ $block->localized('isi') }}</p>@endif</div>
                             <span class="material-symbols-outlined text-[#168348]">menu_book</span>
                         </li>
                     @endforeach
@@ -383,7 +380,7 @@
                 <p class="mt-2 text-white/85">{{ $heroDates }}</p>
                 @foreach($venueBlocks as $block)<p class="mt-2 max-w-xl text-sm text-white/80">{{ $block->localized('isi') }}</p>@endforeach
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode('Convention Hall Universitas Andalas, Limau Manis, Padang') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0f3d24] hover:bg-[#E6F4EA]"><span class="material-symbols-outlined text-[18px]">map</span>{{ $L['open_map'] }}</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('asic.venue_map_query') ?: ($event?->lokasi ?: __('asic-landing.hero_info.venue_default'))) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#0f3d24] hover:bg-[#E6F4EA]"><span class="material-symbols-outlined text-[18px]">map</span>{{ $L['open_map'] }}</a>
                     @foreach(['venue', 'travel'] as $page)
                         @if($pages[$page] ?? false)<a href="{{ route('public.'.$page) }}" class="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-bold ring-1 ring-white/50 hover:bg-white/10">{{ __('asic-public.nav.'.$page) }}</a>@endif
                     @endforeach
@@ -466,7 +463,7 @@
                 @foreach([1, 2, 3, 4] as $n)
                     <li class="flex gap-4">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B5D2E] font-serif text-lg font-semibold text-[#F5C518]">{{ $n }}</span>
-                        <div><h3 class="font-bold text-[#182820]">{{ __('asic-landing.step_'.$n.'_title') }}</h3><p class="text-[15px] text-[#66746C]">{{ __('asic-landing.step_'.$n.'_desc') }}</p></div>
+                        <div><h3 class="font-bold text-[#182820]">{{ __('asic-landing.step_'.$n.'_title') }}</h3><p class="text-[15px] text-[#4F5D55]">{{ __('asic-landing.step_'.$n.'_desc') }}</p></div>
                     </li>
                 @endforeach
             </ol>

@@ -215,7 +215,7 @@ return [
     'commit_archive_record' => 'Komit Catatan Arsip',
     'metadata_note' => 'Semua prosiding yang terdaftar di sini secara otomatis meneruskan skema metadata digital ke Repositori Institusi Universitas Andalas (UNAND-IR) dan server Crossref untuk keterlacakan Scopus.',
     'dash' => [
-        'title' => 'Dasbor Admin', 'eyebrow' => 'Pusat kendali', 'heading' => 'Ringkasan konferensi', 'subtitle' => 'Angka utama, progres abstrak, pembayaran, dan aktivitas terbaru dari data tersimpan.',
+        'title' => 'Dasbor Admin', 'eyebrow' => 'Pusat kendali', 'heading' => 'Ringkasan konferensi', 'subtitle' => 'Angka utama dan aktivitas terbaru.',
         'active_period' => 'Periode registrasi aktif', 'no_period' => 'Tidak ada periode aktif.', 'export' => 'Ekspor laporan',
         'registrants' => 'Total pendaftar', 'presenters' => 'Pemakalah', 'listeners' => 'Listener',
         'abstracts' => 'Abstrak masuk', 'pending' => 'Menunggu', 'accepted' => 'Diterima', 'rejected' => 'Ditolak',
@@ -269,7 +269,7 @@ return [
         'save_failed' => 'Berkas tanda tangan gagal disimpan.',
         'saved' => 'Tanda tangan digital disimpan.',
         'heading' => 'Tanda tangan dan stempel digital',
-        'subtitle' => 'Berkas disimpan privat dan hanya disajikan lewat endpoint role yang terotorisasi.',
+        'subtitle' => 'Dipakai otomatis di LoA, invoice, dan dokumen lain. Hanya panitia berwenang yang bisa membukanya.',
         'loading' => 'Memuat data…',
         'role' => 'Role',
         'choose_role' => 'Pilih role',
@@ -290,6 +290,6 @@ return [
     'settings_page' => [
         'heading' => 'Pengaturan',
         'title' => 'Pengaturan',
-        'subtitle' => 'Periode pendaftaran dan informasi pembayaran (rekening bank, PayPal, Wise/Flip) yang tampil di invoice dan halaman pembayaran peserta.',
+        'subtitle' => 'Periode pendaftaran dan cara bayar yang dilihat peserta.',
     ],
 ];

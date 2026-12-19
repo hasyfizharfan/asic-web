@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $T['title'] }} - ASIC 2027</title>
     @include('partials.fonts')
-    <link rel="icon" type="image/svg+xml" href="{{ asset('images/asic/logo.svg') }}">
+    @include('partials.favicon')
     @vite(['resources/css/asic.css'])
 </head>
 <body class="flex min-h-screen items-center justify-center bg-[#F7FAF8] p-4 font-sans text-on-surface antialiased">
