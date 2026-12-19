@@ -63,7 +63,8 @@ class StoreRegistrationRequest extends FormRequest
         return [
             function (Validator $validator): void {
                 $problems = app(SeminarRegistrar::class)->addOnProblems(
-                    $this->input('add_ons'), (int) $this->input('id_event'), Currency::forParticipant($this->user()?->participant)
+                    $this->input('add_ons'), (int) $this->input('id_event'), Currency::forParticipant($this->user()?->participant),
+                    $this->input('attendance_mode')
                 );
                 foreach ($problems as $i => $message) {
                     $validator->errors()->add("add_ons.$i.id_add_on", $message);

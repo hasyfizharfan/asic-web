@@ -34,9 +34,9 @@
     <p x-show="message" x-text="message" role="status" class="rounded-xl bg-secondary-container p-4 text-sm text-on-secondary-container"></p>
     <section x-show="status" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
         <h2 class="font-bold">{{ $t['requirements'] }}</h2>
-        <ul class="space-y-2 text-sm">
+        <ul class="space-y-3 text-[17px]">
             <template x-for="check in status?.checks || []" :key="check.key">
-                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]" :class="check.ok ? 'text-primary' : 'text-error'" x-text="check.ok ? 'check_circle' : 'cancel'"></span><span x-text="check.label"></span></li>
+                <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[24px]" :class="check.ok ? 'text-primary' : 'text-[#7a5d00]'" x-text="check.ok ? 'check_circle' : 'radio_button_unchecked'"></span><span :class="check.ok ? 'font-bold' : ''" x-text="check.label"></span></li>
             </template>
         </ul>
         <p class="text-xs text-on-surface-variant">{{ $t['name_note'] }}</p>

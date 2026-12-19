@@ -31,6 +31,14 @@ class AddOn extends Model
         'status',
     ];
 
+    /** Dipakai formulir: field trip ditampilkan sendiri (bergambar) dan hanya untuk peserta luring. */
+    protected $appends = ['is_field_trip'];
+
+    public function getIsFieldTripAttribute(): bool
+    {
+        return preg_match('/field[\s-]?trip|kunjungan lapangan|ekskursi/i', (string) $this->nama_add_on) === 1;
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'id_event', 'id_event');

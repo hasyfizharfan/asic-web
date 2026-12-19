@@ -57,7 +57,7 @@ return [
     'manager' => [
         'eyebrow' => 'Website ASIC',
         'heading' => 'Konten publik website',
-        'subtitle' => 'Teks dari panitia ditampilkan apa adanya (tanpa HTML). Konten hanya tampil di website setelah berstatus Dipublikasikan.',
+        'subtitle' => 'Konten tampil di website setelah berstatus Dipublikasikan.',
         'tabs' => [
             'event-content' => 'Ruang lingkup & panduan',
             'important-dates' => 'Tanggal penting',
@@ -89,12 +89,12 @@ return [
         'load_failed' => 'Data gagal dimuat.',
         'save_failed' => 'Data gagal disimpan.',
         'confirm_delete' => 'Hapus data ini?',
-        'confirm_publish' => 'Publikasikan versi ini? Versi terbit sebelumnya akan diarsipkan dan isi versi ini tidak dapat diubah lagi.',
+        'confirm_publish' => 'Publikasikan versi ini? Versi lama diarsipkan, dan versi ini tidak bisa diubah lagi.',
         'incomplete_translation' => 'Terjemahan belum lengkap',
         'status' => 'Status',
         'order' => 'Urutan',
         'actions' => 'Aksi',
-        'missing_legal' => 'Belum ada versi terpublikasi untuk: :types. Calon peserta tetap dapat mendaftar, tetapi persetujuannya tercatat tanpa versi.',
+        'missing_legal' => 'Belum terbit: :types. Peserta tetap bisa mendaftar, tetapi persetujuannya tercatat tanpa versi.',
         'locked' => 'Terkunci (sudah terbit)',
         'internal_note' => 'Catatan internal',
         'received_at' => 'Diterima',

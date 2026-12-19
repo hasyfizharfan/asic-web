@@ -35,7 +35,7 @@ class RegisterRequest extends FormRequest
      * Disesuaikan dengan elemen visual pada UI:
      * - Kategori & Kewarganegaraan (Indonesian Domestic vs International)
      * - Nama Lengkap dengan Gelar Akademik
-     * - Email Institusi
+     * - Email (institusi atau pribadi)
      * - Afiliasi / Departemen & Institusi
      * - Kata Sandi dengan indikator keamanan (8+ chars, Uppercase, Number, Symbol)
      * - Konfirmasi Kata Sandi
@@ -63,7 +63,7 @@ class RegisterRequest extends FormRequest
             'suffix' => ['nullable', 'string', 'max:100'],
             'name_confirmed' => ['exclude_without:name_given', 'accepted'],
 
-            // Email institusi / universitas
+            // Email institusi atau pribadi
             'email' => ['required', 'string', 'email', 'max:100', 'unique:user_account,email'],
 
             // Afiliasi / Departemen & Institusi (mendukung key 'affiliation' dan 'institution')
@@ -107,7 +107,7 @@ class RegisterRequest extends FormRequest
                 if (! $registrar->isOpen($seminar, $currency)) {
                     $validator->errors()->add('seminar', __('asic-auth.wizard.seminar_unavailable'));
                 }
-                foreach ($registrar->addOnProblems($seminar['add_ons'] ?? [], (int) $seminar['id_event'], $currency) as $message) {
+                foreach ($registrar->addOnProblems($seminar['add_ons'] ?? [], (int) $seminar['id_event'], $currency, $seminar['attendance_mode'] ?? null) as $message) {
                     $validator->errors()->add('seminar', $message);
                 }
             },
@@ -122,7 +122,7 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Alamat email institusi wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
             'full_name.required' => 'Nama lengkap wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
             'email.max' => 'Panjang alamat email maksimal 100 karakter.',

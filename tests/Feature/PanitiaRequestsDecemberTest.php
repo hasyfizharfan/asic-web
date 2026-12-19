@@ -158,12 +158,12 @@ class PanitiaRequestsDecemberTest extends TestCase
 
     public function test_field_trip_is_added_to_registration_in_participant_currency(): void
     {
-        $this->fee(['registration_type' => 'Regular', 'attendance_mode' => 'Daring', 'tujuan_publikasi' => 'Tidak', 'mata_uang' => 'USD', 'amount' => 150, 'discount' => 0]);
+        $this->fee(['registration_type' => 'Regular', 'attendance_mode' => 'Luring', 'tujuan_publikasi' => 'Tidak', 'mata_uang' => 'USD', 'amount' => 150, 'discount' => 0]);
         $trip = AddOn::create(['id_event' => $this->event->id_event, 'nama_add_on' => 'Field Trip', 'harga' => 350000, 'harga_usd' => 25, 'status' => 'Aktif']);
         Participant::create(['id_user' => $this->user(Role::ROLE_PESERTA, 'jp')->id_user, 'first_name' => 'Aiko', 'last_name' => 'Tanaka', 'country' => 'Japan']);
         $id = $this->as(Role::ROLE_PESERTA, 'jp')->postJson('/api/registrations', [
             'id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Regular',
-            'attendance_mode' => 'Daring', 'participation_type' => 'Listener', 'publication_option' => 'Tidak',
+            'attendance_mode' => 'Luring', 'participation_type' => 'Listener', 'publication_option' => 'Tidak',
             'add_ons' => [['id_add_on' => $trip->id_add_on, 'jumlah' => 1]],
         ])->assertCreated()->json('data.id_registration');
         $invoice = Invoice::where('id_registration', $id)->with('invoiceDetails')->firstOrFail();

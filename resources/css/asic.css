@@ -14,6 +14,13 @@
     --font-serif: Calibri, 'Carlito', ui-sans-serif, system-ui, sans-serif;
     --font-outfit: Calibri, 'Carlito', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Calibri tipis pada ukuran kecil: teks kecil dinaikkan satu tingkat (permintaan Bang, Des 2026). */
+    --text-xs: 0.875rem;
+    --text-xs--line-height: 1.4;
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.45;
+    --text-base: 1.0625rem;
     --font-poppins: Calibri, 'Carlito', sans-serif;
 
     /* ASIC Material 3 Color System (Portal) */
@@ -58,7 +65,7 @@
     --color-surface-tint: #168348;
 
     --color-on-surface: #182820; /* Figma: Text Dark */
-    --color-on-surface-variant: #66746C; /* Figma: Text Muted */
+    --color-on-surface-variant: #4A584F; /* lebih gelap dari Figma (#66746C) agar Calibri tidak tampak tipis */
     --color-on-background: #182820;
 
     --color-outline: #707a6f;
@@ -472,6 +479,9 @@ body {
 .asic-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .4s cubic-bezier(.2, .7, .2, 1), opacity .3s ease, visibility .4s; }
 .asic-reveal.is-open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
 .asic-reveal > * { min-height: 0; overflow: hidden; }
+.asic-stage.is-moving { clip-path: inset(0 -12px); }
+.asic-back { width: 0; margin-right: 0; opacity: 0; border-color: transparent; transition: width .45s cubic-bezier(.6, 0, .25, 1), margin-right .45s cubic-bezier(.6, 0, .25, 1), opacity .3s ease, border-color .2s ease; }
+.asic-back.is-open { width: 48px; margin-right: 12px; opacity: 1; border-color: #bfc9bd; }
 .asic-choice { border-color: #d5ded8; transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
 .asic-choice:hover { border-color: #9aaa9e; }
 .asic-choice:active { transform: scale(.97); }
@@ -484,6 +494,20 @@ body {
 .asic-check.is-drawn path { animation: asic-draw .35s .5s ease-out forwards; }
 @media (prefers-reduced-motion: reduce) {
     .auth-rise, .auth-photo { animation: none; }
-    .asic-reveal, .asic-choice { transition: none; }
+    .asic-reveal, .asic-choice, .asic-back { transition: none; }
     .asic-check circle, .asic-check path { stroke-dashoffset: 0; animation: none !important; }
 }
+
+/* Portal: Calibri hanya punya tebal 400 dan 700, jadi penekanan lewat ukuran, warna, dan tebal 700 (permintaan Bang, Des 2026). */
+.asic-portal h1 { font-size: 1.875rem; line-height: 1.15; }
+@media (min-width: 640px) { .asic-portal h1 { font-size: 2.125rem; } }
+.asic-portal h2:not([class*='text-']), .asic-portal h2.text-sm, .asic-portal h2.text-base { font-size: 1.1875rem; line-height: 1.3; }
+.asic-portal .text-\[11px\] { font-size: 0.875rem; }
+.asic-portal .text-\[10px\] { font-size: 0.8125rem; }
+.asic-portal .uppercase.tracking-wider, .asic-portal th { letter-spacing: 0.01em; text-transform: none; }
+.asic-portal th { font-size: 0.9375rem; font-weight: 700; color: var(--color-on-surface); }
+.asic-portal .font-mono:not(code):not(input):not(textarea) { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.asic-portal label.text-sm:not(:has(input[type='checkbox'], input[type='radio'])) { font-weight: 700; }
+.asic-portal aside nav a { font-weight: 700; }
+.asic-portal .border-surface-container-highest { border-color: #cbd7ce; }
+.asic-portal .act-btn { font-size: 0.9375rem; font-weight: 700; }

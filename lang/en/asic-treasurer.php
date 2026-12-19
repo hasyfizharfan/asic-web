@@ -10,7 +10,7 @@ return [
     'tariffs' => [
         'title' => 'Registration Fees',
         'heading' => 'Registration fees',
-        'subtitle' => 'Manage fees per currency. Participants from Indonesia are billed in IDR; participants from other countries are billed in USD.',
+        'subtitle' => 'Indonesian participants pay in IDR, others in USD.',
         'add' => 'Add fee',
         'edit' => 'Edit fee #:id',
         'event' => 'Event',
@@ -139,7 +139,7 @@ return [
     // E6 - Official Receipt
     'receipt' => [
         'breadcrumb' => 'Verified Receipts',
-        'title' => 'Official Conference Payment Receipt',
+        'title' => 'Payment Receipts',
         'subtitle' => 'Issued by Treasury Secretariat, Faculty of Agriculture, Universitas Andalas',
         'btn_print' => 'Print / Download PDF',
         'btn_email' => 'Resend to Participant Email',
@@ -163,9 +163,9 @@ return [
     ],
     'settings_panel' => [
         'periods_title' => 'Registration periods',
-        'periods_help' => 'Set the opening and closing dates of early bird and regular registration. Periods past their end date are deactivated automatically; fees are set per period in the fee table.',
+        'periods_help' => 'Periods switch off automatically after the closing date.',
         'payment_title' => 'Payment information',
-        'payment_help' => 'Shown on invoices, receipts, and the participant payment page for documents issued from now on. Leave empty to use the server configuration.',
+        'payment_help' => 'Shown on the payment page and on upcoming invoices and receipts.',
         'event' => 'Event',
         'name' => 'Period name',
         'start' => 'Opening date',
@@ -182,8 +182,8 @@ return [
         'load_failed' => 'Failed to load data.',
         'save_failed' => 'Failed to save data.',
         'hints' => [
-            'usd_idr_rate' => 'Optional. Used to show the Rupiah value of USD invoices (bank transfer/Wise/Flip). Leave empty if not used.',
-            'paypal_fee_percent' => 'Optional. If filled, USD participants are asked to send the invoice plus this fee via PayPal.',
+            'usd_idr_rate' => 'Optional. Shows the rupiah value of USD invoices.',
+            'paypal_fee_percent' => 'Optional. Added to the amount sent via PayPal.',
         ],
         'fields' => [
             'bank_name' => 'Bank name',
@@ -195,7 +195,7 @@ return [
             'paypal_fee_percent' => 'PayPal fee charged to participants (%)',
             'qr_info' => 'QR/other payment channel information',
             'paypal_account' => 'Committee PayPal account (email or paypal.me link)',
-            'international_note' => 'Additional note for international participants (transfer fees, exchange rate, etc.)',
+            'international_note' => 'Note for international participants',
         ],
     ],
     'payment_queue' => [
@@ -210,9 +210,9 @@ return [
         'verify' => 'Verify', 'reject' => 'Reject', 'reject_prompt' => 'Reason for rejecting the transfer proof:', 'verify_failed' => 'Verification failed.', 'updated' => 'Payment status updated.',
     ],
     'refund_policy' => [
-        'title' => 'Refunds', 'lead' => 'As agreed with the committee, refunds are processed manually outside the system.',
+        'title' => 'Refunds', 'lead' => 'Refunds are processed manually outside the system.',
         'rules_title' => 'Refund rules',
-        'rules' => ['Publication fees can be refunded if the article is not processed.', 'Seminar fees are not refunded even if the participant does not attend.', 'Refund transfers are made manually by the treasurer and recorded in the committee financial report.'],
+        'rules' => ['Publication fees can be refunded if the article is not processed.', 'Seminar fees are not refunded even if the participant does not attend.', 'The treasurer transfers manually and records it in the financial report.'],
         'to_payments' => 'Open payment queue',
     ],
     'payment_detail' => [
@@ -220,9 +220,9 @@ return [
         'invoice_no' => 'Invoice number', 'participant' => 'Participant', 'total' => 'Total', 'status' => 'Status', 'method' => 'Payment method', 'note' => 'Participant note',
         'uploaded_at' => 'Uploaded', 'view_proof' => 'View transfer proof', 'verify' => 'Verify', 'reject' => 'Reject', 'reject_prompt' => 'Reason for rejection:',
         'due' => 'Due date', 'extensions' => 'Extensions', 'cancelled' => 'Registration cancelled', 'early_bird' => 'early bird rate',
-        'extend_title' => 'Extend the payment deadline', 'extend_help' => 'For regular-rate participants who ask for more time. The participant receives a notification and an email.',
-        'extend_early_bird' => 'This invoice uses the early bird rate, so it cannot be extended. After the due date the system automatically moves it to the regular rate with a new 7-day deadline.',
-        'extend_limit' => 'The extension limit has been reached (:max times). If the deadline passes again, the registration is cancelled automatically.',
+        'extend_title' => 'Extend the payment deadline', 'extend_help' => 'Regular rate only. The participant is notified and emailed.',
+        'extend_early_bird' => 'Early bird invoices cannot be extended. Once overdue they move to the regular rate with a new 7-day deadline.',
+        'extend_limit' => 'Already extended :max times. If it lapses again, the registration is cancelled automatically.',
         'extend_date' => 'New payment deadline', 'extend_btn' => 'Extend', 'extend_confirm' => 'Extend the payment deadline to :date?', 'extend_failed' => 'The extension failed.',
         'verify_failed' => 'Verification failed.', 'updated' => 'Payment updated.',
     ],
@@ -252,7 +252,7 @@ return [
     ],
     'addons' => [
         'heading' => 'Additional services (e.g. Field Trip)',
-        'subtitle' => 'Paid options participants can tick during Conference Registration; they are added to the invoice automatically. Fill in the IDR fee for Indonesian participants and the USD fee for international participants. A service without a fee in the participant\'s currency is hidden from that participant.',
+        'subtitle' => 'Paid options at registration, added to the invoice automatically. A service only shows when its fee in the participant\'s currency is set.',
         'add' => 'Add service', 'edit' => 'Edit service', 'save' => 'Save', 'cancel' => 'Cancel', 'saving' => 'Saving…',
         'event' => 'Event', 'name' => 'Service name', 'name_ph' => 'e.g. Field Trip 11 June 2027', 'description' => 'Description (optional)',
         'description_ph' => 'e.g. Field visit to the experimental farm, including transport and lunch',

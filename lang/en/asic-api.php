@@ -13,6 +13,7 @@ return [
     ],
     'payment' => [
         'addon_unavailable' => 'The selected additional service is not available for this event.',
+        'addon_onsite_only' => 'The field trip is only for onsite participants.',
         'addon_no_price' => 'The fee for this additional service in :currency has not been set by the committee yet.',
         'presenter_abstract_not_accepted' => 'Presenter payment proof can only be uploaded after the abstract has been accepted.',
     ],

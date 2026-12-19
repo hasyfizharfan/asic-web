@@ -4,7 +4,7 @@ return [
     'title' => 'ASIC 2027 — Agrifood System International Conference',
     'location_badge' => 'PADANG, INDONESIA',
     'hero_title' => 'Agrifood System International Conference',
-    'hero_info' => ['theme' => 'Conference theme', 'dates' => 'Conference dates', 'venue' => 'Conference venue', 'dates_default' => '9–10 June 2027', 'field_trip' => 'Field trip 11 June', 'tba' => 'To be announced', 'venue_default' => 'Convention Hall, Universitas Andalas'],
+    'hero_info' => ['theme' => 'Conference theme', 'dates' => 'Conference dates', 'venue' => 'Conference venue', 'dates_default' => '9–10 June 2027', 'field_trip' => 'Field trip 11 June', 'tba' => 'To be announced', 'venue_default' => 'Hotel Santika, Padang'],
     'hero_lead' => 'Connecting research, people and possibilities for sustainable agrifood systems.',
     'btn_register' => 'Create Account',
     'btn_submit_abstract' => 'Submit Abstract',
@@ -87,6 +87,13 @@ return [
         'sponsor_lead' => 'Support ASIC 2027 as a sponsor or exhibitor and reach agricultural researchers and practitioners from many countries.',
         'sponsor_cta' => 'Propose a partnership',
     ],
+    'present' => [
+        'title' => 'Two ways to present your research', 'oral' => 'Oral presentation', 'poster' => 'Poster presentation',
+        'oral_lead' => 'Speak to the room with slides in a parallel session.', 'poster_lead' => 'Display a poster and explain it to visitors in person.',
+        'talk' => '7-minute talk', 'discuss' => '3-minute Q&A', 'minutes' => '10 minutes',
+        'parts' => ['Title', 'Authors', 'Abstract', 'Introduction', 'Methods', 'Results', 'Conclusion'],
+        'oral_alt' => 'A speaker in front of a slide screen and an audience', 'poster_alt' => 'A person standing next to a 60 × 160 cm X-banner poster',
+    ],
     'footer' => [
         'about' => 'The international scientific conference of the Faculty of Agriculture, Universitas Andalas, bringing together researchers, practitioners and policymakers for sustainable food systems.',
         'address' => 'Limau Manis Campus, Padang, West Sumatra, Indonesia',
@@ -109,6 +116,7 @@ return [
         ],
         'publication_eyebrow' => 'Outputs', 'facilities_eyebrow' => 'Facilities',
         'fieldtrip_title' => 'Explore West Sumatra', 'fieldtrip_desc' => 'A one-day field visit after the conference for registered participants.',
+        'fee_trip_desc' => 'A one-day field visit after the conference, for onsite participants. Optional and paid separately; choose it when you register.', 'fee_trip_soon' => 'Fee to be announced',
         'sponsor_title' => 'Get in front of the international agrifood community.',
     ],
 ];

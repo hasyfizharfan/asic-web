@@ -406,7 +406,7 @@ if (window.Alpine) {
 
     // Formulir daftar bertahap: nama, kontak, Registrasi Seminar, kata sandi, lalu layar selesai.
     window.Alpine.data('registerWizard', ({ i18n }) => ({
-        i18n, step: 1, total: 4, busy: false, errors: {}, formError: '', resent: '',
+        i18n, step: 1, total: 4, busy: false, moving: false, errors: {}, formError: '', resent: '',
         email: '', country: 'Indonesia', password: '', showPassword: false, needsVerification: true,
         loading: true, allEvents: [], allFees: [], allAddOns: [], withSeminar: false,
         idEvent: '', idPeriod: '', type: 'Oral Presenter', category: 'Regular', mode: 'Luring', publication: 'Tidak', chosen: [],
@@ -425,7 +425,12 @@ if (window.Alpine) {
         get periodFees() { return this.fees.filter((f) => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod); },
         get seminarReady() { return !this.loading && this.periodFees.length > 0; },
         get fee() { return this.periodFees.find((f) => f.registration_type === this.category && f.attendance_mode === this.mode && f.tujuan_publikasi === this.publication); },
-        get addOns() { return this.allAddOns.filter((a) => String(a.id_event) === this.idEvent && this.price(a) > 0); },
+        get addOns() { return this.allAddOns.filter((a) => String(a.id_event) === this.idEvent && this.price(a) > 0 && (!a.is_field_trip || this.mode === 'Luring')); },
+        get trips() { return this.allAddOns.filter((a) => a.is_field_trip && String(a.id_event) === this.idEvent && this.price(a) > 0); },
+        get extras() { return this.addOns.filter((a) => !a.is_field_trip); },
+        hasAddOn(id) { return this.chosen.includes(String(id)); },
+        setAddOn(id, on) { this.chosen = this.chosen.filter((c) => c !== String(id)).concat(on ? [String(id)] : []); },
+        addOnLabel(addOn) { return this.money(this.price(addOn)); },
         get totalFee() { return Number(this.fee?.final_amount || 0) + this.addOns.filter((a) => this.chosen.includes(String(a.id_add_on))).reduce((sum, a) => sum + this.price(a), 0); },
         // Sama dengan aturan Password di RegisterRequest.
         get rules() { const p = this.password; return { length: p.length >= 8, cases: /\p{Ll}/u.test(p) && /\p{Lu}/u.test(p), number: /\p{N}/u.test(p), symbol: /[\p{Z}\p{S}\p{P}]/u.test(p) }; },
@@ -450,19 +455,28 @@ if (window.Alpine) {
             this.chosen = this.chosen.filter((id) => this.addOns.some((a) => String(a.id_add_on) === id));
         },
         panel(step) { return this.$root.querySelector(`[data-step="${step}"]`); },
-        // Pindah langkah: isi bergeser masuk, tinggi kotak ikut menyesuaikan.
+        // Pindah langkah: isi lama memudar, lalu tinggi kotak berubah pelan sambil isi baru muncul.
+        // Tombol berada di bawah kotak, jadi ikut bergeser bersamaan (tidak melompat).
         async go(step) {
+            if (this.moving || step === this.step) return;
             const stage = this.$refs.stage;
-            const from = stage.offsetHeight;
+            const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const direction = step > this.step ? 1 : -1;
+            this.moving = true;
+            const leaving = still ? null : this.panel(this.step).animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-out', fill: 'forwards' });
+            await leaving?.finished;
+            const from = stage.offsetHeight;
             this.step = step;
             await this.$nextTick();
+            leaving?.cancel();
             const panel = this.panel(step);
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                const timing = { duration: 380, easing: 'cubic-bezier(.2, .7, .2, 1)' };
-                stage.animate([{ height: `${from}px` }, { height: `${stage.offsetHeight}px` }], timing);
-                panel.animate([{ opacity: 0, transform: `translateX(${direction * 32}px)` }, { opacity: 1, transform: 'none' }], timing);
+            if (!still) {
+                stage.classList.add('is-moving');
+                stage.animate([{ height: `${from}px` }, { height: `${stage.offsetHeight}px` }], { duration: 520, easing: 'cubic-bezier(.6, 0, .25, 1)' })
+                    .finished.finally(() => stage.classList.remove('is-moving'));
+                panel.animate([{ opacity: 0, transform: `translateX(${direction * 18}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 90, easing: 'ease-out', fill: 'backwards' });
             }
+            this.moving = false;
             // Laptop: langsung ke isian pertama. HP: ke judul, supaya papan ketik tidak menutup layar.
             let target = window.matchMedia('(pointer: fine)').matches ? panel.querySelector('input:not([type="radio"]):not([type="checkbox"])') : null;
             if (!target) {
@@ -492,7 +506,7 @@ if (window.Alpine) {
             return !first;
         },
         // Pesan merah hilang begitu isiannya diubah (isian tanpa nama = pilihan seminar).
-        clearError(input) { delete this.errors[input.name || 'seminar']; },
+        clearError(input) { delete this.errors[input.dataset.clears || input.name || 'seminar']; },
         async next() {
             this.formError = '';
             await this.$nextTick(); // kotak gelar terbuka dulu bila tombol ditekan tepat setelah mengetik
@@ -543,6 +557,7 @@ if (window.Alpine) {
         q: initial || '',
         list: [],
         open: false,
+        none: false,
         active: -1,
         async load() {
             if (!this.list.length) this.list = await window.asicLoadUniversities();

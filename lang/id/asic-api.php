@@ -13,6 +13,7 @@ return [
     ],
     'payment' => [
         'addon_unavailable' => 'Layanan tambahan yang dipilih tidak tersedia untuk event ini.',
+        'addon_onsite_only' => 'Field trip hanya untuk peserta luring.',
         'addon_no_price' => 'Tarif layanan tambahan ini dalam :currency belum diisi panitia.',
         'presenter_abstract_not_accepted' => 'Bukti bayar presenter baru dapat diunggah setelah abstrak diterima.',
     ],

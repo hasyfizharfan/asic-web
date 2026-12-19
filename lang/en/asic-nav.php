@@ -12,7 +12,7 @@ return [
     'payment' => 'Payment',
     'documents' => 'Documents',
     'attendance_qr' => 'Attendance QR',
-    'full_paper' => 'Full Paper & Files',
+    'full_paper' => 'Paper & Presentation',
     'certificate' => 'Certificate',
     'notifications' => 'Notifications',
     'profile' => 'Profile',
@@ -29,14 +29,14 @@ return [
     // Treasurer
     'tariffs' => 'Tariffs',
     'payment_queue' => 'Payment Queue',
-    'refund_requests' => 'Refund Requests',
+    'refund_requests' => 'Refunds',
 
     // Admin
     'overview' => 'Overview',
     'users_roles' => 'Users & Roles',
     'permissions' => 'Permissions',
     'document_templates' => 'Document Templates',
-    'website_settings' => 'Website Settings',
+    'website_settings' => 'Settings',
     'archive' => 'Archive',
-    'public_content' => 'Public content',
+    'public_content' => 'Website Content',
 ];

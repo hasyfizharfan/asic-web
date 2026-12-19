@@ -50,18 +50,18 @@
                 <select x-model="eventFilter" @change="filtersChanged()" class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm"><option value="">Semua event</option><template x-for="event in events" :key="event.id_event"><option :value="event.id_event" x-text="event.nama_event"></option></template></select>
             </div>
         </div>
-        <div class="overflow-x-auto"><table class="w-full min-w-[1050px] text-left text-sm">
-            <thead class="border-b border-surface-container-high bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant"><tr><th class="p-4">ID</th><th class="p-4">Judul & bidang</th><th class="p-4">Penulis & institusi</th><th class="p-4">Metode</th><th class="p-4">Tanggal submit</th><th class="p-4">Status</th><th class="p-4 text-right">Tindakan</th></tr></thead>
+        <div class="overflow-x-auto"><table class="w-full min-w-[860px] text-left text-sm">
+            <thead class="border-b border-surface-container-high bg-surface-container-low text-xs font-semibold uppercase tracking-wide text-on-surface-variant"><tr><th class="px-3 py-4">ID</th><th class="px-3 py-4">Judul & bidang</th><th class="px-3 py-4">Penulis & institusi</th><th class="px-3 py-4">Metode</th><th class="px-3 py-4">Dikirim</th><th class="px-3 py-4">Status</th><th class="px-3 py-4 text-right">Tindakan</th></tr></thead>
             <tbody class="divide-y divide-surface-container-high">
                 <tr x-show="loading"><td colspan="7" class="p-8 text-center text-on-surface-variant">Memuat abstrak…</td></tr>
                 <tr x-show="loadError"><td colspan="7" x-text="loadError" role="alert" class="p-8 text-center text-error"></td></tr>
                 <template x-for="item in abstracts" :key="item.id_abstract"><tr class="cursor-pointer hover:bg-surface-container-low/60" @click="openDrawer(item)">
-                    <td class="whitespace-nowrap p-4 font-mono font-bold text-primary" x-text="'#' + item.id_abstract"></td>
-                    <td class="max-w-md p-4"><div class="line-clamp-2 font-semibold text-on-surface" x-text="item.judul_abstrak"></div><div class="mt-1 text-xs text-on-surface-variant" x-text="'Bidang: ' + (item.scope || '—')"></div></td>
-                    <td class="p-4"><div class="font-medium" x-text="authorName(item)"></div><div class="text-xs text-on-surface-variant" x-text="item.registration?.participant?.institution || '—'"></div></td>
-                    <td class="p-4" x-text="item.metode_presentasi || '—'"></td><td class="whitespace-nowrap p-4 text-xs text-on-surface-variant" x-text="asicDateTime(item.tanggal_submit)"></td>
-                    <td class="p-4"><span class="rounded-full bg-surface-container-high px-2.5 py-1 text-xs font-semibold" x-text="asicStatus(item.status_abstrak)"></span></td>
-                    <td class="whitespace-nowrap p-4 text-right" @click.stop><a :href="'{{ url('/secretariat/abstracts') }}/' + item.id_abstract" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-2 text-xs font-semibold text-primary"><span>{{ __('asic-secretariat.abstracts.btn_review') }}</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a></td>
+                    <td class="whitespace-nowrap px-3 py-4 font-mono font-bold text-primary" x-text="'#' + item.id_abstract"></td>
+                    <td class="max-w-md px-3 py-4"><div class="line-clamp-2 font-semibold text-on-surface" x-text="item.judul_abstrak"></div><div class="mt-1 text-xs text-on-surface-variant" x-text="'Bidang: ' + (item.scope || '—')"></div></td>
+                    <td class="px-3 py-4"><div class="font-bold" x-text="authorName(item)"></div><div class="text-xs text-on-surface-variant" x-text="item.registration?.participant?.institution || '—'"></div></td>
+                    <td class="px-3 py-4" x-text="item.metode_presentasi || '—'"></td><td class="whitespace-nowrap px-3 py-4 text-xs text-on-surface-variant" x-text="asicDate(item.tanggal_submit)"></td>
+                    <td class="px-3 py-4"><span class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold" :class="{ 'Diterima': 'bg-[#E6F4EA] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[item.status_abstrak] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(item.status_abstrak)"></span></td>
+                    <td class="whitespace-nowrap px-3 py-4 text-right" @click.stop><a :href="'{{ url('/secretariat/abstracts') }}/' + item.id_abstract" class="inline-flex items-center gap-1 rounded-lg bg-surface-container-low px-3 py-2 text-xs font-semibold text-primary"><span>{{ __('asic-secretariat.abstracts.btn_review') }}</span><span class="material-symbols-outlined text-sm">arrow_forward</span></a></td>
                 </tr></template>
                 <tr x-show="!loading && !loadError && abstracts.length === 0"><td colspan="7" class="p-10 text-center text-sm text-on-surface-variant">Belum ada abstrak yang sesuai filter.</td></tr>
             </tbody>

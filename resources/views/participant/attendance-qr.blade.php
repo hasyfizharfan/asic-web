@@ -29,7 +29,7 @@
         this.registration = this.registrations.find(row => String(row.id_registration) === String(selectedId)) || this.registrations[0] || null;
         if (!this.registration) { this.loadError = this.i18n.no_registration; this.loading = false; return; }
         const [qr, history] = await Promise.all([
-            this.isOnline ? Promise.resolve({ ok: false, status: 403 }) : window.asicApi.get('/api/registrations/' + this.registration.id_registration + '/attendance-qr'),
+            this.isOnline || this.registration.invoice?.status_pembayaran !== 'Terverifikasi' ? Promise.resolve({ ok: false, status: 403 }) : window.asicApi.get('/api/registrations/' + this.registration.id_registration + '/attendance-qr'),
             window.asicApi.get('/api/registrations/' + this.registration.id_registration + '/sessions')
         ]);
         if (qr.ok) { this.qrToken = qr.data?.data?.qr_token || ''; }
@@ -119,7 +119,7 @@
                     <div><h2 class="font-bold">{{ $t('personal_qr') }}</h2><p class="mt-0.5 text-xs text-on-surface-variant"><span>{{ $t('registration') }}</span> #<span x-text="registration.id_registration"></span> · <span x-text="registration.attendance_mode"></span></p></div>
                 </div>
                 <p x-show="isOnline" class="mt-4 rounded-xl bg-surface-container-low p-3 text-sm text-on-surface-variant">{{ $t('online_note') }}</p>
-                <p x-show="!isOnline && !qrToken && !loading" class="mt-4 text-sm text-on-surface-variant" x-text="qrBlocked || i18n.not_ready"></p>
+                <p x-show="!isOnline && !qrToken && !loading" class="mt-4 rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]" x-text="qrBlocked || i18n.not_ready"></p>
                 <div x-show="qrToken" class="mt-4 space-y-3 text-center">
                     <canvas x-ref="qr" class="mx-auto rounded-xl bg-white p-2" width="220" height="220" :aria-label="i18n.personal_qr" role="img"></canvas>
                     <p class="text-left text-xs text-on-surface-variant">{{ $t('purpose_note') }}</p>

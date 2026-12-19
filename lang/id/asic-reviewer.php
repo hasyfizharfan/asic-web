@@ -15,8 +15,8 @@ return [
 
     // Queue / Dashboard
     'queue_breadcrumb' => 'Scientific Review / Antrean Abstrak',
-    'queue_title' => 'Abstrak Review Queue',
-    'queue_lead' => 'Lihat antrean abstrak yang diajukan dan berikan evaluasi akademik.',
+    'queue_title' => 'Antrean Abstrak',
+    'queue_lead' => 'Buka abstrak, lalu terima atau tolak.',
     'stat_assigned' => 'Total Abstrak',
     'stat_awaiting' => 'Awaiting Review',
     'stat_reviewed' => 'Reviewed',
@@ -45,24 +45,24 @@ return [
     'blind_review_notice' => 'Double-Blind Review: Identitas penulis dan asal institusi disembunyikan.',
 
     'form_title' => 'Review Form',
-    'form_lead' => 'Berikan penilaian ilmiah yang komprehensif dan pilih rekomendasi keputusan.',
+    'form_lead' => 'Tulis catatan, lalu pilih keputusan.',
     'recommendation_label' => 'Rekomendasi',
     'rec_placeholder' => 'Pilih rekomendasi',
     'rec_accept' => 'Diterima (Accept)',
     'rec_reject' => 'Ditolak (Reject)',
     'comments_label' => 'Catatan Reviewer',
-    'comments_placeholder' => 'Berikan masukan ilmiah yang konstruktif dan alasan atas rekomendasi Anda...',
+    'comments_placeholder' => 'Masukan dan alasan keputusan Anda',
     'comments_required_help' => 'Catatan minimal 15 karakter wajib untuk keputusan Ditolak.',
     'btn_save_draft' => 'Simpan Draft',
     'btn_submit_review' => 'Kirim Review',
     'confirm_title' => 'Konfirmasi Pengiriman Review',
-    'confirm_desc' => 'Keputusan ini final dan tidak dapat diubah. Setelah dikirim, sistem memproses dokumen keputusan dan invoice (jika diterima), serta mengirim email terkait.',
+    'confirm_desc' => 'Keputusan tidak bisa diubah. Surat keputusan, invoice (bila diterima), dan email langsung diproses.',
     'btn_cancel' => 'Batal',
     'btn_confirm_submit' => 'Konfirmasi & Kirim',
     'readonly_badge' => 'Telah Dikirim (Mode Lihat)',
 
     // Profile
-    'profile_title' => 'Profil Reviewer',
+    'profile_title' => 'Profil',
     'change_password' => 'Ganti Kata Sandi',
     'current_password' => 'Kata Sandi Saat Ini',
     'new_password' => 'Kata Sandi Baru',
@@ -70,7 +70,7 @@ return [
     'btn_update_password' => 'Perbarui Kata Sandi',
     'profile_updated' => 'Profil berhasil diperbarui',
     'dash' => [
-        'title' => 'Dasbor Tim Abstrak', 'eyebrow' => 'Review ilmiah', 'heading' => 'Dasbor Tim Abstrak', 'subtitle' => 'Review ilmiah abstrak. Urusan pembayaran dan registrasi ulang tetap di Sekretariat.',
+        'title' => 'Dasbor Tim Abstrak', 'eyebrow' => 'Review ilmiah', 'heading' => 'Dasbor Tim Abstrak', 'subtitle' => 'Abstrak yang perlu dinilai.',
         'total' => 'Abstrak masuk', 'pending' => 'Menunggu review', 'accepted' => 'Diterima', 'rejected' => 'Ditolak', 'reviewed_by_me' => 'Sudah saya review',
         'by_scope' => 'Per scope', 'by_scope_hint' => 'Jumlah abstrak per bidang.', 'empty_scope' => 'Belum ada abstrak.',
         'queue' => 'Antrean abstrak', 'full_list' => 'Daftar lengkap', 'col_title' => 'Judul', 'col_type' => 'Jenis', 'col_action' => 'Tindakan',

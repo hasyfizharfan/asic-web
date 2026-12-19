@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AddOn;
+use App\Models\Event;
 use App\Models\EventSchedule;
 use App\Models\RegistrationFee;
 use App\Models\Speaker;
@@ -43,6 +45,7 @@ class PublicPortalController extends Controller
             'feeRows' => $feeRows,
             'feeTable' => $this->feeTable($fees),
             'feeCards' => $this->feeCards($fees),
+            'tripPrices' => $this->tripPrices($event),
             'speakers' => $event ? Speaker::query()->where('id_event', $event->id_event)->orderBy('id_speaker')->get() : collect(),
             'programDays' => $event ? $this->programDays(EventSchedule::query()->where('id_event', $event->id_event)->orderBy('tanggal')->orderBy('waktu_mulai')->get()) : collect(),
             'scopeBlocks' => $blocks->where('section', 'scope')->values(),
@@ -66,6 +69,25 @@ class PublicPortalController extends Controller
                 'countdown_target' => $event?->tanggal_mulai ? Carbon::parse($event->tanggal_mulai)->setTime(8, 0)->toIso8601String() : null,
             ],
         ]);
+    }
+
+    /**
+     * Tarif field trip termurah per mata uang (dari Layanan tambahan yang aktif). Kosong = belum diisi panitia.
+     *
+     * @return array<string, string>
+     */
+    private function tripPrices(?Event $event): array
+    {
+        if (! $event || ! Schema::hasTable('add_on')) {
+            return [];
+        }
+        $trips = AddOn::where('id_event', $event->id_event)->where('status', 'Aktif')->get()->filter->is_field_trip;
+
+        return collect(Currency::ALL)
+            ->mapWithKeys(fn (string $currency) => [$currency => $trips->map->priceFor($currency)->filter()->min()])
+            ->filter()
+            ->map(fn (float $price, string $currency) => Currency::format($price, $currency))
+            ->all();
     }
 
     /**

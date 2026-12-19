@@ -184,7 +184,7 @@ class DocumentTemplateController extends Controller
             'event_name' => $event?->nama_event ?: '4th ASIC 2027', 'event_theme' => $event?->tema ?: 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
             'period_name' => 'Early Bird', 'publication_option' => 'Prosiding', 'is_presenter' => true,
             'event_dates' => $event ? DateRange::format($event->tanggal_mulai, $event->tanggal_selesai) : '9-10 June 2027',
-            'event_location' => $event?->lokasi ?: 'Convention Hall, Universitas Andalas', 'registration_type' => 'Regular', 'attendance_mode' => 'Luring',
+            'event_location' => $event?->lokasi ?: 'Hotel Santika, Padang', 'registration_type' => 'Regular', 'attendance_mode' => 'Luring',
             'participation_type' => 'Oral Presenter', 'abstract_title' => 'Effect of Biochar on Shallot Growth in Lowland Peat Soil', 'presentation_method' => 'Oral',
             'review_notes' => 'The topic is outside the scope of the conference.', 'invoice_nomor' => '001/INV/4th ASIC/'.now()->format('Y'),
             'invoice_due' => now()->addWeek()->toDateString(), 'currency' => 'IDR', 'total' => 2500000, 'amount' => 2500000, 'items' => $items,

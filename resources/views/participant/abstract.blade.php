@@ -39,13 +39,17 @@
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <section x-show="registration" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
-        <p class="text-sm">{{ $t['registration'] }} <strong x-text="registration?.id_registration"></strong> · {{ $t['payment'] }} <strong x-text="asicStatus(registration?.invoice?.status_pembayaran) || @js(__('asic-participant.flow.invoice_after_acceptance'))"></strong></p>
-        <p x-show="!registration?.invoice" class="text-xs text-on-surface-variant">{{ __('asic-participant.flow.abstract_payment_note') }}</p>
-        <p class="text-xs"><a href="{{ route('public.downloads') }}" target="_blank" rel="noopener" class="font-semibold text-primary underline">{{ __('asic-documents.public.title') }}</a></p>
         <template x-if="abstractSubmission">
-            <div class="space-y-3 rounded-xl bg-surface-container-low p-4">
-                <p class="text-sm">{{ $t['title_label'] }}: <strong x-text="abstractSubmission.judul_abstrak"></strong></p>
-                <p class="text-sm">{{ $t['status_label'] }}: <strong x-text="asicStatus(abstractSubmission.status_abstrak)"></strong></p>
+            <div class="space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <p class="min-w-0 flex-1 text-[22px] font-bold leading-snug" x-text="abstractSubmission.judul_abstrak"></p>
+                    <span class="rounded-full px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#E6F4EA] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || 'bg-[#E8F0FE] text-[#1a4fa0]'" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
+                </div>
+                <dl class="flex flex-wrap gap-x-10 gap-y-3 border-t border-surface-container-highest pt-4">
+                    <div><dt class="text-[15px] text-on-surface-variant">{{ $t['field_scope'] }}</dt><dd class="text-[18px] font-bold" x-text="(@js(config('abstract-scopes', [])))[abstractSubmission.scope] || abstractSubmission.scope || '-'"></dd></div>
+                    <div><dt class="text-[15px] text-on-surface-variant">{{ $t['field_method'] }}</dt><dd class="text-[18px] font-bold" x-text="abstractSubmission.metode_presentasi || '-'"></dd></div>
+                    <div><dt class="text-[15px] text-on-surface-variant">{{ $t['payment'] }}</dt><dd class="text-[18px] font-bold" x-text="asicStatus(registration?.invoice?.status_pembayaran) || @js(__('asic-participant.flow.invoice_after_acceptance'))"></dd></div>
+                </dl>
                 <template x-if="abstractSubmission.status_abstrak !== 'Diajukan' && abstractSubmission.latest_review?.catatan_review">
                     <div class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3 text-sm"><p class="font-semibold">{{ $t['review_note'] }}</p><p class="mt-1 whitespace-pre-line" x-text="abstractSubmission.latest_review.catatan_review"></p></div>
                 </template>
@@ -56,6 +60,8 @@
                 <p x-show="abstractSubmission.status_abstrak === 'Diajukan'" class="text-xs text-on-surface-variant">{{ $t['replace_hint'] }}</p>
             </div>
         </template>
+        <div x-show="!abstractSubmission" class="rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]">{{ __('asic-participant.flow.abstract_payment_note') }}</div>
+        <p x-show="!abstractSubmission || editing"><a href="{{ route('public.downloads') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>{{ __('asic-documents.public.title') }}</a></p>
         <form x-show="!abstractSubmission || editing" x-ref="absForm" class="space-y-4" @submit.prevent="submit($event)">
             <h2 x-show="editing" class="font-bold">{{ $t['replace'] }}</h2>
             <label class="block text-sm font-semibold">{{ $t['field_title'] }}

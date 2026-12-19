@@ -44,7 +44,12 @@
     get selectedFee() { return this.periodFees.find(f => f.registration_type === this.category && f.attendance_mode === this.attendanceMode && f.tujuan_publikasi === this.publicationOption); },
     money(v) { return window.asicMoney(v, this.currency); },
     addOnPrice(a) { const v = Number(this.currency === 'USD' ? a.harga_usd : a.harga); return v > 0 ? v : null; },
-    get eventAddOns() { return this.addOns.filter(a => String(a.id_event) === this.idEvent && this.addOnPrice(a) !== null); },
+    get eventAddOns() { return this.addOns.filter(a => String(a.id_event) === this.idEvent && this.addOnPrice(a) !== null && (!a.is_field_trip || this.attendanceMode === 'Luring')); },
+    get trips() { return this.addOns.filter(a => a.is_field_trip && String(a.id_event) === this.idEvent && this.addOnPrice(a) !== null); },
+    get extras() { return this.eventAddOns.filter(a => !a.is_field_trip); },
+    hasAddOn(id) { return this.chosenAddOns.includes(String(id)); },
+    setAddOn(id, on) { this.chosenAddOns = this.chosenAddOns.filter(c => c !== String(id)).concat(on ? [String(id)] : []); },
+    addOnLabel(a) { return this.money(this.addOnPrice(a)); },
     get addOnTotal() { return this.eventAddOns.filter(a => this.chosenAddOns.includes(String(a.id_add_on))).reduce((s, a) => s + this.addOnPrice(a), 0); },
     async handleSubmit() {
         this.fieldErrors = {}; this.submitting = true;
@@ -113,11 +118,11 @@
                         <input type="radio" name="participation_type" value="{{ $value }}" x-model="participationType" class="mt-1">
                         <span>
                             <span class="flex items-center gap-1.5 font-bold"><span class="material-symbols-outlined text-[20px] text-primary">{{ $icon }}</span>{{ $t['types'][$value]['title'] }}</span>
-                            <span class="mt-1 block text-sm text-on-surface-variant">{{ $t['types'][$value]['desc'] }}</span>
                         </span>
                     </label>
                 @endforeach
             </div>
+            <x-form.type-points model="participationType" />
             <span x-show="fieldErrors.participation_type" x-text="fieldErrors.participation_type?.[0]" class="mt-2 block text-sm text-error"></span>
         </fieldset>
 
@@ -136,17 +141,18 @@
                         </template>
                     </div>
                     <span x-show="fieldErrors.{{ $field === 'tujuan_publikasi' ? 'publication_option' : $field }}" x-text="fieldErrors.{{ $field === 'tujuan_publikasi' ? 'publication_option' : $field }}?.[0]" class="mt-1 block text-sm text-error"></span>
+                    @if($model === 'attendanceMode')<div class="max-w-lg"><x-form.field-trip-choice mode="attendanceMode" /></div>@endif
                 </fieldset>
             @endforeach
-            <p class="mt-4 text-sm text-on-surface-variant">{{ $t['publication_hint'] }}</p>
+            <span x-show="fieldErrors.add_ons" x-text="fieldErrors.add_ons?.[0]" class="mt-2 block text-sm text-error"></span>
         </section>
 
         {{-- 4. Layanan tambahan, mis. Field Trip (permintaan panitia Des 2026) --}}
-        <section x-show="eventAddOns.length" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6" style="display: none;">
-            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">4</span>{{ $t['step_addons'] }}</h2>
+        <section x-show="extras.length" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6" style="display: none;">
+            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">4</span>{{ $t['extras'] }}</h2>
             <p class="mt-1 text-sm text-on-surface-variant">{{ $t['addons_hint'] }}</p>
             <div class="mt-4 grid gap-3">
-                <template x-for="addOn in eventAddOns" :key="addOn.id_add_on">
+                <template x-for="addOn in extras" :key="addOn.id_add_on">
                     <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition" :class="chosenAddOns.includes(String(addOn.id_add_on)) ? 'border-primary bg-[#E6F4EA]' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
                         <input type="checkbox" :value="String(addOn.id_add_on)" x-model="chosenAddOns" class="mt-1" data-addon-option>
                         <span class="flex-1">
@@ -156,7 +162,6 @@
                     </label>
                 </template>
             </div>
-            <span x-show="fieldErrors.add_ons" x-text="fieldErrors.add_ons?.[0]" class="mt-2 block text-sm text-error"></span>
         </section>
 
         {{-- Ringkasan --}}

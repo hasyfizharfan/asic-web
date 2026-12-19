@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Kata kunci tautan Google Maps di beranda. Kosong = memakai lokasi event.
+    'venue_map_query' => env('ASIC_VENUE_MAP_QUERY', 'Hotel Santika Premiere Padang'),
+
     // Password akun admin awal; wajib diisi eksplisit sebelum AdminUserSeeder dijalankan.
     'admin_default_password' => env('ADMIN_DEFAULT_PASSWORD'),
 

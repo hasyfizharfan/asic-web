@@ -35,7 +35,7 @@
     <!-- Header Brand -->
     <div class="h-16 px-5 flex items-center justify-between border-b border-primary-container/60 shrink-0">
         <a href="{{ route('portal.landing') }}" class="flex items-center gap-3 group">
-            <img src="{{ asset('images/asic/logo.svg') }}" alt="Logo" class="w-8 h-8 rounded-md bg-white p-0.5 shadow-sm group-hover:scale-105 transition-transform">
+            <img src="{{ asset('images/asic/logo-asic-2027-mark.png') }}" alt="Logo" class="h-10 w-10 rounded-lg bg-white object-contain p-1">
             <div>
                 <span class="block text-base font-bold tracking-tight text-white font-display">ASIC 2027</span>
                 <span class="block text-[11px] text-tertiary-fixed font-medium truncate max-w-[140px]">{{ $portalSubtitle }}</span>
@@ -59,7 +59,7 @@
                class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm tracking-wide transition group {{ $isActive ? 'bg-primary-container text-white font-semibold shadow-sm' : 'text-white/85 hover:text-white hover:bg-primary-container/60' }}"
                {!! $isActive ? 'aria-current="page"' : '' !!}>
                 <span class="material-symbols-outlined text-[20px] shrink-0 transition-transform group-hover:scale-110 {{ $isActive ? 'text-white' : 'text-white/80 group-hover:text-white' }}">{{ $item['icon'] ?? 'circle' }}</span>
-                <span class="flex-1 truncate">{{ $item['label'] ?? '' }}</span>
+                <span class="flex-1 leading-tight">{{ $item['label'] ?? '' }}</span>
                 @if(!empty($item['badge']))
                     <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full {{ $item['badge_class'] ?? 'bg-tertiary-fixed text-primary' }}">
                         {{ $item['badge'] }}

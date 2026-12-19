@@ -57,7 +57,7 @@ return [
     'manager' => [
         'eyebrow' => 'ASIC website',
         'heading' => 'Public website content',
-        'subtitle' => 'Committee text is shown as plain text (no HTML). Content appears on the website only after it is Published.',
+        'subtitle' => 'Content appears on the website once it is Published.',
         'tabs' => [
             'event-content' => 'Scope & guidelines',
             'important-dates' => 'Important dates',
@@ -89,12 +89,12 @@ return [
         'load_failed' => 'Failed to load data.',
         'save_failed' => 'Failed to save data.',
         'confirm_delete' => 'Delete this item?',
-        'confirm_publish' => 'Publish this version? The previously published version will be archived and this version can no longer be edited.',
+        'confirm_publish' => 'Publish this version? The old one is archived and this one can no longer be edited.',
         'incomplete_translation' => 'Translation incomplete',
         'status' => 'Status',
         'order' => 'Order',
         'actions' => 'Actions',
-        'missing_legal' => 'No published version yet for: :types. Prospective participants can still register, but their consent is recorded without a version.',
+        'missing_legal' => 'Not published yet: :types. Participants can still register, but consent is recorded without a version.',
         'locked' => 'Locked (published)',
         'internal_note' => 'Internal note',
         'received_at' => 'Received',

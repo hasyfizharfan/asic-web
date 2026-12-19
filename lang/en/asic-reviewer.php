@@ -15,8 +15,8 @@ return [
 
     // Queue / Dashboard
     'queue_breadcrumb' => 'Scientific Review / Abstract Queue',
-    'queue_title' => 'Abstract Review Queue',
-    'queue_lead' => 'Review submitted abstracts and provide academic evaluations.',
+    'queue_title' => 'Abstract Queue',
+    'queue_lead' => 'Open an abstract, then accept or reject it.',
     'stat_assigned' => 'Total Abstracts',
     'stat_awaiting' => 'Awaiting Review',
     'stat_reviewed' => 'Reviewed',
@@ -45,24 +45,24 @@ return [
     'blind_review_notice' => 'Double-Blind Review: Author identity and institution are concealed.',
 
     'form_title' => 'Review Form',
-    'form_lead' => 'Provide rigorous scholarly evaluation and select a decision recommendation.',
+    'form_lead' => 'Write your notes, then choose a decision.',
     'recommendation_label' => 'Recommendation',
     'rec_placeholder' => 'Select recommendation',
     'rec_accept' => 'Accept',
     'rec_reject' => 'Reject',
     'comments_label' => 'Review Comments',
-    'comments_placeholder' => 'Provide constructive scholarly feedback and rationale for your decision...',
+    'comments_placeholder' => 'Your feedback and reasons',
     'comments_required_help' => 'Comments of at least 15 characters are required when rejecting.',
     'btn_save_draft' => 'Save Draft',
     'btn_submit_review' => 'Submit Review',
     'confirm_title' => 'Confirm Review Submission',
-    'confirm_desc' => 'This decision is final and cannot be changed. Submitting it processes the decision document and invoice (when accepted), and sends related email.',
+    'confirm_desc' => 'The decision cannot be changed. The letter, the invoice (if accepted) and the email are processed right away.',
     'btn_cancel' => 'Cancel',
     'btn_confirm_submit' => 'Confirm & Submit',
     'readonly_badge' => 'Submitted (Read-Only)',
 
     // Profile
-    'profile_title' => 'Reviewer Profile',
+    'profile_title' => 'Profile',
     'change_password' => 'Change Password',
     'current_password' => 'Current Password',
     'new_password' => 'New Password',
@@ -70,7 +70,7 @@ return [
     'btn_update_password' => 'Update Password',
     'profile_updated' => 'Profile updated successfully',
     'dash' => [
-        'title' => 'Abstract Team Dashboard', 'eyebrow' => 'Scientific review', 'heading' => 'Abstract Team Dashboard', 'subtitle' => 'Scientific review of submissions. Payment and re-registration stay with the Secretariat.',
+        'title' => 'Abstract Team Dashboard', 'eyebrow' => 'Scientific review', 'heading' => 'Abstract Team Dashboard', 'subtitle' => 'Abstracts waiting for review.',
         'total' => 'Submitted', 'pending' => 'Awaiting review', 'accepted' => 'Accepted', 'rejected' => 'Rejected', 'reviewed_by_me' => 'Reviewed by me',
         'by_scope' => 'By scope', 'by_scope_hint' => 'Number of abstracts per scope.', 'empty_scope' => 'No abstracts yet.',
         'queue' => 'Abstract queue', 'full_list' => 'Full list', 'col_title' => 'Title', 'col_type' => 'Type', 'col_action' => 'Action',

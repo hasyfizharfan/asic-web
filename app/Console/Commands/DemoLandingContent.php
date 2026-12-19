@@ -68,7 +68,7 @@ class DemoLandingContent extends Command
                     'tema' => 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
                     'deskripsi' => 'The 4th Agrifood System International Conference',
                     'tanggal_mulai' => '2027-06-09', 'tanggal_selesai' => '2027-06-10',
-                    'lokasi' => 'Convention Hall, Universitas Andalas',
+                    'lokasi' => 'Hotel Santika, Padang',
                     'mode_kegiatan' => 'Hybrid', 'status_event' => 'Aktif',
                 ]);
                 $this->track('event', $event->id_event);
@@ -248,14 +248,14 @@ class DemoLandingContent extends Command
     {
         $rows = [
             ['2027-06-09', '07:30', '08:00', 'Registration & re-registration', 'Main lobby', 'Show your attendance QR at the desk.'],
-            ['2027-06-09', '08:00', '09:30', 'Opening ceremony', 'Convention Hall', 'Welcome remarks and cultural performance.'],
-            ['2027-06-09', '09:30', '12:00', 'Keynote session I', 'Convention Hall', 'Plenary talks (hybrid).'],
-            ['2027-06-09', '12:00', '13:00', 'Lunch break', 'Convention Hall', null],
+            ['2027-06-09', '08:00', '09:30', 'Opening ceremony', 'Hotel Santika', 'Welcome remarks and cultural performance.'],
+            ['2027-06-09', '09:30', '12:00', 'Keynote session I', 'Hotel Santika', 'Plenary talks (hybrid).'],
+            ['2027-06-09', '12:00', '13:00', 'Lunch break', 'Hotel Santika', null],
             ['2027-06-09', '13:00', '15:30', 'Parallel oral sessions', 'Parallel rooms', '7 minutes presentation + 3 minutes discussion.'],
             ['2027-06-09', '15:30', '16:30', 'Poster session', 'Poster area', 'Presenters stand by their posters.'],
-            ['2027-06-10', '08:00', '10:30', 'Keynote session II', 'Convention Hall', 'Plenary talks (hybrid).'],
+            ['2027-06-10', '08:00', '10:30', 'Keynote session II', 'Hotel Santika', 'Plenary talks (hybrid).'],
             ['2027-06-10', '10:30', '13:00', 'Parallel oral sessions', 'Parallel rooms', null],
-            ['2027-06-10', '14:00', '15:30', 'Best presenter awards & closing', 'Convention Hall', null],
+            ['2027-06-10', '14:00', '15:30', 'Best presenter awards & closing', 'Hotel Santika', null],
             ['2027-06-11', '08:00', '16:00', 'Field trip', 'West Sumatra', 'Optional, registered participants only.'],
         ];
         foreach ($rows as [$date, $start, $end, $name, $place, $desc]) {
@@ -299,7 +299,7 @@ class DemoLandingContent extends Command
             ['publication', 'JERAMI Indonesian Journal of Crop Science', null, 'DOAJ, Sinta 3 (rencana).', 'DOAJ, Sinta 3 (planned).', null],
             ['facilities', 'Peserta luring', 'Onsite participants', 'Sertifikat, seminar kit, materi narasumber, conference book, 1× makan siang, 2× coffee break, akses sesi pleno dan paralel.', 'Certificate, seminar kit, speaker materials, conference book, 1 lunch, 2 coffee breaks, access to plenary and parallel sessions.', null],
             ['facilities', 'Peserta daring', 'Online participants', 'E-sertifikat, e-conference book, akses hybrid sesi pleno dan paralel.', 'E-certificate, e-conference book, hybrid access to plenary and parallel sessions.', null],
-            ['venue_info', 'Akses lokasi', 'Getting there', 'Kampus Limau Manis, Padang, sekitar 45–60 menit berkendara dari Bandara Internasional Minangkabau.', 'Limau Manis campus, Padang, about 45–60 minutes by car from Minangkabau International Airport.', null],
+            ['venue_info', 'Akses lokasi', 'Getting there', 'Jl. Ahmad Yani No. 20, Padang, Sumatera Barat.', 'Jl. Ahmad Yani No. 20, Padang, West Sumatra.', null],
         ];
         foreach (['Ketua Panitia', 'Sekretaris', 'Bendahara', 'Bidang Kesekretariatan', 'Bidang Abstrak & Publikasi', 'Bidang Acara', 'Bidang Field Trip', 'Bidang Konsumsi'] as $role) {
             $blocks[] = ['committee', $role, null, 'Panitia 4th ASIC 2027', '4th ASIC 2027 Committee', null];
