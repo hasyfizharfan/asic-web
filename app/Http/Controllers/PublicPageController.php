@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\DocumentTemplate;
+use App\Models\Event;
 use App\Models\LegalDocument;
 use App\Services\PublicContent;
 use Illuminate\View\View;
@@ -21,18 +23,27 @@ class PublicPageController extends Controller
         abort_unless(in_array($page, self::PAGES, true), 404);
         $event = $this->content->activeEvent();
 
-        $data = ['page' => $page, 'event' => $event, 'blocks' => collect(), 'items' => collect(), 'legal' => null, 'packages' => collect(), 'sponsors' => collect(), 'contacts' => collect(), 'channels' => collect()];
-        match ($page) {
-            'venue' => $data['blocks'] = $this->content->blocks($event, ['accommodation', 'pickup']),
-            'guidelines' => $data['blocks'] = $this->content->blocks($event, ['presentation_oral', 'presentation_poster']),
-            'faq' => $data['items'] = $this->content->faqs($event),
-            'contact' => [$data['contacts'], $data['channels']] = [$this->content->contacts($event), $this->content->channels($event)],
-            'sponsorship' => [$data['blocks'], $data['packages'], $data['sponsors']] = [$this->content->blocks($event, ['sponsorship_intro', 'exhibition_intro']), $this->content->packages($event), $this->content->sponsors($event)],
-            'travel' => [$data['blocks'], $data['contacts']] = [$this->content->blocks($event, ['visa', 'travel']), $this->content->contacts($event)],
-            'gallery' => $data['items'] = $this->content->photos($event),
-            'terms', 'privacy', 'ethics' => $data['legal'] = LegalDocument::where('jenis', $page)->where('status', 'Dipublikasikan')->first(),
+        $data = match ($page) {
+            'venue' => ['blocks' => $this->content->blocks($event, ['accommodation', 'pickup'])->groupBy('section'), 'address' => $this->content->blocks($event, ['venue_info'])->first()],
+            'guidelines' => [
+                'blocks' => $this->content->blocks($event, ['presentation_oral', 'presentation_poster', 'guide_detail'])->groupBy('section'),
+                'slidesDue' => $this->content->nextDate($event, 'Batas kirim PPT'),
+                'guides' => $event ? DocumentTemplate::where('id_event', $event->id_event)->where('jenis_dokumen', 'Panduan')->where('status_template', 'Aktif')->get() : collect(),
+            ],
+            'faq' => ['groups' => $this->content->faqs($event)->groupBy(fn ($f) => $f->kategori ?: 'Umum')],
+            'contact' => ['contacts' => $this->content->contacts($event), 'channels' => $this->content->channels($event)],
+            'sponsorship' => [
+                'blocks' => $this->content->blocks($event, ['sponsorship_intro', 'exhibition_intro']),
+                'packages' => $this->content->packages($event), 'sponsors' => $this->content->sponsors($event),
+            ],
+            'travel' => ['blocks' => $this->content->blocks($event, ['visa', 'travel', 'pickup'])],
+            'gallery' => [
+                'groups' => $this->content->photosByEdition($event),
+                'archiveLinks' => Event::where('status_event', 'Arsip')->get()->mapWithKeys(fn ($e) => [$e->nama_event => route('public.archive.show', $e->id_event)])->all(),
+            ],
+            'terms', 'privacy', 'ethics' => ['legal' => LegalDocument::where('jenis', $page)->where('status', 'Dipublikasikan')->first()],
         };
 
-        return view('public.page', $data);
+        return view('public.info.'.(in_array($page, LegalDocument::TYPES, true) ? 'legal' : $page), $data + ['page' => $page, 'event' => $event]);
     }
 }

@@ -63,7 +63,7 @@ class ArchiveService
             'tanggal_selesai' => $event->tanggal_selesai,
             'lokasi' => $event->lokasi,
             'jumlah_peserta' => $this->stats($event)['registrations'],
-            'speakers' => Speaker::where('id_event', $event->id_event)->orderBy('nama_speaker')->get(['nama_speaker', 'institusi', 'negara'])->toArray(),
+            'speakers' => Speaker::where('id_event', $event->id_event)->orderBy('id_speaker')->get(['nama_speaker', 'institusi', 'negara', 'deskripsi'])->toArray(),
             'schedules' => EventSchedule::where('id_event', $event->id_event)->orderBy('tanggal')->orderBy('waktu_mulai')->get(['nama_kegiatan', 'tanggal', 'waktu_mulai', 'waktu_selesai', 'lokasi'])->toArray(),
             'photos' => EventPhoto::where('id_event', $event->id_event)->where('status', 'Dipublikasikan')->orderBy('urutan')->get()
                 ->map(fn (EventPhoto $p) => ['url' => Storage::disk('public')->url($p->file_path), 'caption' => $p->localized('caption')])->all(),

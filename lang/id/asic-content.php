@@ -30,6 +30,7 @@ return [
         'pickup' => 'Penjemputan',
         'presentation_oral' => 'Panduan presentasi oral',
         'presentation_poster' => 'Panduan presentasi poster',
+        'guide_detail' => 'Panduan presentasi: bagian tambahan',
         'visa' => 'Visa',
         'travel' => 'Perjalanan & transportasi',
         'sponsorship_intro' => 'Pengantar sponsorship',

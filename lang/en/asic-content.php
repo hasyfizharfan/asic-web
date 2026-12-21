@@ -30,6 +30,7 @@ return [
         'pickup' => 'Pick-up service',
         'presentation_oral' => 'Oral presentation guidelines',
         'presentation_poster' => 'Poster presentation guidelines',
+        'guide_detail' => 'Presentation guidelines: extra sections',
         'visa' => 'Visa',
         'travel' => 'Travel & transportation',
         'sponsorship_intro' => 'Sponsorship introduction',
