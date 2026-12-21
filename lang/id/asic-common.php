@@ -1,7 +1,11 @@
 <?php
 
 return [
+    'toast' => ['success' => 'Berhasil', 'error' => 'Gagal', 'info' => 'Info'],
     'open_menu' => 'Buka menu',
+    'preview_loading' => 'Membuka berkas…',
+    'preview_failed' => 'Berkas tidak bisa ditampilkan. Silakan unduh.',
+    'preview_unsupported' => 'Jenis berkas ini belum bisa ditampilkan di sini. Silakan unduh.',
     'save' => 'Simpan',
     'cancel' => 'Batal',
     'confirm' => 'Konfirmasi',
@@ -53,6 +57,7 @@ return [
         'Kedaluwarsa' => 'Kedaluwarsa',
         'Kadaluwarsa' => 'Kadaluwarsa',
         'Diajukan' => 'Diajukan',
+        'Revisi' => 'Perlu revisi',
         'Diterima' => 'Diterima',
         'Terdaftar' => 'Terdaftar',
         'Dibatalkan' => 'Dibatalkan',

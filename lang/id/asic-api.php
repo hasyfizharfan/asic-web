@@ -2,6 +2,7 @@
 
 return [
     'reregistration' => [
+        'trial_ok' => 'Mode uji: QR valid. Tidak dicatat sebagai registrasi ulang.',
         'success' => 'Registrasi ulang peserta berhasil dicatat.',
         'already' => 'Peserta sudah melakukan registrasi ulang.',
         'token_invalid' => 'Token QR kehadiran tidak dikenali.',
@@ -24,6 +25,10 @@ return [
     ],
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
+        'revision_closed' => 'Batas revisi (:date) sudah lewat.',
+        'revision_pending' => 'Abstrak sedang direvisi peserta sampai :date.',
+        'revision_period_over' => 'Masa pendaftaran peserta ini sudah berakhir, jadi revisi tidak bisa diminta. Pilih Diterima atau Ditolak.',
+        'keywords_max' => 'Kata kunci maksimal 5, pisahkan dengan koma.',
         'abstrak_belum_diputuskan' => 'Abstrak belum diputuskan.',
         'abstrak_tidak_ditemukan' => 'Abstrak tidak ditemukan.',
         'akun_admin_tidak_dapat_menonaktifkan_atau_menghapu' => 'Akun Admin tidak dapat menonaktifkan atau menghapus akunnya sendiri.',

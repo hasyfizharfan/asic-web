@@ -57,7 +57,7 @@ class StatusNotifier
     {
         $route = match ($kind) {
             'invoice_issued', 'invoice_extended', 'invoice_expired', 'invoice_repriced', 'registration_cancelled', 'payment_invalid' => 'portal.participant.payment.checkout',
-            'abstract_accepted', 'abstract_rejected' => 'portal.participant.abstract',
+            'abstract_accepted', 'abstract_revision', 'abstract_rejected' => 'portal.participant.abstract',
             'reregistered' => 'portal.participant.attendance',
             default => 'portal.participant.documents',
         };

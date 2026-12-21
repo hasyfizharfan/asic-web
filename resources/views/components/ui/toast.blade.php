@@ -24,7 +24,7 @@
                   x-text="item.type === 'success' ? 'check_circle' : (item.type === 'error' ? 'error' : 'info')"></span>
 
             <div class="flex-1 text-xs">
-                <p class="font-bold font-display" x-text="item.type === 'success' ? 'Success' : (item.type === 'error' ? 'Error' : 'Notification')"></p>
+                <p class="font-bold font-display" x-text="item.type === 'success' ? @js(__('asic-common.toast.success')) : (item.type === 'error' ? @js(__('asic-common.toast.error')) : @js(__('asic-common.toast.info')))"></p>
                 <p class="mt-0.5 text-on-surface-variant leading-relaxed" x-text="item.message"></p>
             </div>
 

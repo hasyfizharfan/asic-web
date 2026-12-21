@@ -15,7 +15,7 @@
                     @foreach($items as $item)
                         <li class="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3eadc] pt-2">
                             <span>{{ $item->nama_template }}@if($item->subjenis) · {{ __('asic-documents.subtypes.'.$item->subjenis) }}@endif @if($item->bahasa) · {{ strtoupper($item->bahasa) }}@endif @if($item->versi) · v{{ $item->versi }}@endif</span>
-                            <a href="{{ route('public.downloads.file', $item->id_template) }}" class="font-semibold text-[#0A4527] underline">{{ __('asic-documents.public.download') }}</a>
+                            <span class="flex gap-2"><button type="button" x-data @click="window.asicPreview(@js(route('public.downloads.file', $item->id_template)), @js($item->nama_template), @js(strtolower(pathinfo((string) $item->file_template, PATHINFO_EXTENSION))))" class="rounded-full bg-[#0A4527] px-4 py-1.5 font-bold text-white hover:bg-[#0F6238]">{{ __('asic-common.preview') }}</button><a href="{{ route('public.downloads.file', $item->id_template) }}" class="rounded-full px-4 py-1.5 font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]">{{ __('asic-documents.public.download') }}</a></span>
                         </li>
                     @endforeach
                 </ul>

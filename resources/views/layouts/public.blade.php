@@ -72,6 +72,7 @@
         </footer>
     </div>
 
+    <x-ui.pdf-viewer />
     @stack('scripts')
 </body>
 </html>

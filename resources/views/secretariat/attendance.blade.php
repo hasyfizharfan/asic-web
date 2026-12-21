@@ -9,6 +9,15 @@
     showCreate: false, creating: false, createErrors: {}, form: { nama_sesi: '', waktu: '', waktu_selesai: '' },
     projector: false, cameraOn: false, cameraError: '', scanResult: null,
     get session() { return this.sessions.find(s => String(s.id_session) === this.idSession) || null; },
+    showPast: false,
+    stateOf(item) { const now = Date.now(), start = new Date(item.waktu).getTime(), end = new Date(item.waktu_selesai || item.waktu).getTime(); return now > end ? 'past' : (now >= start ? 'live' : 'soon'); },
+    get sortedSessions() {
+        const rank = { live: 0, soon: 1, past: 2 }, at = (s) => new Date(s.waktu).getTime();
+        return [...this.sessions].sort((a, b) => rank[this.stateOf(a)] - rank[this.stateOf(b)] || (this.stateOf(a) === 'past' ? at(b) - at(a) : at(a) - at(b)));
+    },
+    get pastCount() { return this.sessions.filter(s => this.stateOf(s) === 'past').length; },
+    get visibleSessions() { return this.sortedSessions.filter(s => this.showPast || this.pastCount === this.sessions.length || this.stateOf(s) !== 'past' || String(s.id_session) === this.idSession); },
+    checkIns(id) { return this.sessionSummary.find(s => String(s.id_session) === String(id))?.check_ins || 0; },
     get checkinUrl() { return this.session ? window.location.origin + '/participant/attendance?sesi=' + encodeURIComponent(this.session.qr_token) : ''; },
     get sessionOpen() {
         if (!this.session) return false;
@@ -18,8 +27,8 @@
     async init() {
         const response = await window.asicApi.get('/api/content/events', { per_page: 100 });
         this.loading = false;
-        if (!response.ok) { this.loadError = response.error || i18n.events_failed; return; }
-        this.events = response.data?.data || []; this.idEvent = String(this.events[0]?.id_event || '');
+        if (!response.ok) { this.loadError = response.error || this.i18n.events_failed; return; }
+        this.events = response.data?.data || []; this.idEvent = String((this.events.find(e => e.status_event === 'Aktif') || this.events[0])?.id_event || '');
         if (this.idEvent) await this.loadSessions();
         await this.loadSummary();
     },
@@ -27,9 +36,9 @@
         this.loading = true; this.sessions = []; this.attendees = [];
         const response = await window.asicApi.get('/api/events/' + this.idEvent + '/sessions');
         this.loading = false;
-        if (!response.ok) { this.loadError = response.error || i18n.sessions_failed; return; }
+        if (!response.ok) { this.loadError = response.error || this.i18n.sessions_failed; return; }
         this.sessions = response.data?.data || [];
-        this.idSession = String(selectId || this.sessions[0]?.id_session || '');
+        this.idSession = String(selectId || this.sortedSessions[0]?.id_session || '');
         await this.selectSession();
         await this.loadSummary();
     },
@@ -40,21 +49,21 @@
     },
     async loadAttendees() {
         const response = await window.asicApi.get('/api/sessions/' + this.idSession + '/attendees');
-        if (!response.ok) { this.loadError = response.error || i18n.attendees_failed; return; }
+        if (!response.ok) { this.loadError = response.error || this.i18n.attendees_failed; return; }
         this.attendees = response.data?.data?.attendances || [];
     },
     async loadSummary() {
         const response = await window.asicApi.get('/api/recap/attendance', this.idEvent ? { id_event: this.idEvent } : {});
-        if (!response.ok) { this.loadError = response.error || i18n.summary_failed; return; }
+        if (!response.ok) { this.loadError = response.error || this.i18n.summary_failed; return; }
         this.sessionSummary = response.data?.data?.sessions || [];
     },
     async createSession() {
         this.creating = true; this.createErrors = {};
         const response = await window.asicApi.post('/api/sessions', { id_event: Number(this.idEvent), ...this.form });
         this.creating = false;
-        if (!response.ok) { this.createErrors = response.errors || {}; window.asicApi.showToast(response.error || i18n.create_failed); return; }
+        if (!response.ok) { this.createErrors = response.errors || {}; window.asicApi.showToast(response.error || this.i18n.create_failed); return; }
         this.form = { nama_sesi: '', waktu: '', waktu_selesai: '' }; this.showCreate = false;
-        window.asicApi.showToast(i18n.created, 'success');
+        window.asicApi.showToast(this.i18n.created, 'success');
         await this.loadSessions(response.data?.data?.id_session);
     },
     openProjector() {
@@ -68,40 +77,53 @@
         try {
             await window.asicScanner.start('attendance-reader', async (text) => {
                 const response = await window.asicApi.post('/api/sessions/' + this.idSession + '/attendance/scan', { qr_token: String(text || '').trim() });
-                this.scanResult = { ok: response.ok, message: response.data?.message || response.error || (response.ok ? i18n.scan_ok : i18n.scan_rejected) };
+                this.scanResult = { ok: response.ok, message: response.data?.message || response.error || (response.ok ? this.i18n.scan_ok : this.i18n.scan_rejected) };
                 if (response.ok) await this.loadAttendees();
             }, true);
         } catch (error) {
             this.cameraOn = false;
-            this.cameraError = i18n[window.asicScanner.errorMessage(error)] || i18n.camera_failed;
+            this.cameraError = this.i18n[window.asicScanner.errorMessage(error)] || this.i18n.camera_failed;
         }
     },
     async closeCamera() { await window.asicScanner.stop(); this.cameraOn = false; },
     async markPresented(attendance) {
         this.actionError = '';
         const response = await window.asicApi.patch('/api/attendance/' + attendance.id_attendance + '/presentation', { status_presentasi: 'Sudah' });
-        if (!response.ok) { this.actionError = response.error || i18n.presentation_failed; window.asicApi.showToast(this.actionError); return; }
+        if (!response.ok) { this.actionError = response.error || this.i18n.presentation_failed; window.asicApi.showToast(this.actionError); return; }
         attendance.status_presentasi = response.data?.data?.status_presentasi || 'Sudah';
-        window.asicApi.showToast(response.data?.message || i18n.presentation_updated, 'success');
+        window.asicApi.showToast(response.data?.message || this.i18n.presentation_updated, 'success');
     }
 }" @keydown.escape.window="projector = false" @beforeunload.window="window.asicScanner.stop()">
-    <header class="rounded-2xl bg-surface-container-low p-6"><p class="text-xs font-bold uppercase tracking-widest text-primary">{{ $t['eyebrow'] }}</p><h1 class="mt-1 text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p></header>
+    <h1 class="font-bold">{{ $t['heading'] }}</h1>
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <p x-show="actionError" x-text="actionError" role="alert" class="text-sm text-error"></p>
-    <section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><template x-for="summary in sessionSummary" :key="summary.id_session"><article class="rounded-xl border border-surface-container-high bg-surface-container-lowest p-4"><p class="text-xs text-on-surface-variant" x-text="summary.nama_event"></p><h2 class="mt-1 font-bold" x-text="summary.nama_sesi"></h2><div class="mt-3 flex justify-between text-sm"><span>Check-in</span><strong x-text="summary.check_ins"></strong></div><div class="flex justify-between text-sm"><span>{{ $t['presentations_done'] }}</span><strong x-text="summary.presentations_completed"></strong></div></article></template></section>
 
-    <div class="grid items-end gap-4 sm:grid-cols-[1fr_1fr_auto]"><label class="text-sm font-semibold">{{ $t['event'] }}<select x-model="idEvent" @change="loadSessions()" class="mt-1 block w-full rounded-xl"><template x-for="event in events" :key="event.id_event"><option :value="String(event.id_event)" x-text="event.nama_event"></option></template></select></label>
-        <label class="text-sm font-semibold">{{ $t['session'] }}<select x-model="idSession" @change="selectSession()" class="mt-1 block w-full rounded-xl"><template x-for="item in sessions" :key="item.id_session"><option :value="String(item.id_session)" x-text="item.nama_sesi + ' · ' + asicDateTime(item.waktu)"></option></template></select></label>
-        <button type="button" @click="showCreate = !showCreate" :disabled="!idEvent" class="inline-flex h-11 items-center gap-1.5 rounded-xl border border-primary px-4 text-sm font-bold text-primary disabled:opacity-40"><span class="material-symbols-outlined text-[18px]">add</span>{{ $t['add_session'] }}</button>
-    </div>
-
-    <form x-show="showCreate" x-cloak @submit.prevent="createSession()" class="grid gap-3 rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
-        <label class="text-sm font-semibold">{{ $t['session_name'] }}<input x-model="form.nama_sesi" required maxlength="150" placeholder="{{ $t['session_placeholder'] }}" class="mt-1 block w-full"><span x-show="createErrors.nama_sesi" x-text="createErrors.nama_sesi?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t['start'] }}<input type="datetime-local" x-model="form.waktu" required class="mt-1 block w-full"><span x-show="createErrors.waktu" x-text="createErrors.waktu?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t['end'] }}<input type="datetime-local" x-model="form.waktu_selesai" required class="mt-1 block w-full"><span x-show="createErrors.waktu_selesai" x-text="createErrors.waktu_selesai?.[0]" class="text-xs text-error"></span></label>
-        <button type="submit" :disabled="creating" class="h-11 rounded-xl bg-primary px-5 text-sm font-bold text-white disabled:opacity-50" x-text="creating ? i18n.saving : i18n.save_session"></button>
-    </form>
+    {{-- Pilih sesi: yang sedang berlangsung paling depan, sesi lewat disembunyikan --}}
+    <section class="space-y-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <h2 class="text-lg font-bold">{{ $t['choose_session'] }}</h2>
+            <template x-if="events.length > 1"><select x-model="idEvent" @change="loadSessions()" aria-label="{{ $t['event'] }}" class="w-auto"><template x-for="event in events" :key="event.id_event"><option :value="String(event.id_event)" x-text="event.nama_event" :selected="String(event.id_event) === idEvent"></option></template></select></template>
+            <button type="button" @click="showCreate = !showCreate" :disabled="!idEvent" class="ml-auto inline-flex h-11 items-center gap-1.5 rounded-xl bg-primary px-4 font-bold text-white disabled:opacity-40"><span class="material-symbols-outlined text-[20px]" aria-hidden="true" x-text="showCreate ? 'close' : 'add'">add</span>{{ $t['add_session'] }}</button>
+        </div>
+        <form x-show="showCreate" x-cloak @submit.prevent="createSession()" class="grid gap-3 rounded-2xl border-2 border-primary bg-surface-container-lowest p-5 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
+            <label class="text-sm font-semibold">{{ $t['session_name'] }}<input x-model="form.nama_sesi" required maxlength="150" placeholder="{{ $t['session_placeholder'] }}" class="mt-1 block w-full"><span x-show="createErrors.nama_sesi" x-text="createErrors.nama_sesi?.[0]" class="text-xs text-error"></span></label>
+            <label class="text-sm font-semibold">{{ $t['start'] }}<input type="datetime-local" x-model="form.waktu" required class="mt-1 block w-full"><span x-show="createErrors.waktu" x-text="createErrors.waktu?.[0]" class="text-xs text-error"></span></label>
+            <label class="text-sm font-semibold">{{ $t['end'] }}<input type="datetime-local" x-model="form.waktu_selesai" required class="mt-1 block w-full"><span x-show="createErrors.waktu_selesai" x-text="createErrors.waktu_selesai?.[0]" class="text-xs text-error"></span></label>
+            <button type="submit" :disabled="creating" class="h-11 rounded-xl bg-primary px-5 text-sm font-bold text-white disabled:opacity-50" x-text="creating ? i18n.saving : i18n.save_session"></button>
+        </form>
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="{{ $t['choose_session'] }}">
+            <template x-for="item in visibleSessions" :key="item.id_session">
+                <button type="button" role="radio" :aria-checked="(String(item.id_session) === idSession).toString()" @click="idSession = String(item.id_session); selectSession()" class="rounded-2xl border-2 p-4 text-left transition" :class="String(item.id_session) === idSession ? 'border-primary bg-[#E2ECE5]' : 'border-surface-container-highest bg-surface-container-lowest hover:border-primary'">
+                    <span class="flex items-center justify-between gap-2"><span class="rounded-lg px-2 py-0.5 text-[13px] font-bold" :class="{ live: 'bg-[#E9B41A] text-[#06291A]', soon: 'bg-surface-container-high', past: 'bg-surface-container-high text-on-surface-variant' }[stateOf(item)]" x-text="i18n['state_' + stateOf(item)]"></span><span class="material-symbols-outlined text-[22px] text-primary" x-show="String(item.id_session) === idSession" aria-hidden="true">check_circle</span></span>
+                    <b class="mt-2.5 block text-lg leading-tight" x-text="item.nama_sesi"></b>
+                    <span class="mt-0.5 block text-[15px] text-on-surface-variant" x-text="asicDateTime(item.waktu)"></span>
+                    <span class="mt-2 block text-[15px] font-bold" x-text="i18n.checked_in.replace(':n', checkIns(item.id_session))"></span>
+                </button>
+            </template>
+        </div>
+        <button type="button" x-show="pastCount && !showPast" @click="showPast = true" class="text-[15px] font-bold text-primary underline underline-offset-4" x-text="i18n.show_past.replace(':n', pastCount)"></button>
+    </section>
 
     <section x-show="session" class="grid gap-5 lg:grid-cols-2">
         <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5">

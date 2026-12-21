@@ -1,284 +1,93 @@
-@extends('layouts.portal', [
-    'role' => 'reviewer',
-    'title' => __('asic-reviewer.form_title') ?? 'Review Abstract - ASIC 2027'
-])
-
-@php
-    $abstractId = (int) ($id ?? 0);
-@endphp
+{{-- Penilaian abstrak: Terima, Minta revisi (sampai masa pendaftaran habis), atau Tolak. --}}
+@php($abstractId = (int) ($id ?? 0))
+@php($f = trans('asic-reviewer.form'))
+@extends('layouts.portal', ['role' => 'reviewer', 'title' => $f['title'].' — ASIC 2027'])
 
 @section('content')
-<div class="space-y-6" x-data="{
-    recommendation: '', comments: '', isSubmitted: false,
-    abstractData: null, loading: true, loadError: '',
-    showConfirmModal: false,
+<div class="space-y-5" x-data="{
+    i18n: @js($f), scopes: @js(config('abstract-scopes', [])),
+    decision: '', comments: '', abstractData: null, loading: true, loadError: '', confirming: false, submitting: false,
     errorMessage: '', fieldErrors: {}, warnings: [],
-    submitting: false,
-
+    get open() { return Boolean(this.abstractData?.awaits_decision); },
+    get needsNote() { return ['Revisi', 'Ditolak'].includes(this.decision); },
     async init() { await this.loadDetail(); },
-
     async loadDetail() {
         this.loading = true;
         const response = await window.asicApi.get('/api/tim-abstrak/submissions/{{ $abstractId }}');
         this.loading = false;
-        if (!response.ok) { this.loadError = response.error || 'Detail abstrak gagal dimuat.'; return; }
+        if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; return; }
         this.abstractData = response.data?.data;
-        this.isSubmitted = this.abstractData?.status_abstrak !== 'Diajukan';
-        const latest = this.abstractData?.reviews?.at(-1);
-        this.recommendation = latest?.hasil_review === 'Ditolak' ? 'reject' : (latest ? 'accept' : '');
-        this.comments = latest?.catatan_review || '';
+        this.decision = ''; this.comments = '';
     },
-
-    attemptSubmit() {
-        this.errorMessage = '';
-        this.fieldErrors = {};
-        if (!this.recommendation) {
-            this.errorMessage = '{{ app()->getLocale() === 'id' ? 'Silakan pilih rekomendasi evaluasi.' : 'Please select an evaluation recommendation.' }}';
-            return;
-        }
-        if (this.recommendation === 'reject' && (!this.comments || this.comments.trim().length < 15)) {
-            this.errorMessage = '{{ app()->getLocale() === 'id' ? 'Catatan reviewer wajib diisi minimal 15 karakter jika menolak.' : 'Comments of at least 15 characters are required when rejecting.' }}';
-            return;
-        }
-        this.showConfirmModal = true;
+    ask() {
+        this.errorMessage = ''; this.fieldErrors = {};
+        if (!this.decision) { this.errorMessage = this.i18n.choose; return; }
+        if (this.needsNote && this.comments.trim().length < 15) { this.errorMessage = this.i18n.note_required; return; }
+        this.confirming = true;
     },
-
-    async confirmSubmit() {
+    async submit() {
         this.submitting = true;
-        this.showConfirmModal = false;
-        
-        const payload = {
-            hasil_review: this.recommendation === 'reject' ? 'Ditolak' : 'Diterima',
-            catatan_review: this.comments
-        };
-
-        const res = await window.asicApi.post('/api/tim-abstrak/submissions/{{ $abstractId }}/review', payload);
-        this.submitting = false;
-
-        if (res.ok) {
-            this.warnings = res.data?.data?.warnings || [];
-            $store.toast.add(res.data?.message || 'Keputusan review tersimpan.', 'success');
-            await this.loadDetail();
-        } else {
-            this.fieldErrors = res.errors || {};
-            this.errorMessage = res.status === 409 ? 'Abstrak sudah diputuskan. Status terbaru dimuat ulang.' : (res.status === 422 ? (res.error || 'Data keputusan tidak valid; periksa catatan review.') : (res.error || 'Review gagal dikirim.'));
-            if (res.status === 409 || res.status === 422) await this.loadDetail();
-            $store.toast.add(this.errorMessage, 'error');
-        }
+        const res = await window.asicApi.post('/api/tim-abstrak/submissions/{{ $abstractId }}/review', { hasil_review: this.decision, catatan_review: this.comments });
+        this.submitting = false; this.confirming = false;
+        if (!res.ok) { this.fieldErrors = res.errors || {}; this.errorMessage = res.error || this.i18n.failed; if (res.status === 409) await this.loadDetail(); return; }
+        this.warnings = res.data?.data?.warnings || [];
+        window.asicApi.showToast(this.i18n.saved, 'success');
+        await this.loadDetail();
     }
 }">
+    <a href="{{ route('portal.reviewer.queue') }}" class="inline-flex items-center gap-1.5 text-[15px] font-bold text-primary hover:underline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>{{ $f['back'] }}</a>
+    <p x-show="loading" role="status">{{ $f['loading'] }}</p>
+    <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-on-error-container"></p>
 
-    <!-- Top Navigation & Breadcrumb (Matching Image 1 / r2_detail) -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <a href="{{ route('portal.reviewer.queue') }}"
-           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-bold transition shadow-xs">
-            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>{{ __('asic-reviewer.btn_back') ?? 'Kembali ke antrean abstrak' }}</span>
-        </a>
-
-        @if($blindReview ?? false)
-            <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-fixed text-primary text-xs font-bold">
-                <span class="material-symbols-outlined text-[18px]">visibility_off</span>
-                <span>{{ __('asic-reviewer.blind_review_notice') ?? 'Double-Blind Review: Author identity and institution are concealed.' }}</span>
+    <div x-show="abstractData" class="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
+        <section class="space-y-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+            <div>
+                <span class="inline-block rounded-xl px-3 py-1 text-[15px] font-bold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractData?.status_abstrak] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(abstractData?.status_abstrak)"></span>
+                <h1 class="mt-3 text-2xl font-bold leading-tight" x-text="abstractData?.judul_abstrak"></h1>
+                <p class="mt-2 text-on-surface-variant" x-text="[scopes[abstractData?.scope] || abstractData?.scope, abstractData?.metode_presentasi, asicDate(abstractData?.tanggal_submit)].filter(Boolean).join(' · ')"></p>
+                <p x-show="abstractData?.kata_kunci" class="mt-2"><b>{{ $f['keywords'] }}:</b> <span x-text="abstractData?.kata_kunci"></span></p>
             </div>
-        @endif
-    </div>
-
-    <!-- Main 2-Column Grid (Card Kiri & Card Kanan, Matching Image 1 / r2_detail) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- Left Card (Abstract Content & Details - 7 cols) -->
-        <div class="lg:col-span-7 bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-surface-container-highest shadow-xs space-y-6">
-            <!-- Header & Metadata -->
-            <div class="space-y-2 border-b border-surface-container-highest pb-5">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xl text-[11px] font-bold bg-primary/10 text-primary">
-                    <span class="font-mono">#{{ $abstractId }}</span>
-                </div>
-
-                <p x-show="loading" class="text-sm text-on-surface-variant">Memuat detail abstrak…</p>
-                <p x-show="loadError" x-text="loadError" role="alert" class="text-sm text-error"></p>
-                <h1 x-show="abstractData" x-text="abstractData?.judul_abstrak" class="text-2xl sm:text-3xl font-bold text-on-surface font-display leading-tight"></h1>
-
-                <div class="flex flex-wrap items-center gap-3 text-xs text-on-surface-variant font-medium">
-                    <span>{{ __('asic-reviewer.submission_id') ?? 'Pengiriman ID' }}: <strong class="text-on-surface font-mono">#{{ $abstractId }}</strong></span>
-                    <span>•</span>
-                    <span>{{ __('asic-reviewer.research_area') ?? 'Area' }}: <strong class="text-on-surface" x-text="abstractData?.scope"></strong></span>
-                    <span>•</span>
-                    <span>Format: <strong class="text-on-surface" x-text="abstractData?.metode_presentasi"></strong></span>
-                    <span>•</span><span>Tanggal submit: <strong class="text-on-surface" x-text="asicDateTime(abstractData?.tanggal_submit)"></strong></span>
-                    <span>•</span><span>Status: <strong class="text-on-surface" x-text="asicStatus(abstractData?.status_abstrak)"></strong></span>
-                </div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" @click="window.asicPreview('/api/tim-abstrak/submissions/{{ $abstractId }}/file', abstractData.judul_abstrak, abstractData.file_ext)" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>{{ $f['read'] }}</button>
+                <a href="/api/tim-abstrak/submissions/{{ $abstractId }}/file" class="inline-flex h-11 items-center gap-2 rounded-xl border border-primary px-5 font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>{{ __('asic-common.download') }}</a>
             </div>
-
-            <!-- Abstract Body Section -->
-            <div class="space-y-3">
-                <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-display">
-                    {{ __('asic-reviewer.abstract_heading') ?? 'Abstrak' }}
-                </h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Abstrak lengkap tersedia pada berkas yang diunggah peserta.</p>
+            <div x-show="abstractData?.reviews?.length" class="border-t border-surface-container-high pt-4">
+                <h2 class="text-lg font-bold">{{ $f['history'] }}</h2>
+                <ul class="mt-2 space-y-3"><template x-for="review in [...(abstractData?.reviews || [])].reverse()" :key="review.id_review"><li><p><b x-text="asicStatus(review.hasil_review)"></b> <span class="text-[15px] text-on-surface-variant" x-text="asicDateTime(review.tanggal_review)"></span></p><p x-show="review.catatan_review" class="whitespace-pre-line text-[16px]" x-text="review.catatan_review"></p></li></template></ul>
             </div>
+            <template x-for="(warning, index) in warnings" :key="index"><p class="rounded-xl bg-[#FEF6D8] p-3 text-[15px] font-bold text-[#5c4600]" x-text="warning"></p></template>
+        </section>
 
-            <!-- Keywords Section -->
-            <div class="space-y-3 pt-2">
-                <h3 class="text-sm font-bold text-on-surface uppercase tracking-wider font-display">
-                    {{ __('asic-reviewer.keywords_heading') ?? 'Kata Kunci' }}
-                </h3>
-                <p class="text-sm text-on-surface-variant">Kata kunci belum tersedia pada kontrak abstrak.</p>
-            </div>
-
-            <!-- Download Manuscript Button -->
-            <div class="pt-4 border-t border-surface-container-highest flex flex-wrap gap-2">
-                @if (! empty($abstractIsPdf))
-                <button type="button" :disabled="!abstractData" @click="window.asicPreview('/api/tim-abstrak/submissions/{{ $abstractId }}/file', @js(__('asic-common.preview')))" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white text-xs font-bold transition active:scale-95 disabled:opacity-50">
-                    <span class="material-symbols-outlined text-[18px]">visibility</span><span>{{ __('asic-common.preview') }}</span>
-                </button>
-                @endif
-                <a :href="abstractData ? '/api/tim-abstrak/submissions/{{ $abstractId }}/file' : '#'"
-                   :aria-disabled="!abstractData"
-                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-white text-xs font-bold transition shadow-xs active:scale-95">
-                    <span class="material-symbols-outlined text-[18px]">download</span>
-                    <span>{{ __('asic-reviewer.btn_download_file') ?? 'Unduh Berkas Abstrak (PDF)' }}</span>
-                </a>
-            </div>
-        </div>
-
-        <div class="lg:col-span-7 bg-surface-container-lowest p-6 rounded-2xl border border-surface-container-highest shadow-xs space-y-3">
-            <h2 class="text-sm font-bold text-on-surface uppercase tracking-wider">Riwayat Review</h2>
-            <template x-for="review in (abstractData?.reviews || [])" :key="review.id_review">
-                <div class="rounded-xl bg-surface-container-low p-4 space-y-1"><div class="flex justify-between gap-3 text-xs"><strong x-text="asicStatus(review.hasil_review)"></strong><time class="text-on-surface-variant" x-text="asicDateTime(review.tanggal_review)"></time></div><p class="text-sm text-on-surface-variant whitespace-pre-line" x-text="review.catatan_review || 'Tanpa catatan'"></p></div>
-            </template>
-            <p x-show="abstractData && !abstractData.reviews?.length" class="text-sm text-on-surface-variant">Belum ada riwayat review.</p>
-            <div x-show="warnings.length" class="rounded-xl bg-[#fff3c4] text-[#745b00] p-4"><p class="font-bold text-xs">Peringatan tindak lanjut</p><template x-for="(warning, index) in warnings" :key="index"><p class="text-xs mt-1" x-text="warning"></p></template></div>
-        </div>
-
-        <!-- Right Card (Review Form - 5 cols) -->
-        <div class="lg:col-span-5 bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-surface-container-highest shadow-xs space-y-5">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-xl font-bold text-on-surface font-display">
-                        {{ __('asic-reviewer.form_title') ?? 'Review Form' }}
-                    </h2>
-                    <p class="text-xs text-on-surface-variant mt-0.5">
-                        {{ __('asic-reviewer.form_lead') ?? 'Berikan keputusan final atas abstrak ini.' }}
-                    </p>
-                </div>
-
-                <template x-if="isSubmitted">
-                    <span class="px-3 py-1 rounded-2xl bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center gap-1 shrink-0">
-                        <span class="material-symbols-outlined text-[14px]">lock</span>
-                        <span>{{ __('asic-reviewer.readonly_badge') ?? 'Submitted' }}</span>
-                    </span>
-                </template>
-            </div>
-
-            <!-- Error Banner -->
-            <div x-show="errorMessage" class="p-3.5 rounded-xl bg-error-container text-on-error-container text-xs flex items-center gap-2" style="display: none;">
-                <span class="material-symbols-outlined text-[18px] text-error">error</span>
-                <span x-text="errorMessage"></span>
-            </div>
-
-            <form @submit.prevent="attemptSubmit" class="space-y-4">
-                <!-- Recommendation Dropdown -->
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-on-surface uppercase tracking-wider">
-                        {{ __('asic-reviewer.recommendation_label') ?? 'Recommendation' }} <span class="text-error">*</span>
-                    </label>
-                    <select x-model="recommendation" 
-                            :disabled="isSubmitted"
-                            required
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface focus:ring-2 focus:ring-primary outline-none disabled:bg-surface-container-high disabled:cursor-not-allowed">
-                        <option value="">{{ __('asic-reviewer.rec_placeholder') ?? 'Select recommendation' }}</option>
-                        <option value="accept">{{ __('asic-reviewer.rec_accept') ?? 'Accept' }}</option>
-                        <option value="reject">{{ __('asic-reviewer.rec_reject') ?? 'Reject' }}</option>
-                    </select>
-                    <p x-show="fieldErrors.hasil_review" x-text="fieldErrors.hasil_review?.[0]" class="text-[11px] text-error"></p>
-                </div>
-
-                <!-- Review Comments Textarea -->
-                <div class="space-y-1.5">
-                    <label class="block text-xs font-bold text-on-surface uppercase tracking-wider">
-                        {{ __('asic-reviewer.comments_label') ?? 'Review Comments' }}
-                    </label>
-                    <textarea x-model="comments" 
-                              :disabled="isSubmitted"
-                              rows="6" 
-                              placeholder="{{ __('asic-reviewer.comments_placeholder') ?? 'Provide scholarly feedback' }}" 
-                              class="w-full p-3.5 rounded-xl border border-outline-variant bg-surface-container-lowest text-xs text-on-surface leading-relaxed focus:ring-2 focus:ring-primary outline-none disabled:bg-surface-container-high disabled:cursor-not-allowed"></textarea>
-                    <p x-show="fieldErrors.catatan_review" x-text="fieldErrors.catatan_review?.[0]" class="text-[11px] text-error"></p>
-                    <p class="text-[11px] text-on-surface-variant">
-                        {{ __('asic-reviewer.comments_required_help') ?? 'Catatan minimal 15 karakter wajib untuk keputusan Ditolak.' }}
-                    </p>
-                </div>
-
-                <!-- Form Action Buttons -->
-                <div class="pt-2 flex flex-col sm:flex-row items-center gap-3" x-show="!isSubmitted">
-
-                    <button type="submit" 
-                            class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#E9B41A] hover:bg-[#F4C63C] text-[#17261D] text-xs font-bold shadow-md transition active:scale-95">
-                        <span>{{ __('asic-reviewer.btn_submit_review') ?? 'Simpan Review' }}</span>
-                        <span class="material-symbols-outlined text-[16px]">send</span>
-                    </button>
-                </div>
-
-                <!-- Read-Only Notice -->
-                <div x-show="isSubmitted" class="p-3.5 rounded-xl bg-surface-container-high text-xs text-on-surface-variant flex items-center gap-2">
-                    <span class="material-symbols-outlined text-primary text-[18px]">verified</span>
-                    <span>Review ini telah diserahkan dan terkunci. Keputusan diteruskan ke tim sekretariat ASIC 2027.</span>
-                </div>
+        <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6 lg:sticky lg:top-20">
+            <h2 class="text-xl font-bold">{{ $f['title'] }}</h2>
+            <p x-show="!open && abstractData?.status_abstrak === 'Revisi'" class="mt-4 rounded-xl bg-[#FEF6D8] p-4 font-bold text-[#5c4600]" x-text="i18n.waiting_revision.replace(':date', asicDate(abstractData?.batas_revisi))"></p>
+            <p x-show="!open && abstractData?.status_abstrak !== 'Revisi'" class="mt-4 flex items-center gap-2 rounded-xl bg-surface-container-low p-4 font-bold"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>{{ $f['locked'] }}</p>
+            <form x-show="open" @submit.prevent="ask()" class="mt-4 space-y-4">
+                <p x-show="abstractData?.status_abstrak === 'Revisi'" class="rounded-xl bg-[#FEF6D8] p-3 text-[15px] font-bold text-[#5c4600]">{{ $f['revision_over'] }}</p>
+                <fieldset class="grid gap-2">
+                    <legend class="sr-only">{{ $f['title'] }}</legend>
+                    @foreach(['Diterima' => ['check_circle', 'accept'], 'Revisi' => ['edit_note', 'revise'], 'Ditolak' => ['cancel', 'reject']] as $value => [$icon, $key])
+                        <label class="asic-choice flex cursor-pointer items-center gap-3 border-2 px-4 py-3" :class="decision === '{{ $value }}' ? 'is-on' : ''" @if($value === 'Revisi') x-show="abstractData?.can_request_revision" @endif>
+                            <input type="radio" name="decision" value="{{ $value }}" x-model="decision" class="sr-only">
+                            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">{{ $icon }}</span>
+                            <span><b class="block leading-tight">{{ $f[$key] }}</b><span class="text-[14px]" @if($value === 'Revisi') x-text="i18n.revise_hint.replace(':date', asicDate(abstractData?.revision_deadline))" @endif>{{ $f[$key.'_hint'] }}</span></span>
+                        </label>
+                    @endforeach
+                </fieldset>
+                <label class="block font-bold"><span x-text="needsNote ? i18n.note_must : i18n.note"></span><textarea x-model="comments" rows="5" maxlength="2000" class="mt-1 w-full"></textarea></label>
+                <p x-show="fieldErrors.catatan_review" x-text="fieldErrors.catatan_review?.[0]" class="text-sm text-error"></p>
+                <p x-show="errorMessage" x-text="errorMessage" role="alert" class="rounded-xl bg-error-container p-3 text-[15px] font-bold text-on-error-container"></p>
+                <button type="submit" class="h-11 w-full rounded-xl bg-primary font-bold text-white hover:bg-primary-container">{{ $f['send'] }}</button>
             </form>
-        </div>
+        </section>
     </div>
 
-    <!-- Confirmation Modal Dialog -->
-    <div x-show="showConfirmModal" 
-         x-transition:enter="transition ease-out duration-200"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-150"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60"
-         style="display: none;">
-        <div @click.outside="showConfirmModal = false" class="bg-surface-container-lowest max-w-md w-full rounded-2xl p-6 border border-surface-container-highest shadow-2xl space-y-4">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">rate_review</span>
-                </div>
-                <div>
-                    <h3 class="text-base font-bold text-on-surface font-display">
-                        {{ __('asic-reviewer.confirm_title') ?? 'Konfirmasi Pengiriman Review' }}
-                    </h3>
-                    <p class="text-xs text-on-surface-variant">Agrifood System International Conference (ASIC) 2027</p>
-                </div>
-            </div>
-
-            <p class="text-xs text-on-surface-variant leading-relaxed">
-                {{ __('asic-reviewer.confirm_desc') ?? 'Keputusan ini final dan tidak dapat diubah. Setelah dikirim, sistem memproses dokumen keputusan dan invoice (jika diterima), serta mengirim email terkait.' }}
-            </p>
-
-            <div class="p-3 rounded-xl bg-surface-container-low border border-surface-container-highest text-xs space-y-1">
-                <div class="flex justify-between">
-                    <span class="text-on-surface-variant">Rekomendasi:</span>
-                    <strong class="text-primary font-bold uppercase" x-text="recommendation"></strong>
-                </div>
-            </div>
-
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" 
-                        @click="showConfirmModal = false" 
-                        class="px-4 py-2 rounded-xl border border-surface-container-highest bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-semibold transition">
-                    {{ __('asic-reviewer.btn_cancel') ?? 'Batal' }}
-                </button>
-                <button type="button" 
-                        @click="confirmSubmit" 
-                        :disabled="submitting"
-                        class="px-5 py-2 rounded-xl bg-primary hover:bg-primary-container text-white text-xs font-bold shadow transition active:scale-95 disabled:opacity-50 inline-flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[16px] animate-spin" x-show="submitting" style="display: none;">progress_activity</span>
-                    <span x-text="submitting ? '{{ app()->getLocale() === 'id' ? 'Mengirim...' : 'Submitting...' }}' : '{{ __('asic-reviewer.btn_confirm_submit') ?? 'Konfirmasi & Kirim' }}'"></span>
-                </button>
-            </div>
+    <div x-show="confirming" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" @click.self="confirming = false" @keydown.escape.window="confirming = false">
+        <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <h2 class="text-xl font-bold" x-text="{ Diterima: i18n.accept, Revisi: i18n.revise, Ditolak: i18n.reject }[decision] + '?'"></h2>
+            <p class="mt-2" x-text="{ Diterima: i18n.confirm_accept, Revisi: i18n.confirm_revise, Ditolak: i18n.confirm_reject }[decision]"></p>
+            <div class="mt-5 flex justify-end gap-2"><button type="button" @click="confirming = false" class="h-11 rounded-xl border border-surface-container-highest px-5 font-bold">{{ $f['cancel'] }}</button><button type="button" @click="submit()" :disabled="submitting" class="h-11 rounded-xl bg-primary px-5 font-bold text-white disabled:opacity-50" x-text="submitting ? i18n.sending : i18n.yes"></button></div>
         </div>
     </div>
 </div>
 @endsection
-

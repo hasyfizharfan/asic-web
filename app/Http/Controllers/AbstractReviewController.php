@@ -36,7 +36,7 @@ class AbstractReviewController extends Controller
                 name: 'status_abstrak',
                 in: 'query',
                 required: false,
-                description: 'Filter berdasarkan status abstrak (Diajukan, Diterima, Ditolak)',
+                description: 'Filter berdasarkan status abstrak (Diajukan, Revisi, Diterima, Ditolak)',
                 schema: new OA\Schema(type: 'string', example: 'Diajukan')
             ),
             new OA\Parameter(
@@ -129,6 +129,7 @@ class AbstractReviewController extends Controller
             'total' => AbstractSubmission::count(),
             'pending' => (int) ($counts['Diajukan'] ?? 0),
             'accepted' => (int) ($counts['Diterima'] ?? 0),
+            'revision' => (int) ($counts['Revisi'] ?? 0),
             'rejected' => (int) ($counts['Ditolak'] ?? 0),
             'documents_pending' => $acceptedWithoutDocument + $rejectedWithoutDocument,
             ...($isReviewer ? ['reviewed_by_me' => AbstractSubmission::whereHas('reviews', fn ($q) => $q->where('id_reviewer', $user->id_user))->distinct('id_abstract')->count('id_abstract')] : []),
@@ -179,7 +180,7 @@ class AbstractReviewController extends Controller
     public function show(Request $request, int $id_abstract): JsonResponse
     {
         $isReviewer = $request->user()?->role?->nama_role === Role::ROLE_TIM_ABSTRAK;
-        $query = AbstractSubmission::with(['registration.event', 'reviews' => fn ($q) => $q->orderBy('tanggal_review')]);
+        $query = AbstractSubmission::with(['registration.event', 'registration.registrationPeriod', 'reviews' => fn ($q) => $q->orderBy('tanggal_review')]);
         if (! $isReviewer) {
             $query->with(['registration.participant.userAccount', 'latestReview.reviewer', 'reviews.reviewer']);
         }
@@ -249,7 +250,7 @@ class AbstractReviewController extends Controller
             content: new OA\JsonContent(
                 required: ['hasil_review'],
                 properties: [
-                    new OA\Property(property: 'hasil_review', type: 'string', enum: ['Diterima', 'Ditolak'], example: 'Diterima'),
+                    new OA\Property(property: 'hasil_review', type: 'string', enum: ['Diterima', 'Revisi', 'Ditolak'], example: 'Diterima'),
                     new OA\Property(property: 'catatan_review', type: 'string', example: 'Abstrak memenuhi kriteria konferensi. Silakan persiapkan slide presentasi.'),
                 ]
             )
@@ -277,7 +278,7 @@ class AbstractReviewController extends Controller
 
         // Transaksi + lock agar dua reviewer tidak memutus abstrak yang sama bersamaan.
         $outcome = DB::transaction(function () use ($id_abstract, $user, $validated) {
-            $abstract = AbstractSubmission::with('registration.participant')
+            $abstract = AbstractSubmission::with(['registration.participant', 'registration.registrationPeriod'])
                 ->whereKey($id_abstract)->lockForUpdate()->first();
 
             if (! $abstract) {
@@ -286,8 +287,20 @@ class AbstractReviewController extends Controller
             if ($abstract->registration?->registration_status !== 'Terdaftar') {
                 return ['error' => 422, 'message' => __('asic-api.messages.registrasi_pemilik_abstrak_tidak_berstatus_terdaft')];
             }
-            if ($abstract->status_abstrak !== 'Diajukan') {
+            if ($abstract->status_abstrak === 'Revisi' && ! $abstract->awaitsDecision()) {
+                return ['error' => 409, 'message' => __('asic-api.messages.revision_pending', ['date' => $abstract->batas_revisi?->translatedFormat('j F Y')])];
+            }
+            if (! $abstract->awaitsDecision()) {
                 return ['error' => 409, 'message' => "Abstrak sudah diputuskan ({$abstract->status_abstrak}) dan tidak dapat direview ulang."];
+            }
+
+            // Revisi dibuka sampai masa pendaftaran peserta itu berakhir.
+            $deadline = null;
+            if ($validated['hasil_review'] === 'Revisi') {
+                $deadline = $abstract->revisionDeadline();
+                if ($deadline === null) {
+                    return ['error' => 422, 'message' => __('asic-api.messages.revision_period_over')];
+                }
             }
 
             $review = AbstractReview::create([
@@ -297,7 +310,7 @@ class AbstractReviewController extends Controller
                 'hasil_review' => $validated['hasil_review'],
                 'catatan_review' => $validated['catatan_review'] ?? null,
             ]);
-            $abstract->update(['status_abstrak' => $validated['hasil_review']]);
+            $abstract->update(['status_abstrak' => $validated['hasil_review'], 'batas_revisi' => $deadline]);
 
             return ['abstract' => $abstract, 'review' => $review];
         });
@@ -358,7 +371,7 @@ class AbstractReviewController extends Controller
         if (! $abstract) {
             return response()->json(['success' => false, 'message' => __('asic-api.messages.abstrak_tidak_ditemukan')], Response::HTTP_NOT_FOUND);
         }
-        if ($abstract->status_abstrak === 'Diajukan') {
+        if (in_array($abstract->status_abstrak, ['Diajukan', 'Revisi'], true)) {
             return response()->json(['success' => false, 'message' => __('asic-api.messages.abstrak_belum_diputuskan')], Response::HTTP_CONFLICT);
         }
 

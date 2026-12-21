@@ -16,6 +16,7 @@
     },
     "dependencies": {
         "alpinejs": "^3.17.5",
+        "docx-preview": "^0.4.1",
         "html5-qrcode": "^2.3.8",
         "qrcode": "^1.5.4"
     }

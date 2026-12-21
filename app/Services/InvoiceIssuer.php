@@ -6,6 +6,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceDetail;
 use App\Models\Registration;
 use App\Models\RegistrationFee;
+use App\Models\RegistrationPeriod;
 use App\Support\Currency;
 use App\Support\FeeLabel;
 use App\Support\PaymentSettings;
@@ -37,14 +38,19 @@ class InvoiceIssuer
                 return $this->skipped('Registrasi tidak berstatus Terdaftar.');
             }
             $currency = Currency::forRegistration($reg);
-            $fee = RegistrationFee::match([
+            $feeFor = fn (?int $idPeriod) => RegistrationFee::match([
                 'id_event' => $reg->id_event,
-                'id_period' => $reg->id_period,
+                'id_period' => $idPeriod,
                 'registration_type' => $reg->registration_type,
                 'attendance_mode' => $reg->attendance_mode,
                 'tujuan_publikasi' => $reg->publication_option,
                 'mata_uang' => $currency,
             ], $reg->participation_type);
+            $fee = $feeFor($reg->id_period);
+            // Periode peserta sudah berakhir dan tarifnya tidak ada lagi: pakai tarif periode yang masih buka, supaya invoice tidak macet.
+            if (! $fee && $reg->registrationPeriod?->isOver()) {
+                $fee = $feeFor(RegistrationPeriod::nextOpen($reg->id_event)?->id_period);
+            }
             if (! $fee) {
                 return $this->skipped("Tarif {$currency} untuk kombinasi event/periode/kategori/mode/publikasi belum dikonfigurasi.");
             }

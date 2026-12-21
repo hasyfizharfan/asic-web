@@ -19,7 +19,7 @@
     exportUrl() { const p = new URLSearchParams(); if (this.searchQuery.trim()) p.set('search', this.searchQuery.trim()); if (this.statusFilter) p.set('status', this.statusFilter); if (this.scopeFilter) p.set('scope', this.scopeFilter); if (this.eventFilter) p.set('id_event', this.eventFilter); return '/api/exports/abstracts?' + p.toString(); },
     openDrawer(item) { this.selectedAbstract = item; this.actionError = ''; this.warnings = []; this.drawerOpen = true; },
     async issueDocuments() {
-        if (!this.selectedAbstract || this.selectedAbstract.status_abstrak === 'Diajukan') return;
+        if (!this.selectedAbstract || ['Diajukan', 'Revisi'].includes(this.selectedAbstract.status_abstrak)) return;
         this.issuing = true; this.actionError = '';
         const r = await window.asicApi.post(`/api/tim-abstrak/submissions/${this.selectedAbstract.id_abstract}/issue-documents`, {});
         this.issuing = false;
@@ -45,7 +45,7 @@
         <div class="flex flex-col gap-3 border-b border-surface-container-highest p-4 xl:flex-row xl:items-center xl:justify-between">
             <div class="relative min-w-64 flex-1"><span class="material-symbols-outlined absolute left-3 top-2.5 text-lg text-on-surface-variant">search</span><input type="search" x-model="searchQuery" @input="filtersChanged()" @keydown.enter.prevent="loadPage()" placeholder="{{ __('asic-secretariat.abstracts.search_placeholder') }}" class="w-full rounded-xl border border-outline-variant bg-surface-container-low py-2.5 pl-10 pr-4 text-sm"></div>
             <div class="flex flex-wrap gap-2">
-                <select x-model="statusFilter" @change="filtersChanged()" class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm"><option value="">Semua status</option><option value="Diajukan">Diajukan</option><option value="Diterima">Diterima</option><option value="Ditolak">Ditolak</option></select>
+                <select x-model="statusFilter" @change="filtersChanged()" class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm"><option value="">Semua status</option><option value="Diajukan">Diajukan</option><option value="Revisi">Perlu revisi</option><option value="Diterima">Diterima</option><option value="Ditolak">Ditolak</option></select>
                 <select x-model="scopeFilter" @change="filtersChanged()" class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm"><option value="">Semua bidang</option>@foreach($scopes as $code => $label)<option value="{{ $code }}">{{ $label }}</option>@endforeach</select>
                 <select x-model="eventFilter" @change="filtersChanged()" class="rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm"><option value="">Semua event</option><template x-for="event in events" :key="event.id_event"><option :value="event.id_event" x-text="event.nama_event"></option></template></select>
             </div>

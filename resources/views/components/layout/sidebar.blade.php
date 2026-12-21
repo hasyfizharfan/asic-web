@@ -50,21 +50,20 @@
 
     <!-- Navigation List (Scrollbar hidden across all browsers) -->
     <nav class="flex-1 overflow-y-auto scrollbar-none py-4 px-2 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        @php $lastGroup = null; @endphp
         @foreach($nav as $item)
             @php
                 $isActive = !empty($item['route']) && (request()->routeIs($item['route']) || (isset($item['active_pattern']) && request()->is($item['active_pattern'])));
                 $url = !empty($item['route']) && \Illuminate\Support\Facades\Route::has($item['route']) ? route($item['route']) : ($item['url'] ?? '#');
+                $group = $item['group'] ?? null;
             @endphp
-            <a href="{{ $url }}" 
-               class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm tracking-wide transition group {{ $isActive ? 'bg-primary-container text-white font-semibold shadow-sm' : 'text-white/85 hover:text-white hover:bg-primary-container/60' }}"
-               {!! $isActive ? 'aria-current="page"' : '' !!}>
-                <span class="material-symbols-outlined text-[20px] shrink-0 transition-transform group-hover:scale-110 {{ $isActive ? 'text-white' : 'text-white/80 group-hover:text-white' }}">{{ $item['icon'] ?? 'circle' }}</span>
-                <span class="flex-1 leading-tight">{{ $item['label'] ?? '' }}</span>
-                @if(!empty($item['badge']))
-                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-2xl {{ $item['badge_class'] ?? 'bg-tertiary-fixed text-primary' }}">
-                        {{ $item['badge'] }}
-                    </span>
-                @endif
+            @if($group && $group !== $lastGroup)<p class="px-3 pb-1 pt-4 text-[13px] font-bold text-white/60">{{ __('asic-nav.groups.'.$group) }}</p>@endif
+            @php $lastGroup = $group; @endphp
+            <a href="{{ $url }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] leading-tight transition {{ $isActive ? 'bg-primary-container text-white' : 'text-white/90 hover:bg-primary-container/60 hover:text-white' }}" {!! $isActive ? 'aria-current="page"' : '' !!}>
+                <span class="material-symbols-outlined shrink-0 text-[19px]" aria-hidden="true">{{ $item['icon'] ?? 'circle' }}</span>
+                <span class="flex-1">{{ $item['label'] ?? '' }}</span>
+                @if(!empty($item['done']))<span class="material-symbols-outlined text-[17px] text-[#E9B41A]" title="{{ __('asic-nav.done') }}" aria-label="{{ __('asic-nav.done') }}">check_circle</span>@endif
+                @if(!empty($item['badge']))<span class="rounded-md bg-tertiary-fixed px-1.5 py-0.5 text-[12px] font-bold text-primary">{{ $item['badge'] }}</span>@endif
             </a>
         @endforeach
     </nav>

@@ -13,6 +13,6 @@ class StoreReregistrationRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['id_registration' => ['required', 'integer', 'exists:registration,id_registration']];
+        return ['id_registration' => ['required', 'integer', 'exists:registration,id_registration'], 'uji' => ['sometimes', 'boolean']];
     }
 }

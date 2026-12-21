@@ -2,6 +2,7 @@
 
 return [
     'reregistration' => [
+        'trial_ok' => 'Trial mode: the QR is valid. No re-registration was recorded.',
         'success' => 'Participant re-registration has been recorded.',
         'already' => 'The participant has already re-registered.',
         'token_invalid' => 'The attendance QR token is not recognised.',
@@ -24,6 +25,10 @@ return [
     ],
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
+        'revision_closed' => 'The revision deadline (:date) has passed.',
+        'revision_pending' => 'The participant is revising this abstract until :date.',
+        'revision_period_over' => 'The registration period of this participant has ended, so a revision cannot be requested. Choose Accept or Reject.',
+        'keywords_max' => 'At most 5 keywords, separated by commas.',
         'abstrak_belum_diputuskan' => 'The abstract has not been decided yet.',
         'abstrak_tidak_ditemukan' => 'Abstract not found.',
         'akun_admin_tidak_dapat_menonaktifkan_atau_menghapu' => 'An Admin account cannot deactivate or delete its own account.',

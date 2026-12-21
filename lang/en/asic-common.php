@@ -1,7 +1,11 @@
 <?php
 
 return [
+    'toast' => ['success' => 'Success', 'error' => 'Error', 'info' => 'Notice'],
     'open_menu' => 'Open menu',
+    'preview_loading' => 'Opening the file…',
+    'preview_failed' => 'The file cannot be shown. Please download it.',
+    'preview_unsupported' => 'This file type cannot be shown here yet. Please download it.',
     'save' => 'Save',
     'cancel' => 'Cancel',
     'confirm' => 'Confirm',
@@ -53,6 +57,7 @@ return [
         'Kedaluwarsa' => 'Expired',
         'Kadaluwarsa' => 'Expired',
         'Diajukan' => 'Submitted',
+        'Revisi' => 'Revision requested',
         'Diterima' => 'Accepted',
         'Terdaftar' => 'Registered',
         'Dibatalkan' => 'Cancelled',

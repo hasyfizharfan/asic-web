@@ -84,6 +84,9 @@ return [
 
     // D3 - Re-registration
     'reregistration' => [
+        'trial_toggle' => 'Trial mode',
+        'trial_note' => 'Trial mode is on. QR codes are checked as usual, but nothing is recorded.',
+        'result_trial' => 'Valid QR (trial)',
         'page_title' => 'Re-registration',
         'eyebrow' => 'Secretariat desk',
         'heading' => 'On-site participant re-registration',
@@ -364,6 +367,12 @@ return [
     ],
 
     'attendance_page' => [
+        'choose_session' => 'Choose a session',
+        'state_live' => 'Live',
+        'state_soon' => 'Upcoming',
+        'state_past' => 'Ended',
+        'checked_in' => ':n checked in',
+        'show_past' => 'Show :n ended sessions',
         'events_failed' => 'Events could not be loaded.',
         'sessions_failed' => 'Sessions could not be loaded.',
         'attendees_failed' => 'Attendance could not be loaded.',

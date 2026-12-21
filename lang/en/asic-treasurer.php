@@ -8,6 +8,16 @@ return [
 
     // E1 - Tariffs
     'tariffs' => [
+        'tabs' => ['fees' => 'Fees', 'addons' => 'Additional services', 'settings' => 'Periods & bank account'],
+        'free' => 'Free',
+        'set' => 'Set',
+        'saved' => 'Fee saved.',
+        'ended' => 'Ended',
+        'no_period' => 'No period yet. Create one in the Periods & bank account tab.',
+        'used_note' => 'This fee is used in an invoice, so it cannot be changed.',
+        'pubs' => ['Tidak' => 'No publication', 'Prosiding' => '+ Proceedings', 'Jurnal' => '+ Journal'],
+        'modes' => ['Luring' => 'Onsite', 'Daring' => 'Online'],
+        'types' => ['Regular' => 'General', 'Student' => 'Student', 'Committee' => 'Committee'],
         'title' => 'Registration Fees',
         'heading' => 'Registration fees',
         'subtitle' => 'Indonesian participants pay in IDR, others in USD.',
@@ -19,7 +29,7 @@ return [
         'choose_period' => 'Choose period',
         'category' => 'Category',
         'group' => 'Participant group',
-        'groups' => ['Semua' => 'All', 'Presenter' => 'Presenter', 'Listener' => 'Non-presenter (Listener)'],
+        'groups' => ['Semua' => 'All participants', 'Presenter' => 'Presenter', 'Listener' => 'Non-presenter'],
         'mode' => 'Mode',
         'publication' => 'Publication option',
         'currency' => 'Currency',

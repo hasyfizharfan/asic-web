@@ -150,7 +150,7 @@ class DocumentTemplateController extends Controller
         parameters: [new OA\Parameter(name: 'id_template', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))], responses: [new OA\Response(response: 200, description: 'Berkas'), new OA\Response(response: 404, description: 'Tidak ada berkas')])]
     public function download(int $id_template): StreamedResponse
     {
-        return self::stream(DocumentTemplate::findOrFail($id_template), $this->documents->disk());
+        return self::stream(DocumentTemplate::findOrFail($id_template), $this->documents->disk(), request()->boolean('inline'));
     }
 
     #[OA\Get(path: '/api/document-templates/preview/{jenis}', summary: 'Pratinjau dokumen terbit dengan data CONTOH', description: 'HTML berwatermark CONTOH/SAMPLE; tidak membuat IssuedDocument.', tags: ['Template Dokumen'], security: [['sanctumAuth' => []]],
@@ -193,12 +193,16 @@ class DocumentTemplateController extends Controller
     }
 
     /** Alirkan berkas template dari disk privat dengan nama unduhan yang disanitasi. */
-    public static function stream(DocumentTemplate $template, string $disk): StreamedResponse
+    public static function stream(DocumentTemplate $template, string $disk, bool $inline = false): StreamedResponse
     {
         $path = (string) $template->file_template;
         abort_if(str_starts_with($path, 'builtin:') || ! Storage::disk($disk)->exists($path), Response::HTTP_NOT_FOUND);
         $ext = pathinfo($path, PATHINFO_EXTENSION);
         $name = Str::slug($template->nama_template ?: $template->jenis_dokumen).($template->versi ? '-v'.Str::slug($template->versi) : '').'.'.$ext;
+
+        if ($inline && strtolower($ext) === 'pdf') {
+            return Storage::disk($disk)->response($path, $name, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private, max-age=0, no-store', 'X-Content-Type-Options' => 'nosniff'], 'inline');
+        }
 
         return Storage::disk($disk)->download($path, $name, ['Cache-Control' => 'private, max-age=0, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }

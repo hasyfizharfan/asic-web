@@ -164,11 +164,13 @@ class AbstractController extends Controller
         }
 
         // Abstrak yang sudah diputuskan Tim Abstrak tidak boleh diganti (status tidak boleh kembali ke Diajukan).
-        $decided = $registration->abstractSubmission?->status_abstrak;
-        if ($decided !== null && $decided !== 'Diajukan') {
+        $current = $registration->abstractSubmission;
+        if ($current && ! $current->canBeReplaced()) {
             return response()->json([
                 'success' => false,
-                'message' => __('asic-api.messages.abstract_already_decided', ['status' => $decided]),
+                'message' => $current->revisionExpired()
+                    ? __('asic-api.messages.revision_closed', ['date' => $current->batas_revisi->translatedFormat('j F Y')])
+                    : __('asic-api.messages.abstract_already_decided', ['status' => $current->status_abstrak]),
             ], Response::HTTP_CONFLICT);
         }
 
@@ -191,6 +193,8 @@ class AbstractController extends Controller
                 'file_abstrak' => $filePath,
                 'tanggal_submit' => now(),
                 'status_abstrak' => 'Diajukan',
+                'kata_kunci' => $validated['kata_kunci'] ?? $existingAbstract?->kata_kunci,
+                'batas_revisi' => null,
             ]
         );
         // Tim Abstrak diberi tahu tanpa nama peserta (cukup judul & bidang).
@@ -270,6 +274,11 @@ class AbstractController extends Controller
         $extension = strtolower(pathinfo($abstract->file_abstrak, PATHINFO_EXTENSION));
         abort_unless(in_array($extension, ['pdf', 'doc', 'docx'], true), Response::HTTP_NOT_FOUND);
 
-        return $privateDisk->download($abstract->file_abstrak, 'abstract-'.$abstract->id_abstract.'.'.$extension);
+        $name = 'abstract-'.$abstract->id_abstract.'.'.$extension;
+        if ($extension === 'pdf' && request()->boolean('inline')) {
+            return $privateDisk->response($abstract->file_abstrak, $name, ['Content-Type' => 'application/pdf'], 'inline');
+        }
+
+        return $privateDisk->download($abstract->file_abstrak, $name);
     }
 }

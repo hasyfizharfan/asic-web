@@ -13,7 +13,7 @@
     participant() { return this.submission?.registration?.participant || {}; },
     email() { return this.participant()?.user_account?.email || this.participant()?.userAccount?.email || '—'; },
     async issueDocuments() {
-        if (!this.submission || this.submission.status_abstrak === 'Diajukan') return;
+        if (!this.submission || ['Diajukan', 'Revisi'].includes(this.submission.status_abstrak)) return;
         this.issuing = true; this.actionError = '';
         const r = await window.asicApi.post('/api/tim-abstrak/submissions/{{ (int) $id }}/issue-documents', {}); this.issuing = false;
         if (!r.ok) { this.actionError = r.status === 409 ? 'Abstrak masih menunggu putusan Tim Abstrak.' : (r.error || 'Dokumen gagal diterbitkan.'); await this.load(); return; }

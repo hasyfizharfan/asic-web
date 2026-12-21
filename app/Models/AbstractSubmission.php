@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 class AbstractSubmission extends Model
 {
@@ -60,6 +61,8 @@ class AbstractSubmission extends Model
         'file_abstrak',
         'tanggal_submit',
         'status_abstrak',
+        'kata_kunci',
+        'batas_revisi',
     ];
 
     /**
@@ -71,7 +74,39 @@ class AbstractSubmission extends Model
     {
         return [
             'tanggal_submit' => 'datetime',
+            'batas_revisi' => 'date',
         ];
+    }
+
+    /** Peserta boleh mengirim (ulang): belum diputuskan, atau diminta revisi dan batas waktunya belum lewat. */
+    public function canBeReplaced(): bool
+    {
+        return $this->status_abstrak === 'Diajukan' || ($this->status_abstrak === 'Revisi' && ! $this->revisionExpired());
+    }
+
+    public function revisionExpired(): bool
+    {
+        return $this->status_abstrak === 'Revisi' && $this->batas_revisi !== null && $this->batas_revisi->copy()->endOfDay()->isPast();
+    }
+
+    /**
+     * Batas revisi: akhir periode pendaftaran peserta ini. Bila sudah lewat (penilaian sering baru selesai setelah
+     * gelombang ditutup), dipakai periode terdekat di event yang sama yang belum berakhir. Null = waktu sudah habis.
+     */
+    public function revisionDeadline(): ?Carbon
+    {
+        $period = $this->registration?->registrationPeriod;
+        if ($period === null || $period->isOver()) {
+            $period = RegistrationPeriod::nextOpen($this->registration?->id_event);
+        }
+
+        return $period === null ? null : Carbon::parse($period->tanggal_selesai)->startOfDay();
+    }
+
+    /** Tim Abstrak memutuskan abstrak baru, atau abstrak yang tidak direvisi sampai batas waktunya. */
+    public function awaitsDecision(): bool
+    {
+        return $this->status_abstrak === 'Diajukan' || $this->revisionExpired();
     }
 
     /**

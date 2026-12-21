@@ -45,7 +45,7 @@ class ReregistrationController extends Controller
             return response()->json(['success' => false, 'message' => __('asic-api.reregistration.token_invalid')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        return $this->respond($this->service->register($event, $registration, $request->user()));
+        return $this->respond($this->service->register($event, $registration, $request->user(), $request->boolean('uji')));
     }
 
     #[OA\Post(
@@ -68,7 +68,7 @@ class ReregistrationController extends Controller
         $event = Event::findOrFail($id_event);
         $registration = Registration::with(['participant', 'invoice'])->findOrFail($request->validated('id_registration'));
 
-        return $this->respond($this->service->register($event, $registration, $request->user()));
+        return $this->respond($this->service->register($event, $registration, $request->user(), $request->boolean('uji')));
     }
 
     /** @param array{status: int, message: string, registration: Registration|null} $result */

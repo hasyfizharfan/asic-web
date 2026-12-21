@@ -107,7 +107,7 @@ class RecapAndExportTest extends TestCase
         $this->assertSame(['Diajukan' => 1, 'Diterima' => 1, 'Ditolak' => 1], $this->counts($d['by_status']));
         $this->assertSame(['Oral' => 2, 'Poster' => 1], $this->counts($d['by_presentation_method']));
         $this->assertSame(['Crop Production' => 2, 'Soil Management' => 1], $this->counts($d['by_scope']));
-        $this->assertEquals(['diterima' => 1, 'ditolak' => 1, 'menunggu_seleksi' => 1, 'acceptance_rate_percent' => 50], $d['selection']);
+        $this->assertEquals(['diterima' => 1, 'ditolak' => 1, 'menunggu_seleksi' => 1, 'revisi' => 0, 'acceptance_rate_percent' => 50], $d['selection']);
         $this->assertSame(2, $d['reviews_total']);
     }
 
