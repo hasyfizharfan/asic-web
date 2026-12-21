@@ -265,12 +265,12 @@ return [
             'step_type' => 'Participation type',
             'types' => [
                 'Oral Presenter' => ['title' => 'Oral presenter', 'desc' => '7-minute talk + 3-minute discussion in a parallel session.'],
-                'Poster Presenter' => ['title' => 'Poster presenter', 'desc' => 'Display a 60 × 160 cm X-banner poster.'],
+                'Poster Presenter' => ['title' => 'Poster presenter', 'desc' => 'Display a 60 × 160 cm X-banner poster. Onsite only.'],
                 'Listener' => ['title' => 'Listener', 'desc' => 'Attend without presenting; LoA issued automatically.'],
             ],
             'type_points' => [
                 'Oral Presenter' => ['Submit an abstract in English, max. 250 words.', '7-minute talk, then 3 minutes of discussion.', 'LoA and invoice are issued once the abstract is accepted.', 'Certificate after presenting and checking in.'],
-                'Poster Presenter' => ['Submit an abstract in English, max. 250 words.', 'Prepare a 60 × 160 cm X-banner and explain it to visitors.', 'LoA and invoice are issued once the abstract is accepted.', 'Certificate after presenting and checking in.'],
+                'Poster Presenter' => ['Onsite participants only.', 'Submit an abstract in English, max. 250 words.', 'Prepare a 60 × 160 cm X-banner and explain it to visitors.', 'LoA and invoice are issued once the abstract is accepted.', 'Certificate after presenting and checking in.'],
                 'Listener' => ['No abstract needed.', 'Join the plenary and parallel sessions.', 'LoA and invoice are issued right away.', 'Certificate after checking in.'],
             ],
             'trip' => [

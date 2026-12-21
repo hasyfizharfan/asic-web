@@ -104,7 +104,9 @@ class RegisterRequest extends FormRequest
                 $registrar = app(SeminarRegistrar::class);
                 $currency = Currency::forCountry($this->input('country') ?: 'Indonesia');
                 $seminar = $this->input('seminar');
-                if (! $registrar->isOpen($seminar, $currency)) {
+                if (SeminarRegistrar::posterNeedsOnsite($seminar['participation_type'] ?? null, $seminar['attendance_mode'] ?? null)) {
+                    $validator->errors()->add('seminar', __('asic-api.messages.poster_onsite_only'));
+                } elseif (! $registrar->isOpen($seminar, $currency)) {
                     $validator->errors()->add('seminar', __('asic-auth.wizard.seminar_unavailable'));
                 }
                 foreach ($registrar->addOnProblems($seminar['add_ons'] ?? [], (int) $seminar['id_event'], $currency, $seminar['attendance_mode'] ?? null) as $message) {

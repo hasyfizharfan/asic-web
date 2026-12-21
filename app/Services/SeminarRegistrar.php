@@ -41,6 +41,12 @@ class SeminarRegistrar
         ];
     }
 
+    /** Poster dipajang dan dinilai di tempat acara, jadi hanya untuk peserta luring (keputusan 21 Des 2026). */
+    public static function posterNeedsOnsite(mixed $participationType, mixed $mode): bool
+    {
+        return $participationType === 'Poster Presenter' && $mode === 'Daring';
+    }
+
     /**
      * Layanan tambahan harus aktif, milik event yang sama, dan sudah bertarif dalam mata uang peserta.
      * Field trip hanya untuk peserta luring.
@@ -76,6 +82,7 @@ class SeminarRegistrar
             && (int) $period->id_event === (int) ($data['id_event'] ?? 0)
             && $period->event?->status_event === 'Aktif'
             && $this->periodIsOpen($period)
+            && ! self::posterNeedsOnsite($data['participation_type'] ?? null, $data['attendance_mode'] ?? null)
             && RegistrationFee::match([
                 'id_event' => $data['id_event'], 'id_period' => $data['id_period'],
                 'registration_type' => $data['registration_type'] ?? null, 'attendance_mode' => $data['attendance_mode'] ?? null,

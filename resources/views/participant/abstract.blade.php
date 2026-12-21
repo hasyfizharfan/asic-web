@@ -9,7 +9,7 @@
     get canReplace() { return this.abstractSubmission?.status_abstrak === 'Diajukan' || this.revising; },
     startEdit() {
         this.editing = true;
-        this.$nextTick(() => { const f = this.$refs.absForm; f.judul_abstrak.value = this.abstractSubmission.judul_abstrak || ''; f.scope.value = this.abstractSubmission.scope || ''; f.kata_kunci.value = this.abstractSubmission.kata_kunci || ''; f.metode_presentasi.value = this.abstractSubmission.metode_presentasi || 'Oral'; f.judul_abstrak.focus(); });
+        this.$nextTick(() => { const f = this.$refs.absForm; f.judul_abstrak.value = this.abstractSubmission.judul_abstrak || ''; f.scope.value = this.abstractSubmission.scope || ''; f.kata_kunci.value = this.abstractSubmission.kata_kunci || ''; f.metode_presentasi.value = this.registration.attendance_mode === 'Daring' ? 'Oral' : (this.abstractSubmission.metode_presentasi || 'Oral'); f.judul_abstrak.focus(); });
     },
     async init() { await this.load(); },
     async load() {
@@ -22,6 +22,8 @@
         this.registration = this.registrations.find(row => String(row.id_registration) === String(requested)) || this.registrations[0] || null;
         this.abstractSubmission = this.registration?.abstract_submission || null;
         if (!this.registration) this.loadError = this.i18n.no_registration;
+        // Pilihan awal mengikuti jenis peserta yang didaftarkan.
+        else if (!this.abstractSubmission && this.registration.participation_type === 'Poster Presenter' && this.registration.attendance_mode === 'Luring') this.$nextTick(() => { this.$refs.absForm.metode_presentasi.value = 'Poster'; });
     },
     async submit(event) {
         this.fieldErrors = {};
@@ -78,7 +80,8 @@
             </label>
             <p x-show="fieldErrors.scope" x-text="fieldErrors.scope?.[0]" class="text-sm text-error"></p>
             <label class="block text-sm font-semibold">{{ $t['field_method'] }}
-                <select name="metode_presentasi" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="Oral">Oral</option><option value="Poster">Poster</option></select>
+                <select name="metode_presentasi" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="Oral">Oral</option><template x-if="registration?.attendance_mode !== 'Daring'"><option value="Poster">Poster</option></template></select>
+                <span x-show="registration?.attendance_mode === 'Daring'" class="mt-1 block font-normal text-on-surface-variant">{{ __('asic-api.messages.poster_onsite_only') }}</span>
             </label>
             <p x-show="fieldErrors.metode_presentasi" x-text="fieldErrors.metode_presentasi?.[0]" class="text-sm text-error"></p>
             <label class="block text-sm font-semibold">{{ $t['field_keywords'] }}

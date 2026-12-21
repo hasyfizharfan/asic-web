@@ -62,6 +62,9 @@ class StoreRegistrationRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                if (SeminarRegistrar::posterNeedsOnsite($this->input('participation_type'), $this->input('attendance_mode'))) {
+                    $validator->errors()->add('attendance_mode', __('asic-api.messages.poster_onsite_only'));
+                }
                 $problems = app(SeminarRegistrar::class)->addOnProblems(
                     $this->input('add_ons'), (int) $this->input('id_event'), Currency::forParticipant($this->user()?->participant),
                     $this->input('attendance_mode')

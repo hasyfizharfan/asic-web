@@ -265,12 +265,12 @@ return [
             'step_type' => 'Jenis partisipasi',
             'types' => [
                 'Oral Presenter' => ['title' => 'Pemakalah oral', 'desc' => 'Presentasi 7 menit + diskusi 3 menit di sesi paralel.'],
-                'Poster Presenter' => ['title' => 'Pemakalah poster', 'desc' => 'Menampilkan poster X-banner 60 × 160 cm.'],
+                'Poster Presenter' => ['title' => 'Pemakalah poster', 'desc' => 'Menampilkan poster X-banner 60 × 160 cm. Khusus luring.'],
                 'Listener' => ['title' => 'Listener', 'desc' => 'Peserta pendengar; LoA terbit otomatis.'],
             ],
             'type_points' => [
                 'Oral Presenter' => ['Kirim abstrak berbahasa Inggris, maks. 250 kata.', 'Presentasi 7 menit, lalu diskusi 3 menit.', 'LoA dan invoice terbit setelah abstrak diterima.', 'Sertifikat terbit setelah presentasi dan absen.'],
-                'Poster Presenter' => ['Kirim abstrak berbahasa Inggris, maks. 250 kata.', 'Siapkan poster X-banner 60 × 160 cm dan jelaskan ke pengunjung.', 'LoA dan invoice terbit setelah abstrak diterima.', 'Sertifikat terbit setelah presentasi dan absen.'],
+                'Poster Presenter' => ['Khusus peserta luring.', 'Kirim abstrak berbahasa Inggris, maks. 250 kata.', 'Siapkan poster X-banner 60 × 160 cm dan jelaskan ke pengunjung.', 'LoA dan invoice terbit setelah abstrak diterima.', 'Sertifikat terbit setelah presentasi dan absen.'],
                 'Listener' => ['Tidak perlu mengirim abstrak.', 'Ikuti sesi pleno dan paralel.', 'LoA dan invoice langsung terbit.', 'Sertifikat terbit setelah absen.'],
             ],
             'trip' => [

@@ -75,7 +75,7 @@ return [
     ],
     'present' => [
         'title' => 'Oral or poster', 'oral' => 'Oral presentation', 'poster' => 'Poster presentation',
-        'oral_lead' => '7 minutes with slides, then 3 minutes of discussion.', 'poster_lead' => 'A 60 × 160 cm X-banner that you explain to visitors in person.',
+        'oral_lead' => '7 minutes with slides, then 3 minutes of discussion.', 'poster_lead' => 'A 60 × 160 cm X-banner that you explain to visitors in person. Onsite participants only.',
     ],
     'dates' => [
         'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_open' => 'days until it opens', 'days_to_go' => 'days to go',
@@ -98,7 +98,7 @@ return [
         'card' => [
             'general' => ['General presenter', 'Lecturers, researchers and practitioners (oral or poster)'],
             'student' => ['Student presenter', 'Active undergraduate and postgraduate students (oral or poster)'],
-            'presenter' => ['Presenter', 'General and student (oral or poster)'],
+            'presenter' => ['Presenter', 'General and student (oral)'],
             'listener' => ['Non-presenter', 'Attend as a listener'],
         ],
         'free' => 'Free', 'flat' => 'Flat rate', 'pub_extra' => 'Proceedings publication', 'journal_extra' => 'Journal publication',

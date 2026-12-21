@@ -134,6 +134,7 @@ return [
         'pengumuman_tidak_ditemukan' => 'Pengumuman tidak ditemukan.',
         'periode_pendaftaran_yang_dipilih_sudah_ditutup_ata' => 'Periode pendaftaran yang dipilih sudah ditutup atau tidak aktif.',
         'perubahan_konfigurasi_roles_permissions_matrix_ber' => 'Perubahan konfigurasi Roles & Permissions Matrix berhasil disimpan dan langsung berlaku.',
+        'poster_onsite_only' => 'Poster hanya untuk peserta luring.',
         'peserta_kategori_listener_tidak_perlu_mengirimkan' => 'Peserta kategori Listener tidak perlu mengirimkan naskah abstrak.',
         'presensi_ditolak_invoice_belum_tersedia_atau_statu' => 'Presensi ditolak: invoice belum tersedia atau status pembayaran belum Terverifikasi.',
         'presensi_hanya_dapat_dilakukan_selama_jadwal_sesi' => 'Presensi hanya dapat dilakukan selama jadwal sesi berlangsung.',

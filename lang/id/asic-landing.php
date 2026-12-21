@@ -75,7 +75,7 @@ return [
     ],
     'present' => [
         'title' => 'Oral atau poster', 'oral' => 'Presentasi oral', 'poster' => 'Presentasi poster',
-        'oral_lead' => '7 menit presentasi dengan slide, lalu 3 menit diskusi.', 'poster_lead' => 'X-banner 60 × 160 cm yang Anda jelaskan langsung kepada pengunjung.',
+        'oral_lead' => '7 menit presentasi dengan slide, lalu 3 menit diskusi.', 'poster_lead' => 'X-banner 60 × 160 cm yang Anda jelaskan langsung kepada pengunjung. Khusus peserta luring.',
     ],
     'dates' => [
         'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_open' => 'hari lagi dibuka', 'days_to_go' => 'hari lagi',
@@ -98,7 +98,7 @@ return [
         'card' => [
             'general' => ['Presenter umum', 'Dosen, peneliti, dan praktisi (oral atau poster)'],
             'student' => ['Presenter mahasiswa', 'Mahasiswa S1, S2, dan S3 aktif (oral atau poster)'],
-            'presenter' => ['Presenter', 'Umum dan mahasiswa (oral atau poster)'],
+            'presenter' => ['Presenter', 'Umum dan mahasiswa (oral)'],
             'listener' => ['Non-presenter', 'Hadir sebagai pendengar'],
         ],
         'free' => 'Gratis', 'flat' => 'Tarif tetap', 'pub_extra' => 'Publikasi prosiding', 'journal_extra' => 'Publikasi jurnal',

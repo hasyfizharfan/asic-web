@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -161,6 +162,10 @@ class AbstractController extends Controller
                 'success' => false,
                 'message' => __('asic-api.messages.peserta_kategori_listener_tidak_perlu_mengirimkan'),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($registration->attendance_mode === 'Daring' && $request->validated('metode_presentasi') === 'Poster') {
+            throw ValidationException::withMessages(['metode_presentasi' => __('asic-api.messages.poster_onsite_only')]);
         }
 
         // Abstrak yang sudah diputuskan Tim Abstrak tidak boleh diganti (status tidak boleh kembali ke Diajukan).

@@ -128,7 +128,7 @@ final class OfficialContent
 
     /** [pertanyaan id, en, jawaban id, en] */
     public const FAQS = [
-        ['Apakah boleh hadir secara daring?', 'Can I attend online?', 'Boleh. Presenter daring membayar tarif tetap, sedangkan non-presenter daring gratis.', 'Yes. Online presenters pay a flat rate, and online non-presenters attend free of charge.'],
+        ['Apakah boleh hadir secara daring?', 'Can I attend online?', 'Boleh, untuk presenter oral dan non-presenter. Presenter oral daring membayar tarif tetap, sedangkan non-presenter daring gratis. Presentasi poster hanya untuk peserta luring.', 'Yes, as an oral presenter or non-presenter. Online oral presenters pay a flat rate, and online non-presenters attend free of charge. Poster presentations are onsite only.'],
         ['Berapa batas waktu pembayaran?', 'What is the payment deadline?', 'Batasnya tertulis di invoice Anda. Tarif early bird hangus bila lewat batas.', 'The deadline is stated on your invoice. The early bird rate lapses after that date.'],
         ['Bagaimana syarat sertifikat?', 'What are the certificate requirements?', 'Presenter wajib presentasi sesuai jadwal dan mengisi daftar hadir. Non-presenter wajib mengikuti acara secara penuh.', 'Presenters must present as scheduled and record their attendance. Non-presenters must attend the full event.'],
         ['Apakah ada penghargaan untuk presenter?', 'Are there awards for presenters?', 'Ada, untuk 6 presenter oral luring, 6 presenter oral daring, 1 poster, dan 3 presenter mahasiswa terbaik.', 'Yes: the 6 best onsite oral presenters, 6 best online oral presenters, 1 best poster and 3 best student presenters.'],

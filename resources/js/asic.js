@@ -46,9 +46,10 @@ window.asicMoney = function (value, currency = 'IDR') {
     }).format(Number(value || 0));
 };
 
-/** Tarif yang berlaku untuk jenis partisipasi: tarif khusus Presenter/Listener didahulukan daripada tarif "Semua". */
+/** Tarif yang berlaku untuk jenis partisipasi: tarif khusus Presenter/Listener didahulukan daripada tarif "Semua". Poster hanya luring. */
 window.asicFeesFor = function (fees, participationType) {
     const group = participationType === 'Listener' ? 'Listener' : 'Presenter';
+    if (participationType === 'Poster Presenter') fees = fees.filter((f) => f.attendance_mode === 'Luring');
     const key = (f) => [f.registration_type, f.attendance_mode, f.tujuan_publikasi].join('|');
     const own = fees.filter((f) => f.jenis_peserta === group);
     const taken = new Set(own.map(key));
