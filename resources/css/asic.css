@@ -23,34 +23,45 @@
     --text-base: 1.0625rem;
     --font-poppins: Calibri, 'Carlito', sans-serif;
 
+    /* Semua sudut lancip (permintaan Bang, Des 2026). Untuk kembali membulat, cukup isi nilai di sini. */
+    --radius: 0px;
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+    --radius-4xl: 0px;
+
     /* ASIC Material 3 Color System (Portal) */
-    --color-primary: #0B5D2E; /* Figma: Primary Green */
-    --color-primary-container: #168348; /* Figma: Bright Green */
+    --color-primary: #0A4527; /* Figma: Primary Green */
+    --color-primary-container: #0F6238; /* Figma: Bright Green */
     --color-on-primary: #ffffff;
-    --color-on-primary-container: #E6F4EA;
-    --color-primary-fixed: #E6F4EA;
-    --color-primary-fixed-dim: #cfe6d6;
-    --color-on-primary-fixed: #084A26;
-    --color-on-primary-fixed-variant: #0B5D2E;
-    --color-inverse-primary: #cfe6d6;
+    --color-on-primary-container: #E2ECE5;
+    --color-primary-fixed: #E2ECE5;
+    --color-primary-fixed-dim: #C6D9CC;
+    --color-on-primary-fixed: #06301C;
+    --color-on-primary-fixed-variant: #0A4527;
+    --color-inverse-primary: #C6D9CC;
 
     --color-secondary: #7a5d00; /* teks di atas kuning muda */
-    --color-secondary-container: #F5C518; /* Figma: Accent Yellow */
+    --color-secondary-container: #E9B41A; /* Figma: Accent Yellow */
     --color-on-secondary: #ffffff;
     --color-on-secondary-container: #182820;
     --color-secondary-fixed: #FEF6D8;
-    --color-secondary-fixed-dim: #F5C518;
+    --color-secondary-fixed-dim: #E9B41A;
     --color-on-secondary-fixed: #182820;
     --color-on-secondary-fixed-variant: #7a5d00;
 
-    --color-tertiary: #168348; /* Figma: Bright Green */
-    --color-tertiary-container: #0B5D2E;
+    --color-tertiary: #0F6238; /* Figma: Bright Green */
+    --color-tertiary-container: #0A4527;
     --color-on-tertiary: #ffffff;
-    --color-on-tertiary-container: #E6F4EA;
-    --color-tertiary-fixed: #E6F4EA; /* Figma: Light Green */
-    --color-tertiary-fixed-dim: #cfe6d6;
-    --color-on-tertiary-fixed: #084A26;
-    --color-on-tertiary-fixed-variant: #0B5D2E;
+    --color-on-tertiary-container: #E2ECE5;
+    --color-tertiary-fixed: #E2ECE5; /* Figma: Light Green */
+    --color-tertiary-fixed-dim: #C6D9CC;
+    --color-on-tertiary-fixed: #06301C;
+    --color-on-tertiary-fixed-variant: #0A4527;
 
     --color-surface: #F7FAF8; /* Figma: Background */
     --color-background: #F7FAF8;
@@ -62,7 +73,7 @@
     --color-surface-container-high: #E4ECE6;
     --color-surface-container-highest: #DDE6DF;
     --color-surface-variant: #DDE6DF;
-    --color-surface-tint: #168348;
+    --color-surface-tint: #0F6238;
 
     --color-on-surface: #182820; /* Figma: Text Dark */
     --color-on-surface-variant: #4A584F; /* lebih gelap dari Figma (#66746C) agar Calibri tidak tampak tipis */
@@ -80,13 +91,13 @@
     --color-on-error-container: #93000a;
 
     /* Landing Page Specific Tokens */
-    --color-forest: #0B5D2E;
-    --color-deep: #084A26; /* Figma: Dark Green */
-    --color-gold: #F5C518;
-    --color-mist: #E6F4EA; /* Figma: Light Green */
+    --color-forest: #0A4527;
+    --color-deep: #06301C; /* Figma: Dark Green */
+    --color-gold: #E9B41A;
+    --color-mist: #E2ECE5; /* Figma: Light Green */
     --color-ink: #182820;
-    --color-light-green: #E6F4EA;
-    --color-bright-green: #168348;
+    --color-light-green: #E2ECE5;
+    --color-bright-green: #0F6238;
 
     /* Spacing Tokens */
     --spacing-space-xs: 0.25rem;
@@ -357,7 +368,7 @@ body {
 /* Scrollbar tipis (bukan disembunyikan) agar tabel/menu yang bisa digeser tetap terlihat. */
 * { scrollbar-width: thin; scrollbar-color: #9AAA9E transparent; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #9AAA9E; border-radius: 9999px; }
+::-webkit-scrollbar-thumb { background: #9AAA9E; border-radius: var(--radius-lg); }
 ::-webkit-scrollbar-track { background: transparent; }
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
@@ -379,7 +390,7 @@ body {
         display: block;
         min-height: 44px;
         border: 1px solid #9aaa9e;
-        border-radius: 9px;
+        border-radius: var(--radius-lg);
         background-color: #ffffff;
         color: var(--color-on-surface);
         padding: 0.625rem 0.875rem;
@@ -393,31 +404,31 @@ body {
     input::placeholder, textarea::placeholder { color: #7b897f; opacity: 1; }
     input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { border-color: #66746c; }
     input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
-        outline: 2px solid #168348;
+        outline: 2px solid #0F6238;
         outline-offset: 2px;
     }
-    input:focus, select:focus, textarea:focus { border-color: #168348; box-shadow: 0 0 0 3px rgba(22, 131, 72, 0.18); outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #0F6238; box-shadow: 0 0 0 3px rgba(15, 98, 56, 0.2); outline: none; }
     input:disabled, select:disabled, textarea:disabled { background-color: #eef2ef; color: #66746c; cursor: not-allowed; }
     input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--color-error); }
     input[type='checkbox'], input[type='radio'] {
         width: 18px; height: 18px; flex-shrink: 0;
-        accent-color: #0b5d2e;
+        accent-color: #0A4527;
         cursor: pointer;
     }
     /* Kotak unggah: beri ruang di dalam agar tombol tidak terpotong oleh tepi input. */
     input[type='file'] {
         display: block; width: 100%; max-width: 100%; min-height: 48px;
-        padding: 5px; border: 1px dashed #9aaa9e; border-radius: 12px; background: #fff;
+        padding: 5px; border: 1px dashed #9aaa9e; border-radius: var(--radius-lg); background: #fff;
         font-size: 14px; color: #3b4a40; line-height: 36px; cursor: pointer;
     }
-    input[type='file']:hover { border-color: #168348; background: #f7faf8; }
+    input[type='file']:hover { border-color: #0F6238; background: #f7faf8; }
     input[type='file']::file-selector-button {
         margin-right: 0.75rem;
         height: 36px;
-        border: 1px solid #0b5d2e;
-        border-radius: 9px;
-        background: #e6f4ea;
-        color: #0b5d2e;
+        border: 1px solid #0A4527;
+        border-radius: var(--radius-lg);
+        background: #E2ECE5;
+        color: #0A4527;
         padding: 0 0.875rem;
         font-weight: 700;
         cursor: pointer;
@@ -432,24 +443,24 @@ body {
     border-color: #9aaa9e;
 }
 :is(input, select, textarea):is(.border-surface-container-highest, .border-surface-container-high, .border-outline-variant):focus {
-    border-color: #168348;
+    border-color: #0F6238;
 }
 
 /* Tombol aksi ikon di tabel portal. Label wajib lewat aria-label (dipakai juga sebagai tooltip). */
 @layer components {
     .icon-btn {
         position: relative; display: inline-flex; height: 28px; width: 28px; flex-shrink: 0; align-items: center; justify-content: center;
-        border-radius: 8px; border: 1px solid #dce4da; background: #fff; color: #0b5d2e; transition: background-color .15s, border-color .15s, color .15s;
+        border-radius: var(--radius-lg); border: 1px solid #dce4da; background: #fff; color: #0A4527; transition: background-color .15s, border-color .15s, color .15s;
     }
     .icon-btn .material-symbols-outlined { font-size: 16px; }
-    .icon-btn:hover:not(:disabled) { background: #e6f4ea; border-color: #168348; }
+    .icon-btn:hover:not(:disabled) { background: #E2ECE5; border-color: #0F6238; }
     .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
     .icon-btn-danger { color: #ba1a1a; }
     .icon-btn-danger:hover:not(:disabled) { background: #ffdad6; border-color: #ba1a1a; }
     .icon-btn-muted { color: #3b4a40; }
     .icon-btn[aria-label]:hover::after, .icon-btn[aria-label]:focus-visible::after {
         content: attr(aria-label); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-        white-space: nowrap; border-radius: 8px; background: #182820; color: #fff; padding: 4px 8px; font-size: 12px; font-weight: 600;
+        white-space: nowrap; border-radius: var(--radius-lg); background: #182820; color: #fff; padding: 4px 8px; font-size: 12px; font-weight: 600;
         pointer-events: none; z-index: 30;
     }
     /* Tooltip di bawah tombol (mis. tombol di tepi atas jendela) dan rata kanan untuk tombol paling kanan. */
@@ -461,10 +472,10 @@ body {
     .icon-btn + .icon-btn, .icon-btn + template + .icon-btn { margin-left: 4px; }
     .icon-btn-group > .icon-btn + .icon-btn { margin-left: 0; }
     .act-btn {
-        display: inline-flex; min-height: 30px; align-items: center; gap: 5px; border-radius: 8px; border: 1px solid #dce4da; background: #fff;
-        padding: 0 10px; font-size: 12.5px; font-weight: 600; color: #0b5d2e; transition: background-color .15s, border-color .15s;
+        display: inline-flex; min-height: 30px; align-items: center; gap: 5px; border-radius: var(--radius-lg); border: 1px solid #dce4da; background: #fff;
+        padding: 0 10px; font-size: 12.5px; font-weight: 600; color: #0A4527; transition: background-color .15s, border-color .15s;
     }
-    .act-btn:hover { background: #e6f4ea; border-color: #168348; }
+    .act-btn:hover { background: #E2ECE5; border-color: #0F6238; }
     .act-btn .material-symbols-outlined { font-size: 16px; }
 }
 
@@ -482,11 +493,11 @@ body {
 .asic-stage.is-moving { clip-path: inset(0 -12px); }
 .asic-back { width: 0; margin-right: 0; opacity: 0; border-color: transparent; transition: width .45s cubic-bezier(.6, 0, .25, 1), margin-right .45s cubic-bezier(.6, 0, .25, 1), opacity .3s ease, border-color .2s ease; }
 .asic-back.is-open { width: 48px; margin-right: 12px; opacity: 1; border-color: #bfc9bd; }
-.asic-choice { border-color: #d5ded8; transition: border-color .2s ease, background-color .2s ease, transform .15s ease; }
+.asic-choice { border-color: #b9c6bd; background-color: #fff; transition: border-color .2s ease, background-color .2s ease, color .2s ease; }
 .asic-choice:hover { border-color: #9aaa9e; }
-.asic-choice:active { transform: scale(.97); }
-.asic-choice.is-on { border-color: var(--color-primary); background-color: #e6f4ea; }
-.asic-choice:has(:focus-visible) { outline: 2px solid #168348; outline-offset: 2px; }
+.asic-choice.is-on { z-index: 1; border-color: var(--color-primary); background-color: var(--color-primary); color: #fff; }
+.asic-choice.is-on .text-primary { color: #E9B41A; }
+.asic-choice:has(:focus-visible) { outline: 2px solid #0F6238; outline-offset: 2px; }
 .asic-check { fill: none; stroke: var(--color-primary); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .asic-check circle { stroke-dasharray: 208; stroke-dashoffset: 208; }
 .asic-check path { stroke-dasharray: 46; stroke-dashoffset: 46; }
@@ -511,3 +522,105 @@ body {
 .asic-portal aside nav a { font-weight: 700; }
 .asic-portal .border-surface-container-highest { border-color: #cbd7ce; }
 .asic-portal .act-btn { font-size: 0.9375rem; font-weight: 700; }
+
+/* ---------- Beranda ---------- */
+/* Navbar: lebar, tinggi, dan jarak berubah bersamaan dengan satu kurva; latarnya memudar masuk lewat ::before agar tidak berkedip. */
+.asic-nav { padding-top: 0; transition: padding-top .6s cubic-bezier(.6, 0, .3, 1); }
+.asic-nav.is-scrolled { padding-top: 12px; }
+.asic-nav__bar { position: relative; max-width: 100%; height: 96px; padding-inline: 24px; transition: max-width .6s cubic-bezier(.6, 0, .3, 1), height .6s cubic-bezier(.6, 0, .3, 1), padding-inline .6s cubic-bezier(.6, 0, .3, 1); }
+.asic-nav__bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #06291A; box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .5s ease; }
+.is-scrolled .asic-nav__bar { max-width: min(1360px, calc(100% - 24px)); height: 66px; padding-inline: 20px; }
+.is-scrolled .asic-nav__bar::before { opacity: 1; }
+.asic-nav__wide { max-width: 170px; overflow: hidden; padding-inline: 12px; transition: max-width .6s cubic-bezier(.6, 0, .3, 1), padding-inline .6s cubic-bezier(.6, 0, .3, 1), opacity .3s ease, visibility .7s, color .15s; }
+.is-scrolled .asic-nav__wide { max-width: 0; padding-inline: 0; opacity: 0; visibility: hidden; }
+@media (min-width: 1024px) { .asic-nav__bar { padding-inline: 64px; } .is-scrolled .asic-nav__bar { padding-inline: 28px; } }
+@media (max-width: 639px) { .asic-nav__bar { height: 80px; } }
+
+.asic-fibers { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .18) 0%, rgb(0 0 0 / .3) 38%, #000 68%); mask-image: linear-gradient(90deg, rgb(0 0 0 / .18) 0%, rgb(0 0 0 / .3) 38%, #000 68%); }
+.asic-fibers.is-ready { opacity: 1; }
+.asic-fibers canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+@media (max-width: 767px) { .asic-fibers { -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / .2), rgb(0 0 0 / .35)); mask-image: linear-gradient(180deg, rgb(0 0 0 / .2), rgb(0 0 0 / .35)); } }
+
+/* Tema: tanpa JavaScript atau dengan gerak minimal tampil sebagai foto penuh biasa. */
+.asic-expand__stage { position: relative; min-height: 80svh; overflow: hidden; }
+.asic-expand__frame { position: absolute; inset: 0; }
+.asic-expand__media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.asic-expand__scrim { position: absolute; inset: 0; background: #041C12; opacity: .74; }
+.asic-expand__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 6%; text-align: center; }
+.asic-expand__title { display: none; }
+.asic-expand.is-live { height: 240svh; }
+.asic-expand.is-live .asic-expand__stage { position: sticky; top: 0; height: 100svh; }
+.asic-expand.is-live .asic-expand__frame { will-change: clip-path; }
+.asic-expand.is-live .asic-expand__media { will-change: transform; transform-origin: 50% 0; }
+.asic-expand.is-live .asic-expand__title { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(64px, 17vw, 260px); font-weight: 700; line-height: 1; letter-spacing: -.045em; pointer-events: none; }
+
+/* Linimasa tanggal penting: mendatar di laptop, tegak di HP. --fill = bagian ruas yang sudah dilewati. */
+.asic-line { display: grid; }
+.asic-line__item { position: relative; min-height: 104px; padding: 0 0 34px 40px; }
+.asic-line__track { position: absolute; top: 6px; bottom: -6px; left: 8px; width: 4px; background: rgb(255 255 255 / .2); }
+.asic-line__track > span { position: absolute; inset: 0; background: #E9B41A; transform: scaleY(var(--fill)); transform-origin: top; }
+.asic-line__item:last-child .asic-line__track { bottom: 34px; }
+.asic-line__node { position: absolute; top: 3px; left: 1px; width: 18px; height: 18px; background: #06291A; border: 4px solid rgb(255 255 255 / .55); }
+.is-past .asic-line__node, .is-current .asic-line__node { background: #E9B41A; border-color: #E9B41A; }
+.is-past .asic-line__body { color: rgb(255 255 255 / .62); }
+.is-current .asic-line__body { color: #E9B41A; }
+/* Di HP penanda ditahan di bawah teks agendanya agar tidak menutupi tanggal. */
+.asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: scaleY(clamp(.52, var(--fill), .86)); }
+.asic-line__today { position: absolute; z-index: 2; left: 0; top: calc(6px + clamp(.52, var(--fill), .86) * 100%); width: 20px; height: 4px; background: #fff; }
+.asic-line__flag { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); display: flex; gap: 10px; white-space: nowrap; background: #fff; color: #041C12; padding: 5px 10px; font-size: 16px; line-height: 1.2; }
+.asic-line__item:has(.asic-line__today) { min-height: 190px; }
+@media (min-width: 1024px) {
+    .asic-line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+    .asic-line__item, .asic-line__item:has(.asic-line__today) { min-height: 0; padding: 44px 18px 0 0; }
+    .asic-line__track, .asic-line__item:last-child .asic-line__track { top: 7px; bottom: auto; left: 0; width: 100%; height: 6px; }
+    .asic-line__track > span, .asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: scaleX(var(--fill)); transform-origin: left; }
+    .asic-line__node { top: 0; left: 0; width: 20px; height: 20px; }
+    .asic-line__today { left: calc(var(--fill) * 100%); top: -26px; width: 4px; height: 46px; }
+    .asic-line__flag { left: 0; top: auto; bottom: 100%; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .js .asic-line .asic-line__track > span { transition: transform .5s cubic-bezier(.3, .6, .3, 1) calc(var(--i) * .25s + .2s); }
+    .js .asic-line .asic-line__today { transition: opacity .5s ease 1s; }
+    .js .asic-line:not(.is-in) .asic-line__today { opacity: 0; }
+    .js .asic-line:not(.is-in) .asic-line__item .asic-line__track > span { transform: scaleY(0) !important; }
+    .asic-line.is-in .asic-line__today::before { content: ''; position: absolute; inset: 0; background: #fff; animation: asic-ping 2s ease-out 1.4s infinite; }
+    .asic-agenda > li { animation: asic-agenda .5s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 45ms) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) { .js .asic-line:not(.is-in) .asic-line__item .asic-line__track > span { transform: scaleX(0) !important; } }
+@keyframes asic-ping { from { box-shadow: 0 0 0 0 rgb(255 255 255 / .55); } to { box-shadow: 0 0 0 16px rgb(255 255 255 / 0); } }
+@keyframes asic-agenda { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+
+.asic-day { background: rgb(255 255 255 / .08); color: rgb(255 255 255 / .85); transition: background-color .3s ease, color .3s ease; }
+.asic-day:hover { background: rgb(255 255 255 / .16); }
+.asic-day.is-on { background: #E9B41A; color: #041C12; }
+
+/* Pindah ke halaman masuk/daftar: panel tumbuh dari tombol sampai penuh, lalu menyusut menjadi panel foto (resources/js/motion.js). */
+.asic-curtain { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #041C12; will-change: clip-path; }
+.asic-curtain img.asic-curtain__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.asic-curtain::after { content: ''; position: absolute; inset: 0; background: rgb(4 28 18 / .72); }
+.asic-curtain__logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: clamp(130px, 16vw, 210px); transform: translate(-50%, -50%); }
+#asic-arrive { display: none; }
+.is-arriving #asic-arrive { display: block; }
+
+/* Isian kode 6 angka (gaya React Bits "Code Slots"). */
+.asic-code { position: relative; width: 100%; max-width: 380px; }
+.asic-code__cells { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; transition: gap .34s cubic-bezier(.4, 0, .2, 1), opacity .2s ease .2s; }
+.asic-code__slot { position: relative; height: 62px; display: grid; place-items: center; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px #9aaa9e; font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; transition: background-color .15s ease, box-shadow .15s ease; }
+.asic-code__slot.is-filled { background: #E2ECE5; box-shadow: inset 0 0 0 1px #0A4527; }
+.asic-code__slot.is-active { box-shadow: inset 0 0 0 2px #0A4527; }
+.asic-code__slot.is-active:not(.is-filled)::before { content: ''; width: 2px; height: 28px; background: #0A4527; animation: asic-caret 1s steps(1) infinite; }
+.asic-code__digit { animation: asic-digit .34s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.asic-code input { position: absolute !important; inset: 0; z-index: 2; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: text; }
+.asic-code.is-error { animation: asic-shake .3s ease-in-out; }
+.asic-code.is-error .asic-code__slot { background: #ffdad6; box-shadow: inset 0 0 0 1px var(--color-error); color: #93000a; }
+.asic-code.is-ok .asic-code__cells { gap: 0; opacity: 0; }
+.asic-code__ok { position: absolute; inset: 0; display: grid; place-items: center; background: #0A4527; color: #fff; opacity: 0; clip-path: inset(0 50%); transition: clip-path .4s cubic-bezier(.4, 0, .2, 1), opacity .1s; pointer-events: none; }
+.asic-code.is-ok .asic-code__ok { opacity: 1; clip-path: inset(0); }
+.asic-code.is-ok .asic-code__ok .material-symbols-outlined { animation: asic-digit .4s cubic-bezier(.2, 1.6, .4, 1) .22s backwards; }
+@keyframes asic-caret { 50% { opacity: 0; } }
+@keyframes asic-digit { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes asic-shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+@media (prefers-reduced-motion: reduce) {
+    .asic-nav, .asic-nav__bar, .asic-nav__bar::before, .asic-nav__wide, .asic-fibers, .asic-code__cells, .asic-code__ok { transition: none; }
+    .asic-code__digit, .asic-code.is-error { animation: none; }
+}

@@ -49,8 +49,8 @@
     </header>
 
     <div class="flex gap-2 text-sm" role="tablist">
-        <button type="button" role="tab" :aria-selected="!unreadOnly" @click="unreadOnly = false; load(true)" :class="!unreadOnly ? 'bg-primary text-white' : 'bg-surface-container-low'" class="rounded-full px-4 py-1.5 font-semibold">{{ $t('tab_all') }}</button>
-        <button type="button" role="tab" :aria-selected="unreadOnly" @click="unreadOnly = true; load(true)" :class="unreadOnly ? 'bg-primary text-white' : 'bg-surface-container-low'" class="rounded-full px-4 py-1.5 font-semibold"><span>{{ $t('tab_unread') }}</span> <span x-show="unread > 0" x-text="'(' + unread + ')'"></span></button>
+        <button type="button" role="tab" :aria-selected="!unreadOnly" @click="unreadOnly = false; load(true)" :class="!unreadOnly ? 'bg-primary text-white' : 'bg-surface-container-low'" class="rounded-2xl px-4 py-1.5 font-semibold">{{ $t('tab_all') }}</button>
+        <button type="button" role="tab" :aria-selected="unreadOnly" @click="unreadOnly = true; load(true)" :class="unreadOnly ? 'bg-primary text-white' : 'bg-surface-container-low'" class="rounded-2xl px-4 py-1.5 font-semibold"><span>{{ $t('tab_unread') }}</span> <span x-show="unread > 0" x-text="'(' + unread + ')'"></span></button>
     </div>
 
     <p x-show="loading && items.length === 0" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t('loading') }}</p>

@@ -12,7 +12,7 @@
         ['publication', 'tujuan_publikasi', $G['publication'], $G['publications']],
     ];
     $err = fn (string $f) => new \Illuminate\Support\HtmlString('<span x-show="errors.'.$f.'" x-text="errors.'.$f.'" role="alert" class="mt-1 block text-[13px] font-medium text-error" style="display:none"></span>');
-    $primaryBtn = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-bold text-white transition hover:bg-[#168348] active:scale-[.98] disabled:opacity-60';
+    $primaryBtn = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-[15px] font-bold text-white transition hover:bg-[#0F6238] active:scale-[.98] disabled:opacity-60';
     $h1 = 'font-serif text-[28px] font-semibold leading-tight text-[#182820]';
 @endphp
 
@@ -22,7 +22,7 @@
     <div class="asic-reveal" :class="step <= total ? 'is-open' : ''"><div><div class="pb-6">
         <div class="flex gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1" :aria-valuenow="step" aria-label="{{ $W['title'] }}">
             @foreach (range(1, 4) as $n)
-                <span class="h-1 flex-1 overflow-hidden rounded-full bg-surface-container-highest"><span class="block h-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out" :class="step >= {{ $n }} ? 'scale-x-100' : 'scale-x-0'"></span></span>
+                <span class="h-1 flex-1 overflow-hidden rounded-2xl bg-surface-container-highest"><span class="block h-full origin-left rounded-2xl bg-primary transition-transform duration-500 ease-out" :class="step >= {{ $n }} ? 'scale-x-100' : 'scale-x-0'"></span></span>
             @endforeach
         </div>
         <p class="mt-3 text-[13px] text-on-surface-variant" aria-live="polite" x-text="i18n.step_of.replace(':n', step).replace(':total', total)"></p>
@@ -69,7 +69,7 @@
             <section data-step="3" x-show="step === 3" style="display:none">
                 <div class="flex items-baseline justify-between gap-4">
                     <h1 class="{{ $h1 }}">{{ $W['steps'][2] }}</h1>
-                    <button type="button" x-show="seminarReady" @click="skipSeminar()" class="shrink-0 rounded-lg py-1 text-[15px] font-bold text-primary underline underline-offset-4 hover:text-[#168348]">{{ $W['later'] }}</button>
+                    <button type="button" x-show="seminarReady" @click="skipSeminar()" class="shrink-0 rounded-lg py-1 text-[15px] font-bold text-primary underline underline-offset-4 hover:text-[#0F6238]">{{ $W['later'] }}</button>
                 </div>
                 <p x-show="seminarReady && events.length === 1 && periods.length === 1" class="mt-1 text-sm text-on-surface-variant" x-text="[events[0]?.nama_event, periods[0]?.nama_periode].filter(Boolean).join(' · ')"></p>
                 <p x-show="loading" role="status" class="mt-5 text-sm text-on-surface-variant">{{ $G['loading'] }}</p>
@@ -87,7 +87,7 @@
 
                     <fieldset>
                         <legend class="sr-only">{{ $G['step_type'] }}</legend>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="grid grid-cols-3 gap-2 px-2 py-1" x-jelly="type" data-swell="0.05" data-barge="2">
                             @foreach (['Oral Presenter' => 'record_voice_over', 'Poster Presenter' => 'image', 'Listener' => 'hearing'] as $value => $icon)
                                 <label class="asic-choice relative flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 px-1 py-3 text-center text-[13px] font-semibold leading-tight" :class="type === @js($value) ? 'is-on' : ''">
                                     <input type="radio" value="{{ $value }}" x-model="type" class="sr-only"><span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">{{ $icon }}</span>{{ $G['types'][$value]['title'] }}
@@ -100,9 +100,9 @@
                     @foreach ($choices as [$model, $field, $label, $labels])
                         <fieldset>
                             <legend class="text-sm font-semibold">{{ $label }}</legend>
-                            <div class="mt-1.5 flex flex-wrap gap-2">
+                            <div class="flex flex-wrap gap-2.5 px-2 py-2.5" x-jelly="{{ $model }}">
                                 <template x-for="v in options(@js($field))" :key="v">
-                                    <label class="asic-choice relative cursor-pointer rounded-full border-2 px-3.5 py-1.5 text-[13px] font-semibold" :class="{{ $model }} === v ? 'is-on' : ''">
+                                    <label class="asic-choice relative cursor-pointer rounded-2xl border-2 px-3.5 py-1.5 text-[13px] font-semibold" :class="{{ $model }} === v ? 'is-on' : ''">
                                         <input type="radio" class="sr-only" :value="v" x-model="{{ $model }}" @change="$nextTick(() => syncSeminar())"><span x-text="(@js($labels))[v] || v"></span>
                                     </label>
                                 </template>
@@ -167,16 +167,19 @@
                 </div>
             </section>
 
-            {{-- Selesai --}}
+            {{-- Kode verifikasi, atau "akun siap" bila email tidak perlu diverifikasi --}}
             <section data-step="5" x-show="step === 5" class="text-center" style="display:none">
-                <svg viewBox="0 0 72 72" class="asic-check mx-auto h-20 w-20" :class="step === 5 ? 'is-drawn' : ''" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
-                <h1 class="mt-5 {{ $h1 }}" x-text="needsVerification ? i18n.done_title : i18n.done_ready"></h1>
-                <p class="mt-2 text-[15px] text-on-surface-variant" x-show="needsVerification">{{ $W['done_sent'] }} <strong class="break-all text-on-surface" x-text="email"></strong></p>
-                <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="needsVerification ? i18n.done_seminar : (type === 'Listener' ? i18n.after_listener : i18n.after_presenter)"></p>
-                <a href="{{ route('auth.participant.login') }}" class="{{ $primaryBtn }} mt-6 w-full">{{ __('asic-auth.sign_in_btn') }}</a>
-                <div x-show="needsVerification" class="mt-4 text-sm">
-                    <button type="button" @click="resend()" :disabled="busy" class="font-bold text-primary hover:underline disabled:opacity-60" x-text="busy ? i18n.sending : @js(__('asic-auth.verify.resend'))"></button>
-                    <p class="mt-1 text-[13px] text-on-surface-variant" x-text="resent || @js(__('asic-common.email_spam_short'))" aria-live="polite"></p>
+                <div x-show="needsVerification">
+                    <h1 class="{{ $h1 }}">{{ __('asic-auth.code.title') }}</h1>
+                    <p class="mt-2 text-[16px] text-on-surface-variant">{{ __('asic-auth.code.sent_to') }} <strong class="break-all text-on-surface" x-text="email"></strong></p>
+                    <div class="mt-7"><x-form.code-slots email="email" /></div>
+                    <p class="mt-4 text-[15px] text-on-surface-variant">{{ __('asic-common.email_spam_short') }} <span x-show="withSeminar" x-text="i18n.done_seminar"></span></p>
+                </div>
+                <div x-show="!needsVerification">
+                    <svg viewBox="0 0 72 72" class="asic-check mx-auto h-20 w-20" :class="step === 5 ? 'is-drawn' : ''" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
+                    <h1 class="mt-5 {{ $h1 }}">{{ $W['done_ready'] }}</h1>
+                    <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="type === 'Listener' ? i18n.after_listener : i18n.after_presenter"></p>
+                    <a href="{{ route('auth.participant.login') }}" class="{{ $primaryBtn }} mt-6 w-full">{{ __('asic-auth.sign_in_btn') }}</a>
                 </div>
             </section>
             </div>

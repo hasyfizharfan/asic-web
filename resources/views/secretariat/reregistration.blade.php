@@ -58,7 +58,7 @@
 }">
     <header class="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-surface-container-low p-6">
         <div><p class="text-xs font-bold uppercase tracking-widest text-primary">{{ $t('eyebrow') }}</p><h1 class="mt-1 text-2xl font-bold">{{ $t('heading') }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t('subtitle') }}</p></div>
-        <span class="rounded-full bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">{{ $t('live_badge') }}</span>
+        <span class="rounded-2xl bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">{{ $t('live_badge') }}</span>
     </header>
 
     <p x-show="error" x-text="error" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>

@@ -9,7 +9,7 @@
         <p class="mt-1 text-[15px] text-on-surface-variant">{{ $t['policy_lead'] }}</p>
     </header>
     <div class="grid gap-4 sm:grid-cols-2">
-        <article class="rounded-2xl border border-[#cfe6d6] bg-[#E6F4EA] p-5">
+        <article class="rounded-2xl border border-[#C6D9CC] bg-[#E2ECE5] p-5">
             <span class="material-symbols-outlined text-primary">check_circle</span>
             <h2 class="mt-2 font-bold text-primary">{{ $t['refundable_title'] }}</h2>
             <p class="mt-1 text-sm">{{ $t['refundable_body'] }}</p>
@@ -25,7 +25,7 @@
         <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-on-surface-variant">
             @foreach($t['how_steps'] as $step)<li>{{ $step }}</li>@endforeach
         </ol>
-        <a href="{{ route('public.contact') }}" class="mt-4 inline-flex min-h-10 items-center gap-2 rounded-[9px] bg-primary px-5 text-sm font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]">support_agent</span>{{ $t['contact'] }}</a>
+        <a href="{{ route('public.contact') }}" class="mt-4 inline-flex min-h-10 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]">support_agent</span>{{ $t['contact'] }}</a>
     </section>
 </main>
 @endsection

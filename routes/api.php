@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbstractController;
 use App\Http\Controllers\AbstractReviewController;
+use App\Http\Controllers\AddOnController;
 use App\Http\Controllers\Admin\RolePermissionController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\AnnouncementController;
@@ -34,7 +35,6 @@ use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\PublicDownloadController;
 use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RegistrationController;
-use App\Http\Controllers\AddOnController;
 use App\Http\Controllers\RegistrationFeeController;
 use App\Http\Controllers\RegistrationPeriodController;
 use App\Http\Controllers\RegistrationSearchController;
@@ -50,6 +50,7 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('api.login');
 Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
     ->middleware('throttle:3,1')->name('api.verification.resend');
+Route::post('/email/verify-code', [EmailVerificationController::class, 'verifyCode'])->middleware('throttle:verify-code')->name('api.verification.code');
 Route::post('/password/forgot-username', [AuthController::class, 'forgotUsername'])->middleware('throttle:password')->name('api.password.forgot-username');
 Route::post('/password/email', [PasswordResetController::class, 'sendResetLinkEmail'])->middleware('throttle:password')->name('api.password.email');
 Route::post('/password/forgot', [PasswordResetController::class, 'sendResetLinkEmail'])->middleware('throttle:password')->name('api.password.forgot');

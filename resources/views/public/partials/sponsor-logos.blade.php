@@ -8,10 +8,10 @@
                 @foreach($items as $item)
                     <li class="flex flex-col items-center gap-2">
                         @php($inner = $item->logo_url
-                            ? '<img src="'.e($item->logo_url).'" alt="'.e($item->nama).'" loading="lazy" class="h-14 w-auto max-w-[180px] object-contain sm:h-16">'
-                            : '<span class="rounded-full bg-[#eef3ec] px-4 py-2 text-sm font-semibold text-[#0f3d24]">'.e($item->nama).'</span>')
+                            ? '<img src="'.e($item->logo_url).'" alt="'.e($item->nama).'" loading="lazy" decoding="async" class="h-14 w-auto max-w-[180px] object-contain sm:h-16">'
+                            : '<span class="rounded-2xl bg-[#eef3ec] px-4 py-2 text-sm font-semibold text-[#06291A]">'.e($item->nama).'</span>')
                         @if($item->url)
-                            <a href="{{ $item->url }}" target="_blank" rel="noopener sponsored" class="rounded-lg transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0B5D2E]" title="{{ $item->nama }}">{!! $inner !!}</a>
+                            <a href="{{ $item->url }}" target="_blank" rel="noopener sponsored" class="rounded-lg transition hover:opacity-80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#0A4527]" title="{{ $item->nama }}">{!! $inner !!}</a>
                         @else
                             {!! $inner !!}
                         @endif

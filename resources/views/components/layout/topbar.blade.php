@@ -40,8 +40,8 @@
 
         <div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" class="relative">
             <button @click="open = !open" type="button" :aria-expanded="open.toString()" aria-haspopup="menu"
-                class="flex items-center gap-2 rounded-full p-1 pr-2 hover:bg-surface-container-low">
-                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#E6F4EA] text-primary"><span class="material-symbols-outlined text-[22px]">person</span></span>
+                class="flex items-center gap-2 rounded-2xl p-1 pr-2 hover:bg-surface-container-low">
+                <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined text-[22px]">person</span></span>
                 <span class="hidden max-w-[180px] text-left leading-tight md:block">
                     <span class="block truncate text-sm font-semibold text-on-surface">{{ $displayName }}</span>
                     <span class="block truncate text-xs text-on-surface-variant">{{ $roleName }}</span>

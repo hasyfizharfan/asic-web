@@ -6,7 +6,6 @@ return [
     'hero_info' => ['dates' => 'Tanggal konferensi', 'dates_default' => '9–10 Juni 2027', 'field_trip' => 'Field trip 11 Juni', 'tba' => 'Akan diumumkan', 'venue_default' => 'Hotel Santika, Padang'],
     'hero_lead' => 'Menghubungkan riset, manusia, dan peluang untuk sistem agrifood yang berkelanjutan.',
     'btn_register' => 'Buat Akun',
-    'btn_submit_abstract' => 'Kirim Abstrak',
     'btn_login' => 'Masuk',
 
     // Strip
@@ -71,7 +70,6 @@ return [
         'about_default' => 'ASIC adalah konferensi ilmiah internasional Fakultas Pertanian Universitas Andalas yang mempertemukan akademisi, peneliti, praktisi, pembuat kebijakan, dan mahasiswa untuk berbagi riset sistem pertanian dan pangan berkelanjutan.',
         'history' => 'Perjalanan ASIC',
         'cfa_lead' => 'Kirim abstrak sesuai salah satu dari enam ruang lingkup berikut, lalu pilih presentasi oral atau poster.',
-        'cfa_rules' => ['Abstrak maks. 250 kata, bahasa Inggris', 'Maks. 5 kata kunci', 'Pilih satu tema, lalu oral atau poster'],
         'templates' => 'Unduh template',
         'speakers_title' => 'Pembicara utama',
         'passed' => 'Sudah lewat',
@@ -87,11 +85,12 @@ return [
         'sponsor_cta' => 'Ajukan kerja sama',
     ],
     'present' => [
-        'title' => 'Dua cara mempresentasikan riset', 'oral' => 'Presentasi oral', 'poster' => 'Presentasi poster',
-        'oral_lead' => 'Berbicara di depan ruangan dengan slide, pada sesi paralel.', 'poster_lead' => 'Memajang poster dan menjelaskannya langsung kepada pengunjung.',
-        'talk' => '7 menit presentasi', 'discuss' => '3 menit diskusi', 'minutes' => '10 menit',
-        'parts' => ['Judul', 'Penulis', 'Abstrak', 'Pendahuluan', 'Metode', 'Hasil', 'Kesimpulan'],
-        'oral_alt' => 'Pembicara di depan layar slide dan penonton', 'poster_alt' => 'Orang berdiri di samping poster X-banner 60 × 160 cm',
+        'title' => 'Oral atau poster', 'oral' => 'Presentasi oral', 'poster' => 'Presentasi poster',
+        'oral_lead' => '7 menit presentasi dengan slide, lalu 3 menit diskusi.', 'poster_lead' => 'X-banner 60 × 160 cm yang Anda jelaskan langsung kepada pengunjung.',
+    ],
+    'dates' => [
+        'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_go' => 'hari lagi',
+        'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini', 'until' => 's.d. :time',
     ],
     'footer' => [
         'about' => 'Konferensi ilmiah internasional Fakultas Pertanian Universitas Andalas yang mempertemukan peneliti, praktisi, dan pembuat kebijakan untuk sistem pangan berkelanjutan.',
@@ -113,7 +112,6 @@ return [
             'Luring' => ['Sertifikat peserta atau pemakalah', 'Seminar kit dan conference book', 'Makan siang dan dua kali coffee break', 'Akses sesi pleno dan paralel'],
             'Daring' => ['E-sertifikat', 'E-conference book', 'Akses hybrid sesi pleno dan paralel'],
         ],
-        'publication_eyebrow' => 'Luaran', 'facilities_eyebrow' => 'Fasilitas',
         'fieldtrip_title' => 'Jelajahi Sumatera Barat', 'fieldtrip_desc' => 'Kunjungan lapangan sehari setelah konferensi untuk peserta yang mendaftar.',
         'fee_trip_desc' => 'Kunjungan lapangan sehari setelah konferensi, khusus peserta luring. Opsional dan dibayar terpisah; pilih saat registrasi.', 'fee_trip_soon' => 'Biaya menyusul',
         'sponsor_title' => 'Tampil di depan komunitas agrifood internasional.',

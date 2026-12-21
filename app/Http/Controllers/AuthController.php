@@ -10,6 +10,7 @@ use App\Models\Role;
 use App\Models\UserAccount;
 use App\Notifications\WelcomeParticipant;
 use App\Services\ConsentRecorder;
+use App\Services\EmailVerifier;
 use App\Services\SeminarRegistrar;
 use App\Support\MailGuard;
 use App\Support\PersonName;
@@ -158,18 +159,23 @@ class AuthController extends Controller
             app(SeminarRegistrar::class)->completePending($user->participant);
         }
         $emailSent = false;
-        try {
-            if ($canMail) {
+        if ($needsVerification) {
+            $emailSent = app(EmailVerifier::class)->send($user);
+        } elseif ($canMail) {
+            try {
                 $user->notifyNow((new WelcomeParticipant)->locale(MailGuard::localeForCountry($user->participant?->country)));
                 $emailSent = true;
+            } catch (\Throwable $e) {
+                Log::warning('register.welcome_mail_failed', ['id_user' => $user->id_user, 'error' => $e->getMessage()]);
             }
-        } catch (\Throwable $e) {
-            Log::warning('register.welcome_mail_failed', ['id_user' => $user->id_user, 'error' => $e->getMessage()]);
         }
         if ($request->hasSession()) {
             $request->session()->flash('registered_email', $user->email);
             $request->session()->flash('registered_email_sent', $emailSent);
             $request->session()->flash('registered_needs_verification', $needsVerification);
+            if ($needsVerification) {
+                $request->session()->put('verify_email', $user->email);
+            }
         }
 
         if ($request->expectsJson()) {
@@ -277,15 +283,23 @@ class AuthController extends Controller
         // 4b. Peserta yang mendaftar sendiri wajib memverifikasi email terlebih dahulu
         $user->loadMissing('role');
         if ($user->needsEmailVerification()) {
+            // Sandi sudah benar: langsung ke halaman kode. Kode baru dikirim hanya bila yang lama tidak bisa dipakai.
+            if (! app(EmailVerifier::class)->hasUsableCode($user)) {
+                app(EmailVerifier::class)->send($user);
+            }
+            if ($request->hasSession()) {
+                $request->session()->put('verify_email', $user->email);
+            }
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
                     'message' => __('asic-auth.verify.required', ['email' => $user->email]),
                     'needs_verification' => true,
+                    'redirect_url' => route('auth.email.code'),
                 ], Response::HTTP_FORBIDDEN);
             }
 
-            throw ValidationException::withMessages(['email' => [__('asic-auth.verify.required', ['email' => $user->email])]]);
+            return redirect()->route('auth.email.code');
         }
 
         // 5. Eksekusi login sesi

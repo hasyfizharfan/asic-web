@@ -6,7 +6,7 @@
 ])
 
 @php
-    $baseStyles = 'inline-flex items-center font-semibold rounded-full tracking-wide select-none';
+    $baseStyles = 'inline-flex items-center font-semibold rounded-2xl tracking-wide select-none';
 
     $sizeStyles = match($size) {
         'sm' => 'px-2 py-0.5 text-[10px] gap-1',
@@ -14,7 +14,7 @@
     };
 
     $variantStyles = match($variant) {
-        'success' => 'bg-[#E6F4EA] text-primary border border-[#cfe6d6]',
+        'success' => 'bg-[#E2ECE5] text-primary border border-[#C6D9CC]',
         'warning' => 'bg-[#FEF6D8] text-[#7a5d00] border border-[#f5e3a3]',
         'amber' => 'bg-amber-100 text-amber-900 border border-amber-300',
         'danger' => 'bg-error-container text-error border border-error/20',
@@ -36,7 +36,7 @@
 
 <span {{ $attributes->merge(['class' => $classes]) }}>
     @if($dot)
-        <span class="w-1.5 h-1.5 rounded-full {{ $dotColors }}"></span>
+        <span class="w-1.5 h-1.5 rounded-2xl {{ $dotColors }}"></span>
     @endif
     @if($icon)
         <span class="material-symbols-outlined text-[14px]">{{ $icon }}</span>

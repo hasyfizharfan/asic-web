@@ -152,14 +152,14 @@
                         <td class="p-3">
                             <img x-show="tab === 'sponsors' && row.logo_url" :src="row.logo_url" :alt="row.nama" class="mb-2 h-12 w-auto max-w-[140px] object-contain">
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'sponsors'" x-text="[sponsorCategories[row.kategori] || row.kategori, row.tingkat].filter(Boolean).join(' · ')"></p>
-                            <img x-show="tab === 'photos' && row.url" :src="row.url" :alt="row.caption_id || row.caption_en || ''" class="mb-2 h-16 w-24 rounded object-cover">
+                            <img x-show="tab === 'photos' && row.url" :src="row.url" :alt="row.caption_id || row.caption_en || ''" class="mb-2 h-16 w-24 rounded-sm object-cover">
                             <p class="font-semibold" x-text="title(row)"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'event-content'" x-text="sections[row.section] || row.section"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'legal-documents'" x-text="(legalTypes[row.jenis] || row.jenis) + ' · v' + row.versi"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'important-dates'" x-text="asicDate(row.tanggal_mulai) + (row.tanggal_selesai ? ' – ' + asicDate(row.tanggal_selesai) : '')"></p>
-                            <span x-show="row.translation_complete === false" class="mt-1 inline-block rounded-full bg-tertiary-container px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-container">{{ $m['incomplete_translation'] }}</span>
+                            <span x-show="row.translation_complete === false" class="mt-1 inline-block rounded-2xl bg-tertiary-container px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-container">{{ $m['incomplete_translation'] }}</span>
                         </td>
-                        <td class="p-3"><span class="rounded-full bg-surface-container px-2 py-1 text-xs font-semibold" x-text="statuses[row.status] || row.status"></span></td>
+                        <td class="p-3"><span class="rounded-2xl bg-surface-container px-2 py-1 text-xs font-semibold" x-text="statuses[row.status] || row.status"></span></td>
                         <td class="whitespace-nowrap p-3 text-sm">
                             <template x-if="tab !== 'legal-documents'"><span class="icon-btn-group">
                                 <button type="button" x-show="tab !== 'photos'" @click="openEdit(row)" class="icon-btn" aria-label="{{ $m['edit'] }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>

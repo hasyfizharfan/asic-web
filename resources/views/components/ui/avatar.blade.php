@@ -25,9 +25,9 @@
 
 <div class="relative inline-block shrink-0">
     @if($src)
-        <img src="{{ $avatarSrc }}" alt="{{ $name ?? 'Avatar' }}" class="rounded-full object-cover border border-surface-container-highest {{ $sizeStyles }}">
+        <img src="{{ $avatarSrc }}" alt="{{ $name ?? 'Avatar' }}" class="rounded-2xl object-cover border border-surface-container-highest {{ $sizeStyles }}">
     @else
-        <div class="rounded-full bg-primary-fixed text-primary font-bold flex items-center justify-center border border-primary-fixed-dim {{ $sizeStyles }}">
+        <div class="rounded-2xl bg-primary-fixed text-primary font-bold flex items-center justify-center border border-primary-fixed-dim {{ $sizeStyles }}">
             <span>{{ $initials ?: '?' }}</span>
         </div>
     @endif
@@ -40,7 +40,7 @@
                 default => 'bg-outline',
             };
         @endphp
-        <span class="absolute bottom-0 right-0 block w-2.5 h-2.5 rounded-full {{ $statusBg }} ring-2 ring-white"></span>
+        <span class="absolute bottom-0 right-0 block w-2.5 h-2.5 rounded-2xl {{ $statusBg }} ring-2 ring-white"></span>
     @endif
 </div>
 

@@ -21,7 +21,7 @@
                {{ $checked ? 'checked' : '' }}
                {{ $disabled ? 'disabled' : '' }}
                {{ $attributes->merge([
-                   'class' => 'h-4 w-4 rounded border-outline/40 text-primary focus:ring-primary/30 focus:ring-offset-0 disabled:opacity-50 cursor-pointer'
+                   'class' => 'h-4 w-4 rounded-sm border-outline/40 text-primary focus:ring-primary/30 focus:ring-offset-0 disabled:opacity-50 cursor-pointer'
                ]) }} />
     </div>
     @if($label || $description)

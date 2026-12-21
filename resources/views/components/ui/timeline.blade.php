@@ -18,16 +18,16 @@
                     <div class="relative flex items-start space-x-3">
                         <div>
                             @if($status === 'completed')
-                                <span class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white ring-4 ring-surface-container-lowest">
+                                <span class="h-8 w-8 rounded-2xl bg-primary flex items-center justify-center text-white ring-4 ring-surface-container-lowest">
                                     <span class="material-symbols-outlined text-[18px]">check</span>
                                 </span>
                             @elseif($status === 'current')
-                                <span class="h-8 w-8 rounded-full bg-primary-fixed border-2 border-primary flex items-center justify-center text-primary ring-4 ring-surface-container-lowest animate-pulse">
-                                    <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                                <span class="h-8 w-8 rounded-2xl bg-primary-fixed border-2 border-primary flex items-center justify-center text-primary ring-4 ring-surface-container-lowest animate-pulse">
+                                    <span class="w-2.5 h-2.5 rounded-2xl bg-primary"></span>
                                 </span>
                             @else
-                                <span class="h-8 w-8 rounded-full bg-surface-container-high border border-outline/40 flex items-center justify-center text-on-surface-variant ring-4 ring-surface-container-lowest">
-                                    <span class="w-2 h-2 rounded-full bg-outline"></span>
+                                <span class="h-8 w-8 rounded-2xl bg-surface-container-high border border-outline/40 flex items-center justify-center text-on-surface-variant ring-4 ring-surface-container-lowest">
+                                    <span class="w-2 h-2 rounded-2xl bg-outline"></span>
                                 </span>
                             @endif
                         </div>

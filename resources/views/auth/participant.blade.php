@@ -12,7 +12,7 @@
     };
 @endphp
 @if ($banner)
-    <div role="status" class="auth-rise mb-5 flex items-start gap-3 rounded-xl border p-4 text-sm {{ $banner[0] === 'ok' ? 'border-[#cfe3d5] bg-[#E6F4EA] text-[#0B5D2E]' : 'border-[#F5C518]/50 bg-[#FEF6D8] text-[#5c4600]' }}">
+    <div role="status" class="auth-rise mb-5 flex items-start gap-3 rounded-xl border p-4 text-sm {{ $banner[0] === 'ok' ? 'border-[#cfe3d5] bg-[#E2ECE5] text-[#0A4527]' : 'border-[#E9B41A]/50 bg-[#FEF6D8] text-[#5c4600]' }}">
         <span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ $banner[1] }}</span>
         <div><p class="font-bold">{{ $banner[2] }}</p><p class="mt-0.5 text-[13px] leading-relaxed">{{ $banner[3] }}</p></div>
     </div>
@@ -21,10 +21,9 @@
     'badge' => __('asic-auth.participant_portal'), 'icon' => 'person',
     'desc' => __('asic-auth.participant_desc'), 'emailLabel' => __('asic-auth.email_label'), 'emailPlaceholder' => __('asic-auth.email_placeholder'),
 ])
-<div data-resend-verification class="{{ in_array(session('verify_status'), ['invalid'], true) || session('registered_needs_verification') ? '' : 'hidden' }} mt-4 rounded-xl border border-surface-container-highest bg-surface-container-low p-3 text-center">
-    <button type="button" data-resend-btn data-label="{{ __('asic-auth.verify.resend') }}" data-busy="{{ __('asic-auth.verify.resending') }}" class="inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">forward_to_inbox</span><span>{{ __('asic-auth.verify.resend') }}</span></button>
-    <p data-resend-msg class="mt-1 hidden text-xs text-on-surface-variant"></p>
-</div>
+@if (session('verify_status') === 'invalid' || session('registered_needs_verification'))
+    <a href="{{ route('auth.email.code') }}" class="mt-4 flex h-12 items-center justify-center gap-2 border border-primary text-[15px] font-bold text-primary hover:bg-surface-container-low"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">pin</span>{{ session('verify_status') === 'invalid' ? __('asic-auth.code.open') : __('asic-auth.code.enter') }}</a>
+@endif
 <p class="mt-6 text-center text-sm text-on-surface-variant">
     {{ __('asic-auth.no_account') }} <a href="{{ route('auth.participant.register') }}" class="font-bold text-primary hover:underline">{{ __('asic-auth.register_now') }}</a>
 </p>

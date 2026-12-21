@@ -33,7 +33,7 @@
         <section class="overflow-hidden rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm lg:col-span-2">
             <div class="flex items-center justify-between gap-3 p-5">
                 <h2 class="font-bold">{{ $t['queue'] }}</h2>
-                <a href="{{ route('portal.reviewer.queue') }}" class="inline-flex min-h-10 items-center rounded-[9px] bg-[#F5C518] px-4 py-2 text-sm font-bold text-[#182820] hover:bg-[#fed649]">{{ $t['full_list'] }}</a>
+                <a href="{{ route('portal.reviewer.queue') }}" class="inline-flex min-h-10 items-center rounded-2xl bg-[#E9B41A] px-4 py-2 text-sm font-bold text-[#182820] hover:bg-[#F4C63C]">{{ $t['full_list'] }}</a>
             </div>
             <div class="relative overflow-x-auto">
                 <table class="w-full min-w-[640px] text-left text-sm">
@@ -49,7 +49,7 @@
                                 <td class="px-3 py-3">{{ $abstract->metode_presentasi }}</td>
                                 <td class="px-3 py-3"><x-ui.badge size="sm" :variant="$badge($abstract->status_abstrak)">{{ \App\Support\StatusLabel::of($abstract->status_abstrak) }}</x-ui.badge></td>
                                 <td class="px-5 py-3 text-right">
-                                    <a href="{{ route('portal.reviewer.abstracts.show', ['id' => $abstract->id_abstract]) }}" class="inline-flex min-h-9 items-center rounded-[9px] px-4 py-1.5 text-xs font-bold {{ $abstract->status_abstrak === 'Diajukan' ? 'bg-[#F5C518] text-[#182820] hover:bg-[#fed649]' : 'border border-surface-container-highest text-primary hover:border-primary' }}">{{ $abstract->status_abstrak === 'Diajukan' ? $t['review'] : $t['view'] }}</a>
+                                    <a href="{{ route('portal.reviewer.abstracts.show', ['id' => $abstract->id_abstract]) }}" class="inline-flex min-h-9 items-center rounded-2xl px-4 py-1.5 text-xs font-bold {{ $abstract->status_abstrak === 'Diajukan' ? 'bg-[#E9B41A] text-[#182820] hover:bg-[#F4C63C]' : 'border border-surface-container-highest text-primary hover:border-primary' }}">{{ $abstract->status_abstrak === 'Diajukan' ? $t['review'] : $t['view'] }}</a>
                                 </td>
                             </tr>
                         @empty

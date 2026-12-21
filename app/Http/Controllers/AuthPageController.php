@@ -43,6 +43,16 @@ class AuthPageController extends Controller
         ]);
     }
 
+    /** Isian kode verifikasi 6 angka. Email diambil dari sesi (baru daftar / baru mencoba masuk); bila kosong, diketik peserta. */
+    public function emailCode(): View|RedirectResponse
+    {
+        if (auth()->check()) {
+            return redirect()->to($this->redirectForRole(auth()->user()->role?->nama_role));
+        }
+
+        return view('auth.email-code', ['email' => (string) session('verify_email', '')]);
+    }
+
     public function registerParticipant(): View|RedirectResponse
     {
         if (auth()->check()) {

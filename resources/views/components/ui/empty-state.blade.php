@@ -5,7 +5,7 @@
 ])
 
 <div {{ $attributes->merge(['class' => 'text-center py-12 px-4 rounded-xl border border-dashed border-surface-container-highest bg-surface-container-lowest/50 flex flex-col items-center justify-center']) }}>
-    <div class="w-14 h-14 rounded-full bg-surface-container-low text-on-surface-variant flex items-center justify-center mb-3">
+    <div class="w-14 h-14 rounded-2xl bg-surface-container-low text-on-surface-variant flex items-center justify-center mb-3">
         <span class="material-symbols-outlined text-[28px]">{{ $icon }}</span>
     </div>
     

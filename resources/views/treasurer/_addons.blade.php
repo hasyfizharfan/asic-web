@@ -43,7 +43,7 @@
             <tbody><template x-for="row in rows" :key="row.id_add_on"><tr class="border-b border-surface-container-highest">
                 <td class="p-3"><span class="font-semibold" x-text="row.nama_add_on"></span><span class="block text-xs text-on-surface-variant" x-text="[row.event?.nama_event, row.deskripsi].filter(Boolean).join(' · ')"></span><span x-show="row.registration_add_ons_count > 0" class="block text-xs text-primary" x-text="i18n.used.replace(':count', row.registration_add_ons_count)"></span></td>
                 <td class="p-3" x-text="money(row.harga, 'IDR')"></td><td class="p-3" x-text="money(row.harga_usd, 'USD')"></td>
-                <td class="p-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold" :class="row.status === 'Aktif' ? 'bg-[#E6F4EA] text-primary' : 'bg-surface-container-high text-on-surface-variant'" x-text="row.status === 'Aktif' ? i18n.active : i18n.inactive"></span></td>
+                <td class="p-3"><span class="rounded-2xl px-2 py-0.5 text-xs font-semibold" :class="row.status === 'Aktif' ? 'bg-[#E2ECE5] text-primary' : 'bg-surface-container-high text-on-surface-variant'" x-text="row.status === 'Aktif' ? i18n.active : i18n.inactive"></span></td>
                 <td class="space-x-2 p-3"><button type="button" @click="edit(row)" class="icon-btn" aria-label="{{ $a('edit') }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button><button type="button" @click="remove(row)" class="icon-btn icon-btn-danger" aria-label="{{ $a('col_actions') }}"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button></td>
             </tr></template></tbody>
         </table>

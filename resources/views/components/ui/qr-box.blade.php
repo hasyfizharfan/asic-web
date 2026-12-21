@@ -16,7 +16,7 @@
     </div>
 
     <div class="space-y-1">
-        <p class="text-xs font-bold font-mono tracking-widest text-primary uppercase bg-primary-fixed/30 px-3 py-1 rounded-full border border-primary-fixed">
+        <p class="text-xs font-bold font-mono tracking-widest text-primary uppercase bg-primary-fixed/30 px-3 py-1 rounded-2xl border border-primary-fixed">
             {{ $code }}
         </p>
         @if($title)

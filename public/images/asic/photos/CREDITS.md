@@ -18,5 +18,6 @@ Foto stok dari [Pexels](https://www.pexels.com/license/) (gratis, boleh dipakai 
 | scope-se.jpg | https://www.pexels.com/photo/traditional-indonesian-market-vendor-displaying-fresh-produce-41078737/ |
 | scope-ot.jpg | https://www.pexels.com/photo/advanced-agricultural-drone-spraying-crops-34182367/ |
 | ../logo-asic-2027*.png, ../favicon-64.png, ../apple-touch-icon.png | Logo resmi dari panitia ASIC 2027 |
+| theme-drone.jpg | https://www.pexels.com/photo/advanced-agricultural-drone-spraying-crops-34182367/ |
 | jam-gadang.jpg | https://www.pexels.com/photo/jam-gadang-a-monument-in-bukittinggi-indonesia-16584273/ |
 | ../hero-rice-terraces.jpg | Desain Figma tim (lisensi belum dikonfirmasi) |

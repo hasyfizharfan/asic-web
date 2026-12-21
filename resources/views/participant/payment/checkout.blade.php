@@ -66,20 +66,20 @@
         <section class="space-y-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div><p class="text-[16px] text-on-surface-variant" x-text="['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran) ? i18n.amount : 'Total'"></p><p class="text-[40px] font-bold leading-none tabular-nums text-primary" x-text="formatAmount(invoice.total_tagihan)"></p></div>
-                <span class="rounded-full px-4 py-1.5 text-[16px] font-bold" :class="{ 'Terverifikasi': 'bg-[#E6F4EA] text-primary', 'Menunggu Verifikasi': 'bg-[#E8F0FE] text-[#1a4fa0]', 'Menunggu Pembayaran': 'bg-[#FEF6D8] text-[#7a5d00]' }[invoice.status_pembayaran] || 'bg-error-container text-on-error-container'" x-text="asicStatus(invoice.status_pembayaran)"></span>
+                <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Terverifikasi': 'bg-[#E2ECE5] text-primary', 'Menunggu Verifikasi': 'bg-[#E8F0FE] text-[#1a4fa0]', 'Menunggu Pembayaran': 'bg-[#FEF6D8] text-[#7a5d00]' }[invoice.status_pembayaran] || 'bg-error-container text-on-error-container'" x-text="asicStatus(invoice.status_pembayaran)"></span>
             </div>
             <dl class="flex flex-wrap gap-x-10 gap-y-3 border-t border-surface-container-highest pt-4">
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['due'] }}</dt><dd class="text-[19px] font-bold" x-text="asicDate(invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo)"></dd></div>
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['invoice_no'] }}</dt><dd class="text-[19px] font-bold" x-text="invoice.nomor_invoice"></dd></div>
             </dl>
             <div class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
-                <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
+                <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
                 <p x-show="!hasBank && !paymentInfo.paypal_account && !invoice.payment_qr_info" x-text="i18n.contact_treasurer"></p>
                 <article x-show="hasBank" class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3">
                     <h3 class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">account_balance</span>{{ __('asic-common.payment_methods.bank') }}<span x-show="paymentInfo.bank_name" x-text="'· ' + paymentInfo.bank_name"></span></h3>
                     <p class="mt-0.5 text-xs text-on-surface-variant">{{ $t['method_bank_desc'] }}</p>
-                    <p x-show="idrEquivalent" class="mt-2 rounded-lg bg-[#E6F4EA] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.idr_equivalent.replace(':idr', window.asicMoney(idrEquivalent, 'IDR')).replace(':rate', window.asicMoney(rate, 'IDR'))"></p>
+                    <p x-show="idrEquivalent" class="mt-2 rounded-lg bg-[#E2ECE5] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.idr_equivalent.replace(':idr', window.asicMoney(idrEquivalent, 'IDR')).replace(':rate', window.asicMoney(rate, 'IDR'))"></p>
                     <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                         <template x-for="[key, label] in [['account_name', @js(__('asic-participant.pay_info.account_name'))], ['account_no', @js(__('asic-participant.pay_info.account_no'))], ['swift_code', 'SWIFT'], ['branch', @js(__('asic-participant.pay_info.branch'))]]" :key="key">
                             <div x-show="paymentInfo[key]"><dt class="text-on-surface-variant" x-text="label"></dt><dd class="break-words text-[19px] font-bold tabular-nums" x-text="paymentInfo[key]"></dd></div>
@@ -90,7 +90,7 @@
                     <h3 class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">payments</span>PayPal</h3>
                     <p class="mt-0.5 text-xs text-on-surface-variant">{{ $t['method_paypal_desc'] }}</p>
                     <p class="mt-2 break-all text-[19px] font-bold" x-text="paymentInfo.paypal_account"></p>
-                    <p x-show="paypalFee" class="mt-2 rounded-lg bg-[#E6F4EA] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.paypal_amount.replace(':amount', formatAmount(paypalAmount)).replace(':fee', paypalFee)"></p>
+                    <p x-show="paypalFee" class="mt-2 rounded-lg bg-[#E2ECE5] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.paypal_amount.replace(':amount', formatAmount(paypalAmount)).replace(':fee', paypalFee)"></p>
                 </article>
                 <article x-show="hasBank" class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3">
                     <h3 class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">public</span>{{ $t['method_wiseflip'] }}</h3>
@@ -104,7 +104,7 @@
             <p x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container">{{ $t['expired'] }}</p>
             <template x-if="!cancelled && (invoice.status_pembayaran === 'Menunggu Pembayaran' || invoice.status_pembayaran === 'Ditolak')">
                 <form class="space-y-4 border-t border-surface-container-highest pt-5" @submit.prevent="uploadProof($event)">
-                    <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[17px] text-white">2</span>{{ $t['upload_title'] }}</h2>
+                    <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">2</span>{{ $t['upload_title'] }}</h2>
                     <p class="font-bold">{{ $t['amount_note'] }}</p>
                     <x-ui.spam-note />
                     <label class="block text-sm font-semibold">{{ $t['method'] }}
@@ -126,7 +126,7 @@
                 </form>
             </template>
             <p x-show="invoice.status_pembayaran === 'Menunggu Verifikasi'" class="rounded-xl bg-[#E8F0FE] p-5 text-[17px] font-bold text-[#1a4fa0]">{{ $t['waiting'] }}</p>
-            <p x-show="invoice.status_pembayaran === 'Terverifikasi'" class="rounded-xl bg-[#E6F4EA] p-5 text-[17px] font-bold text-primary">{{ $t['verified'] }}</p>
+            <p x-show="invoice.status_pembayaran === 'Terverifikasi'" class="rounded-xl bg-[#E2ECE5] p-5 text-[17px] font-bold text-primary">{{ $t['verified'] }}</p>
         </section>
     </template>
 </main>

@@ -1,6 +1,7 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import QRCode from 'qrcode';
+import { registerMotion } from './motion.js';
 
 if (!window.Alpine) {
     window.Alpine = Alpine;
@@ -317,29 +318,14 @@ document.querySelectorAll('form[data-asic-login], form[data-asic-api-form]').for
         if (submit) submit.disabled = false;
         if (!result.ok) {
             showFormErrors(form, result);
-            if (result.data?.needs_verification) document.querySelector('[data-resend-verification]')?.classList.remove('hidden');
+            // Sandi benar tetapi email belum diverifikasi: lanjut ke isian kode.
+            if (result.data?.needs_verification && result.data?.redirect_url) window.location.assign(result.data.redirect_url);
             return;
         }
 
         window.asicApi.showToast(result.data?.message || asicT('success'), 'success');
         const redirect = result.data?.data?.redirect_url || form.dataset.successRedirect || '/login';
         window.location.assign(redirect);
-    });
-});
-
-// Kirim ulang tautan verifikasi email (halaman masuk peserta).
-document.querySelectorAll('[data-resend-btn]').forEach((button) => {
-    button.addEventListener('click', async () => {
-        const email = document.querySelector('form[data-asic-login] input[name="email"]')?.value?.trim();
-        const msg = button.closest('[data-resend-verification]')?.querySelector('[data-resend-msg]');
-        if (!email) { document.querySelector('form[data-asic-login] input[name="email"]')?.focus(); return; }
-        const label = button.querySelector('span:last-child');
-        button.disabled = true;
-        if (label) label.textContent = button.dataset.busy;
-        const result = await window.asicApi.post('/api/email/verification-notification', { email });
-        button.disabled = false;
-        if (label) label.textContent = button.dataset.label;
-        if (msg) { msg.textContent = result.data?.message || result.error || ''; msg.classList.remove('hidden'); }
     });
 });
 
@@ -406,7 +392,7 @@ if (window.Alpine) {
 
     // Formulir daftar bertahap: nama, kontak, Registrasi Seminar, kata sandi, lalu layar selesai.
     window.Alpine.data('registerWizard', ({ i18n }) => ({
-        i18n, step: 1, total: 4, busy: false, moving: false, errors: {}, formError: '', resent: '',
+        i18n, step: 1, total: 4, busy: false, moving: false, errors: {}, formError: '',
         email: '', country: 'Indonesia', password: '', showPassword: false, needsVerification: true,
         loading: true, allEvents: [], allFees: [], allAddOns: [], withSeminar: false,
         idEvent: '', idPeriod: '', type: 'Oral Presenter', category: 'Regular', mode: 'Luring', publication: 'Tidak', chosen: [],
@@ -545,12 +531,6 @@ if (window.Alpine) {
             else if (step !== 4) await this.go(step);
             this.errors = errors;
         },
-        async resend() {
-            this.busy = true;
-            const result = await window.asicApi.post('/api/email/verification-notification', { email: this.email });
-            this.busy = false;
-            this.resent = result.data?.message || result.error || '';
-        },
     }));
 
     window.Alpine.data('institutionPicker', (countryField, initial) => ({
@@ -594,6 +574,8 @@ if (window.Alpine) {
         },
     }));
 }
+
+if (window.Alpine) registerMotion(window.Alpine);
 
 // Start Alpine safely only if not already started
 if (!window._alpineStarted && window.Alpine) {
