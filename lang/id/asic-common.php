@@ -31,6 +31,8 @@ return [
     'info' => 'Informasi',
     'demo_notice' => 'Mode Simulasi Prototipe Frontend',
     'js' => [
+        'show_password' => 'Tampilkan kata sandi',
+        'hide_password' => 'Sembunyikan kata sandi',
         'forbidden' => 'Anda tidak memiliki akses ke halaman ini.',
         'session_expired' => 'Sesi keamanan kedaluwarsa. Silakan muat ulang halaman.',
         'request_failed' => 'Permintaan gagal (HTTP :status).',

@@ -4,6 +4,7 @@
     $V = trans('asic-auth.verify');
     $already = $status === 'already';
     $next = match (true) {
+        $seminarType === 'Listener' && $seminarFree => __('asic-auth.wizard.after_listener_free'),
         $seminarType === 'Listener' => __('asic-auth.wizard.after_listener'),
         filled($seminarType) => __('asic-auth.wizard.after_presenter'),
         $seminarFailed => __('asic-auth.wizard.failed_note'),

@@ -37,7 +37,7 @@ class RegistrationObserver implements ShouldHandleEventsAfterCommit
 
         // Kesepakatan mitra: Listener tetap mendapat LoA otomatis setelah registrasi.
         try {
-            app(DocumentService::class)->issue($registration, 'LOA', $invoice ? [
+            app(DocumentService::class)->issue($registration, 'LOA', $invoice && (float) $invoice->total_tagihan > 0 ? [
                 'invoice_nomor' => $invoice->nomor_invoice,
                 'invoice_due' => $invoice->tanggal_jatuh_tempo?->toDateString(),
             ] : []);

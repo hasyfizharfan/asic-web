@@ -557,7 +557,7 @@ body {
 
 /* Linimasa tanggal penting: mendatar di laptop, tegak di HP. --fill = bagian ruas yang sudah dilewati. */
 .asic-line { display: grid; }
-.asic-line__item { position: relative; min-height: 104px; padding: 0 0 34px 40px; }
+.asic-line__item { position: relative; min-height: 104px; padding: 0 0 38px 40px; }
 .asic-line__track { position: absolute; top: 6px; bottom: -6px; left: 8px; width: 4px; background: #cbd7ce; }
 .asic-line__track > span { position: absolute; inset: 0; background: #0A4527; transform: scaleY(var(--fill)); transform-origin: top; }
 .asic-line__item:last-child .asic-line__track { bottom: 34px; }
@@ -566,17 +566,17 @@ body {
 .is-past .asic-line__body { color: #5c6b62; }
 .is-current .asic-line__body { color: #0A4527; }
 /* Di HP penanda ditahan di bawah teks agendanya agar tidak menutupi tanggal. */
-.asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: scaleY(clamp(.52, var(--fill), .86)); }
-.asic-line__today { position: absolute; z-index: 2; left: 0; top: calc(6px + clamp(.52, var(--fill), .86) * 100%); width: 20px; height: 4px; background: #0A4527; }
+.asic-line__item:has(.asic-line__today) { padding-bottom: 96px; }
+.asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: none; bottom: 48px; }
+.asic-line__today { position: absolute; z-index: 2; left: 0; bottom: 42px; width: 20px; height: 4px; background: #0A4527; }
 .asic-line__flag { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); display: flex; gap: 10px; white-space: nowrap; background: #0A4527; color: #fff; padding: 5px 10px; font-size: 16px; line-height: 1.2; }
-.asic-line__item:has(.asic-line__today) { min-height: 190px; }
 @media (min-width: 1024px) {
     .asic-line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
     .asic-line__item, .asic-line__item:has(.asic-line__today) { min-height: 0; padding: 44px 18px 0 0; }
     .asic-line__track, .asic-line__item:last-child .asic-line__track { top: 7px; bottom: auto; left: 0; width: 100%; height: 6px; }
-    .asic-line__track > span, .asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: scaleX(var(--fill)); transform-origin: left; }
+    .asic-line__track > span, .asic-line__item:has(.asic-line__today) .asic-line__track > span { bottom: 0; transform: scaleX(var(--fill)); transform-origin: left; }
     .asic-line__node { top: 0; left: 0; width: 20px; height: 20px; }
-    .asic-line__today { left: calc(var(--fill) * 100%); top: -26px; width: 4px; height: 46px; }
+    .asic-line__today { left: calc(var(--fill) * 100%); top: -26px; bottom: auto; width: 4px; height: 46px; }
     .asic-line__flag { left: 0; top: auto; bottom: 100%; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -620,3 +620,22 @@ body {
     .asic-nav, .asic-nav__bar, .asic-nav__bar::before, .asic-nav__wide, .asic-fibers, .asic-code__cells, .asic-code__ok { transition: none; }
     .asic-code__digit, .asic-code.is-error { animation: none; }
 }
+
+/* Judul hero muncul huruf demi huruf, lalu isi lainnya menyusul. */
+.asic-type__word { display: inline-block; white-space: nowrap; }
+.asic-type__word > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+    .asic-type__word > span { animation: asic-type .75s cubic-bezier(.2, .8, .2, 1) calc(.15s + var(--c) * 24ms) backwards; }
+    .asic-after { animation: auth-rise .7s cubic-bezier(.2, .7, .2, 1) 1.05s backwards; }
+    .asic-after ~ .asic-after { animation-delay: 1.2s; }
+    .asic-after ~ .asic-after ~ .asic-after { animation-delay: 1.35s; }
+}
+@keyframes asic-type { from { opacity: 0; transform: translateY(60%) rotate(8deg); } to { opacity: 1; transform: none; } }
+
+/* Tombol mata pada kolom kata sandi (dipasang otomatis oleh asic.js). */
+.asic-eye { position: relative; display: grid; }
+.asic-eye > * { grid-area: 1 / 1; }
+.asic-eye > input { width: 100%; padding-right: 3rem !important; }
+.asic-eye > button { justify-self: end; align-self: end; display: grid; place-items: center; width: 46px; height: 44px; color: var(--color-on-surface-variant); }
+.asic-eye > button:hover { color: var(--color-primary); }
+input::-ms-reveal { display: none; }

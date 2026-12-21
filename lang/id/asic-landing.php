@@ -3,15 +3,10 @@
 return [
     'title' => 'ASIC 2027 — Agrifood System International Conference',
     'hero_title' => 'Agrifood System International Conference',
-    'hero_info' => ['dates' => 'Tanggal konferensi', 'dates_default' => '9–10 Juni 2027', 'field_trip' => 'Field trip 11 Juni', 'tba' => 'Akan diumumkan', 'venue_default' => 'Hotel Santika, Padang'],
+    'hero_info' => ['dates' => 'Tanggal konferensi', 'dates_default' => '3–4 Agustus 2027', 'field_trip' => 'Field trip', 'tba' => 'Akan diumumkan', 'venue_default' => 'Hotel Santika Premiere Padang'],
     'hero_lead' => 'Menghubungkan riset, manusia, dan peluang untuk sistem agrifood yang berkelanjutan.',
     'btn_register' => 'Buat Akun',
     'btn_login' => 'Masuk',
-
-    // Strip
-    'strip_title' => 'Babak berikutnya sedang dipersiapkan.',
-    'strip_desc' => 'Hitung mundur akan dimulai setelah tanggal resmi konferensi diumumkan.',
-    'strip_tag' => 'TANGGAL AKAN DIUMUMKAN / HITUNG MUNDUR DITUNDA',
 
     // Nav
     'nav_home' => 'Beranda',
@@ -50,10 +45,6 @@ return [
 
     // Fees
     'fees_title' => 'Biaya Pendaftaran',
-    'fee_student_domestic' => 'Mahasiswa, Indonesia',
-    'fee_student_intl' => 'Mahasiswa, Internasional',
-    'fee_regular_domestic' => 'Umum/Dosen, Indonesia',
-    'fee_regular_intl' => 'Umum/Peneliti, Internasional',
 
     // Footer
     'footer_affil' => 'Fakultas Pertanian, Universitas Andalas, Padang, Indonesia',
@@ -75,9 +66,8 @@ return [
         'passed' => 'Sudah lewat',
         'program_title' => 'Susunan acara', 'day' => 'Hari',
         'fee_category' => 'Kategori', 'fee_mode' => 'Kehadiran', 'fee_active' => 'Berlaku',
-        'fee_note' => 'IDR untuk peserta Indonesia, USD untuk peserta internasional. Tarif yang tampil adalah tarif terendah (belum termasuk biaya publikasi/field trip bila ada).',
+        'fee_note' => 'IDR untuk peserta Indonesia, USD untuk peserta internasional. Publikasi prosiding dan field trip bersifat opsional.',
         'mode' => ['Luring' => 'Luring (onsite)', 'Daring' => 'Daring (online)'],
-        'type' => ['Student' => 'Mahasiswa', 'Regular' => 'Umum / dosen', 'Committee' => 'Panitia'],
         'publication_title' => 'Luaran publikasi', 'facilities_title' => 'Fasilitas peserta',
         'open_map' => 'Buka peta', 'host' => 'Tuan rumah',
         'committee_title' => 'Panitia pelaksana',
@@ -89,7 +79,7 @@ return [
         'oral_lead' => '7 menit presentasi dengan slide, lalu 3 menit diskusi.', 'poster_lead' => 'X-banner 60 × 160 cm yang Anda jelaskan langsung kepada pengunjung.',
     ],
     'dates' => [
-        'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_go' => 'hari lagi',
+        'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_open' => 'hari lagi dibuka', 'days_to_go' => 'hari lagi',
         'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini',
     ],
     'footer' => [
@@ -98,22 +88,30 @@ return [
         'photo_credit' => 'Foto ilustrasi: Pexels',
     ],
     'v2' => [
-        'stat_edition' => 'Edisi konferensi', 'stat_scopes' => 'Ruang lingkup riset', 'stat_speakers' => 'Pembicara utama', 'stat_days' => 'Hari + field trip',
+        'stat_edition' => 'Edisi konferensi', 'stat_scopes' => 'Ruang lingkup riset', 'stat_speakers' => 'Pembicara utama', 'stat_days' => 'Hari konferensi',
         'alt_conference' => 'Suasana sesi pleno konferensi', 'alt_lab' => 'Riset pertanian cerdas di laboratorium', 'alt_farmers' => 'Petani menanam padi di sawah',
         'alt_jamgadang' => 'Jam Gadang, Bukittinggi', 'alt_farmer' => 'Petani di tengah sawah',
         'theme_label' => 'Tema ASIC 2027', 'theme_default' => 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
         'cfa_card_title' => 'Bagikan riset Anda di forum internasional.',
         'fees_lead' => 'Pilih mode kehadiran dan mata uang. Harga tampil sesuai periode yang sedang berlaku.',
         'currency' => 'Mata uang', 'domestic' => 'Indonesia', 'international' => 'Internasional',
-        'type_desc' => ['Student' => 'Mahasiswa S1, S2, dan S3 aktif', 'Regular' => 'Dosen, peneliti, praktisi, dan umum'],
         'base_note' => 'Tanpa publikasi', 'until' => 'berlaku s.d.', 'with_proceedings' => 'Dengan prosiding', 'with_journal' => 'Dengan jurnal', 'period_price' => 'Harga',
+        'card' => [
+            'general' => ['Presenter umum', 'Dosen, peneliti, dan praktisi (oral atau poster)'],
+            'student' => ['Presenter mahasiswa', 'Mahasiswa S1, S2, dan S3 aktif (oral atau poster)'],
+            'presenter' => ['Presenter', 'Umum dan mahasiswa (oral atau poster)'],
+            'listener' => ['Non-presenter', 'Hadir sebagai pendengar'],
+        ],
+        'free' => 'Gratis', 'flat' => 'Tarif tetap', 'pub_extra' => 'Publikasi prosiding (opsional)', 'journal_extra' => 'Publikasi jurnal (opsional)',
+        'past_title' => 'ASIC sebelumnya', 'past_lead' => 'Makalah dari tiga penyelenggaraan sebelumnya terbit di prosiding dan jurnal terindeks Scopus.',
+        'speakers_more' => ':n pembicara lagi menyusul.', 'alt_past' => 'Dokumentasi :name', 'alt_venue' => 'Peserta 3rd ASIC 2024 di Hotel Santika Premiere Padang',
         'included' => 'Yang Anda dapatkan',
         'includes' => [
-            'Luring' => ['Sertifikat peserta atau pemakalah', 'Seminar kit dan conference book', 'Makan siang dan dua kali coffee break', 'Akses sesi pleno dan paralel'],
-            'Daring' => ['E-sertifikat', 'E-conference book', 'Akses hybrid sesi pleno dan paralel'],
+            'Luring' => ['Sertifikat peserta atau presenter', 'Seminar kit, materi narasumber, dan conference book', 'Dua kali makan siang dan empat kali coffee break', 'Akses penuh sesi pleno dan paralel'],
+            'Daring' => ['E-sertifikat', 'E-conference book', 'Akses sesi pleno dan paralel secara daring'],
         ],
-        'fieldtrip_title' => 'Jelajahi Sumatera Barat', 'fieldtrip_desc' => 'Kunjungan lapangan sehari setelah konferensi untuk peserta yang mendaftar.',
-        'fee_trip_desc' => 'Kunjungan lapangan sehari setelah konferensi, khusus peserta luring. Opsional dan dibayar terpisah; pilih saat registrasi.', 'fee_trip_soon' => 'Biaya menyusul',
+        'fieldtrip_title' => 'Jelajahi Sumatera Barat', 'fieldtrip_desc' => 'Kunjungan lapangan opsional untuk peserta luring. Jadwal dan tujuannya diumumkan kemudian.',
+        'fee_trip_desc' => 'Kunjungan lapangan opsional, khusus peserta luring dan dibayar terpisah. Jadwal dan tujuannya diumumkan kemudian.', 'fee_trip_soon' => 'Biaya menyusul',
         'sponsor_title' => 'Tampil di depan komunitas agrifood internasional.',
     ],
 ];

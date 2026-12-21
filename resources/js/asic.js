@@ -43,6 +43,15 @@ window.asicMoney = function (value, currency = 'IDR') {
     }).format(Number(value || 0));
 };
 
+/** Tarif yang berlaku untuk jenis partisipasi: tarif khusus Presenter/Listener didahulukan daripada tarif "Semua". */
+window.asicFeesFor = function (fees, participationType) {
+    const group = participationType === 'Listener' ? 'Listener' : 'Presenter';
+    const key = (f) => [f.registration_type, f.attendance_mode, f.tujuan_publikasi].join('|');
+    const own = fees.filter((f) => f.jenis_peserta === group);
+    const taken = new Set(own.map(key));
+    return own.concat(fees.filter((f) => (f.jenis_peserta || 'Semua') === 'Semua' && !taken.has(key(f))));
+};
+
 /**
  * Format tanggal API (ISO UTC, "Y-m-d" atau "Y-m-d H:i:s") ke tampilan WIB sesuai bahasa halaman.
  * asicDate(v) = tanggal saja; asicDateTime(v) = tanggal + jam. Nilai kosong menjadi "—".
@@ -329,6 +338,28 @@ document.querySelectorAll('form[data-asic-login], form[data-asic-api-form]').for
     });
 });
 
+// Tombol mata di semua kolom kata sandi. Kolom dengan [data-no-eye] sudah punya tombol sendiri.
+document.querySelectorAll('input[type="password"]:not([data-no-eye])').forEach((input) => {
+    const wrap = document.createElement('span');
+    const button = document.createElement('button');
+    const icon = document.createElement('span');
+    wrap.className = 'asic-eye';
+    button.type = 'button';
+    icon.className = 'material-symbols-outlined text-[22px]';
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon);
+    const sync = () => {
+        const shown = input.type === 'text';
+        icon.textContent = shown ? 'visibility_off' : 'visibility';
+        button.setAttribute('aria-label', asicT(shown ? 'hide_password' : 'show_password'));
+        button.setAttribute('aria-pressed', String(shown));
+    };
+    button.addEventListener('click', () => { input.type = input.type === 'text' ? 'password' : 'text'; sync(); input.focus(); });
+    input.replaceWith(wrap);
+    wrap.append(input, button);
+    sync();
+});
+
 document.querySelectorAll('form[data-asic-logout]').forEach((form) => {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();
@@ -408,9 +439,10 @@ if (window.Alpine) {
         get fees() { return this.allFees.filter((f) => (f.mata_uang || 'IDR') === this.currency); },
         get events() { return this.allEvents.filter((e) => this.fees.some((f) => f.id_event === e.id_event)); },
         get periods() { return [...new Map(this.fees.filter((f) => String(f.id_event) === this.idEvent && f.period).map((f) => [f.id_period, f.period])).values()]; },
-        get periodFees() { return this.fees.filter((f) => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod); },
+        get periodFees() { return window.asicFeesFor(this.fees.filter((f) => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod), this.type); },
         get seminarReady() { return !this.loading && this.periodFees.length > 0; },
         get fee() { return this.periodFees.find((f) => f.registration_type === this.category && f.attendance_mode === this.mode && f.tujuan_publikasi === this.publication); },
+        get isFree() { return Boolean(this.fee) && this.totalFee <= 0; },
         get addOns() { return this.allAddOns.filter((a) => String(a.id_event) === this.idEvent && this.price(a) > 0 && (!a.is_field_trip || this.mode === 'Luring')); },
         get trips() { return this.allAddOns.filter((a) => a.is_field_trip && String(a.id_event) === this.idEvent && this.price(a) > 0); },
         get extras() { return this.addOns.filter((a) => !a.is_field_trip); },

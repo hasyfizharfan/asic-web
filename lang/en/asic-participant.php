@@ -204,6 +204,7 @@ return [
             'upload' => 'Upload file', 'uploading' => 'Uploading…', 'uploaded_files' => 'Uploaded files', 'empty' => 'No files yet.', 'download' => 'Download',
         ],
         'checkout' => [
+            'free' => 'Free', 'free_note' => 'Your attendance is free. There is nothing to pay.',
             'title' => 'Payment', 'heading' => 'Registration payment', 'subtitle' => 'Transfer, upload the proof, then wait for the treasurer to check it.',
             'loading' => 'Loading invoice…', 'load_failed' => 'Failed to load registration data.', 'no_registration' => 'No registration to bill yet.', 'invoice_failed' => 'Failed to load the invoice.',
             'upload_failed' => 'Failed to upload the transfer proof.', 'uploaded' => 'Transfer proof sent.', 'invoice_no' => 'Invoice number', 'status' => 'Status', 'due' => 'Due date',
@@ -225,6 +226,7 @@ return [
             'waiting' => 'Proof sent. Waiting for treasurer verification.', 'verified' => 'Payment verified. The attendance QR (on-site participants) is on the Attendance page.',
         ],
         'reg' => [
+            'free' => 'Free',
             'title' => 'Conference Registration', 'eyebrow' => 'Participant portal', 'subtitle' => 'Choose how you will take part.',
             'currency_note' => 'Billed in :currency', 'edit_profile' => 'Edit profile',
             'loading' => 'Loading events and fees…', 'load_failed' => 'Failed to load registration data.',
@@ -241,7 +243,7 @@ return [
                 'Listener' => ['No abstract needed.', 'Join the plenary and parallel sessions.', 'LoA and invoice are issued right away.', 'Certificate after checking in.'],
             ],
             'trip' => [
-                'title' => 'Field trip', 'desc' => 'A one-day field visit after the conference. Optional, onsite participants only.',
+                'title' => 'Field trip', 'desc' => 'An optional field visit for onsite participants.',
                 'join' => 'Join', 'skip' => 'Not joining', 'soon' => 'Destination and fee will be announced by the committee.', 'online' => 'Join every session online. The field trip is for onsite participants only.',
             ],
             'extras' => 'Additional services (optional)',

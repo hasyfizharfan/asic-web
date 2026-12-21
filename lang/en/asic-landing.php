@@ -3,15 +3,10 @@
 return [
     'title' => 'ASIC 2027 — Agrifood System International Conference',
     'hero_title' => 'Agrifood System International Conference',
-    'hero_info' => ['dates' => 'Conference dates', 'dates_default' => '9–10 June 2027', 'field_trip' => 'Field trip 11 June', 'tba' => 'To be announced', 'venue_default' => 'Hotel Santika, Padang'],
+    'hero_info' => ['dates' => 'Conference dates', 'dates_default' => '3–4 August 2027', 'field_trip' => 'Field trip', 'tba' => 'To be announced', 'venue_default' => 'Hotel Santika Premiere Padang'],
     'hero_lead' => 'Connecting research, people and possibilities for sustainable agrifood systems.',
     'btn_register' => 'Create Account',
     'btn_login' => 'Login',
-
-    // Strip
-    'strip_title' => 'The next chapter is taking shape.',
-    'strip_desc' => 'Countdown will begin when conference dates are announced.',
-    'strip_tag' => 'DATES TBA / COUNTDOWN PENDING',
 
     // Nav
     'nav_home' => 'Home',
@@ -50,10 +45,6 @@ return [
 
     // Fees
     'fees_title' => 'Fees',
-    'fee_student_domestic' => 'Student, Indonesian',
-    'fee_student_intl' => 'Student, International',
-    'fee_regular_domestic' => 'Regular, Indonesian',
-    'fee_regular_intl' => 'Regular, International',
 
     // Footer
     'footer_affil' => 'Faculty of Agriculture, Universitas Andalas, Padang, Indonesia',
@@ -75,9 +66,8 @@ return [
         'passed' => 'Passed',
         'program_title' => 'Program', 'day' => 'Day',
         'fee_category' => 'Category', 'fee_mode' => 'Attendance', 'fee_active' => 'Current',
-        'fee_note' => 'IDR for Indonesian participants, USD for international participants. Amounts shown are the lowest rates (publication or field trip fees not included).',
+        'fee_note' => 'IDR for participants from Indonesia, USD for international participants. Proceedings publication and the field trip are optional.',
         'mode' => ['Luring' => 'Onsite', 'Daring' => 'Online'],
-        'type' => ['Student' => 'Student', 'Regular' => 'Regular / lecturer', 'Committee' => 'Committee'],
         'publication_title' => 'Publication outlets', 'facilities_title' => 'Participant facilities',
         'open_map' => 'Open map', 'host' => 'Host',
         'committee_title' => 'Organizing committee',
@@ -89,7 +79,7 @@ return [
         'oral_lead' => '7 minutes with slides, then 3 minutes of discussion.', 'poster_lead' => 'A 60 × 160 cm X-banner that you explain to visitors in person.',
     ],
     'dates' => [
-        'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_go' => 'days to go',
+        'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_open' => 'days until it opens', 'days_to_go' => 'days to go',
         'last_day' => 'Last day', 'you_are_here' => 'We are here',
     ],
     'footer' => [
@@ -98,22 +88,30 @@ return [
         'photo_credit' => 'Illustrative photos: Pexels',
     ],
     'v2' => [
-        'stat_edition' => 'Conference edition', 'stat_scopes' => 'Research scopes', 'stat_speakers' => 'Keynote speakers', 'stat_days' => 'Days + field trip',
+        'stat_edition' => 'Conference edition', 'stat_scopes' => 'Research scopes', 'stat_speakers' => 'Keynote speakers', 'stat_days' => 'Conference days',
         'alt_conference' => 'Plenary session at the conference', 'alt_lab' => 'Smart farming research in a laboratory', 'alt_farmers' => 'Farmers planting rice in a paddy field',
         'alt_jamgadang' => 'Jam Gadang, Bukittinggi', 'alt_farmer' => 'A farmer in a rice field',
         'theme_label' => 'ASIC 2027 theme', 'theme_default' => 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
         'cfa_card_title' => 'Share your research at an international forum.',
         'fees_lead' => 'Choose your attendance mode and currency. Prices follow the period currently in effect.',
         'currency' => 'Currency', 'domestic' => 'Indonesia', 'international' => 'International',
-        'type_desc' => ['Student' => 'Active undergraduate and graduate students', 'Regular' => 'Lecturers, researchers, practitioners and public'],
         'base_note' => 'Without publication', 'until' => 'valid until', 'with_proceedings' => 'With proceedings', 'with_journal' => 'With journal', 'period_price' => 'Price',
+        'card' => [
+            'general' => ['General presenter', 'Lecturers, researchers and practitioners (oral or poster)'],
+            'student' => ['Student presenter', 'Active undergraduate and postgraduate students (oral or poster)'],
+            'presenter' => ['Presenter', 'General and student (oral or poster)'],
+            'listener' => ['Non-presenter', 'Attend as a listener'],
+        ],
+        'free' => 'Free', 'flat' => 'Flat rate', 'pub_extra' => 'Proceedings publication (optional)', 'journal_extra' => 'Journal publication (optional)',
+        'past_title' => 'Previous ASIC conferences', 'past_lead' => 'Papers from the three previous conferences were published in Scopus-indexed proceedings and journals.',
+        'speakers_more' => ':n more speakers to be announced.', 'alt_past' => ':name documentation', 'alt_venue' => '3rd ASIC 2024 participants at Hotel Santika Premiere Padang',
         'included' => 'What you get',
         'includes' => [
-            'Luring' => ['Participant or presenter certificate', 'Seminar kit and conference book', 'Lunch and two coffee breaks', 'Access to plenary and parallel sessions'],
-            'Daring' => ['E-certificate', 'E-conference book', 'Hybrid access to plenary and parallel sessions'],
+            'Luring' => ['Participant or presenter certificate', 'Seminar kit, speaker materials and conference book', 'Two lunches and four coffee breaks', 'Full access to plenary and parallel sessions'],
+            'Daring' => ['E-certificate', 'E-conference book', 'Online access to plenary and parallel sessions'],
         ],
-        'fieldtrip_title' => 'Explore West Sumatra', 'fieldtrip_desc' => 'A one-day field visit after the conference for registered participants.',
-        'fee_trip_desc' => 'A one-day field visit after the conference, for onsite participants. Optional and paid separately; choose it when you register.', 'fee_trip_soon' => 'Fee to be announced',
+        'fieldtrip_title' => 'Explore West Sumatra', 'fieldtrip_desc' => 'An optional field visit for onsite participants. The schedule and destination will be announced.',
+        'fee_trip_desc' => 'An optional field visit for onsite participants, paid separately. The schedule and destination will be announced.', 'fee_trip_soon' => 'Fee to be announced',
         'sponsor_title' => 'Get in front of the international agrifood community.',
     ],
 ];

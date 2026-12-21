@@ -11,59 +11,52 @@
     $initials = fn (string $name) => collect(preg_split('/\s+/', trim(preg_replace('/\b(Prof|Dr|Assoc|Ir|M\.?Sc|Ph\.?D)\.?/i', '', $name))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     $photo = fn (string $name) => asset('images/asic/photos/'.$name.'.jpg');
     $hasFees = ! empty($feeCards);
-    $currencies = collect($feeCards)->flatMap(fn ($byMode) => collect($byMode)->flatMap(fn ($byCur) => array_keys($byCur)))->unique()->sort()->values()->all();
+    $currencies = collect($feeCards)->flatMap(fn ($byCurrency) => array_keys($byCurrency))->unique()->sort()->values()->all();
     $firstCurrency = in_array('IDR', $currencies, true) ? 'IDR' : ($currencies[0] ?? 'IDR');
-    $modes = collect(['Luring', 'Daring'])->filter(fn ($m) => collect($feeCards)->contains(fn ($byMode) => isset($byMode[$m])))->values()->all();
+    $modes = array_keys($feeCards);
+    $edition = fn (string $name) => asset('images/asic/editions/'.$name.'.jpg');
 @endphp
 
 {{-- HERO (Figma "Conference hero") --}}
 <header id="top" class="relative flex min-h-svh flex-col overflow-hidden bg-[#041C12] text-white">
-    {{-- Ganti berkas public/images/asic/hero-rice-terraces.jpg untuk menukar foto latar (mis. dokumentasi tahun lalu). --}}
-    <img src="{{ asset('images/asic/hero-rice-terraces.jpg') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover" fetchpriority="high">
-    <div class="absolute inset-0 bg-gradient-to-r from-[#041C12] via-[#041C12]/90 to-[#041C12]/70" aria-hidden="true"></div>
+    <img src="{{ $edition('hero-2024') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom" fetchpriority="high">
+    <div class="absolute inset-0 bg-[#041C12]/45" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[#041C12]/90 via-[#041C12]/60 to-transparent" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 h-[45%] bg-gradient-to-t from-[#041C12] from-15% via-[#041C12]/80 via-45% to-transparent" aria-hidden="true"></div>
     <div class="asic-fibers" data-ghost-fibers aria-hidden="true"></div>
 
     @include('public.partials.navbar', ['overlay' => true])
 
-    <div class="relative z-10 flex flex-1 flex-col justify-center px-6 pb-16 pt-32 lg:px-16 lg:pt-36">
+    <div class="relative z-10 flex flex-1 flex-col justify-center px-6 pb-10 pt-32 lg:px-16 lg:pt-36">
         <h1 lang="en" class="max-w-[1000px] font-serif text-[46px] font-semibold leading-[1.02] tracking-[-1px] sm:text-7xl lg:text-[92px] lg:tracking-[-2.5px]">
             {{-- Judul acara selalu bahasa Inggris, apa pun bahasa halamannya --}}
-            Agrifood System International Conference
+            <span class="sr-only">Agrifood System International Conference</span>
+            @php $c = 0; @endphp
+            <span aria-hidden="true">@foreach(explode(' ', 'Agrifood System International Conference') as $word)<span class="asic-type__word">@foreach(str_split($word) as $char)<span style="--c: {{ $c++ }}">{{ $char }}</span>@endforeach</span>{{ ' ' }}@endforeach</span>
         </h1>
-        <p class="mt-6 max-w-[640px] text-lg leading-relaxed text-white/90 sm:text-xl">{{ __('asic-landing.hero_lead') }} {{ $L['organized_by'] }}</p>
-        <ul class="mt-7 flex flex-col gap-x-10 gap-y-3 text-xl font-bold sm:flex-row sm:text-2xl">
+        <p class="asic-after mt-6 max-w-[640px] text-lg leading-relaxed text-white/90 sm:text-xl">{{ __('asic-landing.hero_lead') }} {{ $L['organized_by'] }}</p>
+        <ul class="asic-after mt-7 flex flex-col gap-x-10 gap-y-3 text-xl font-bold sm:flex-row sm:text-2xl">
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[28px] text-[#E9B41A]" aria-hidden="true">calendar_month</span>{{ $heroDates }}</li>
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[28px] text-[#E9B41A]" aria-hidden="true">location_on</span>Padang, Indonesia</li>
         </ul>
-        <a href="{{ route('auth.participant.register') }}" data-expand class="mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-[#E9B41A] px-8 py-4 text-[17px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+        <a href="{{ route('auth.participant.register') }}" data-expand class="asic-after mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-[#E9B41A] px-8 py-4 text-[17px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
     </div>
 
-    <div class="relative z-10 border-t border-white/10 bg-[#06291A]/95" x-data="{
-        target: @js($asic['countdown_target']), d: 0, h: 0, m: 0, s: 0, done: false,
-        tick() { if (!this.target) return; const diff = new Date(this.target) - new Date(); if (diff <= 0) { this.done = true; return; }
-            this.d = Math.floor(diff / 864e5); this.h = Math.floor(diff / 36e5) % 24; this.m = Math.floor(diff / 6e4) % 60; this.s = Math.floor(diff / 1e3) % 60; },
-        init() { this.tick(); setInterval(() => this.tick(), 1000); }
-    }">
-        <div class="flex flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between lg:px-16">
-            <div class="flex items-center gap-4">
-                <img src="{{ asset('images/asic/icon-calendar-clock.svg') }}" width="32" height="32" alt="">
-                <div>
-                    <p class="font-serif text-xl font-semibold">{{ $asic['countdown_target'] ? $L['countdown_title'] : __('asic-landing.strip_title') }}</p>
-                    <p class="mt-1 text-sm text-white/80">{{ $asic['countdown_target'] ? $L['countdown_desc'] : __('asic-landing.strip_desc') }}</p>
-                </div>
+    @if($asic['countdown_target'])
+        <div class="relative z-10 px-6 pb-12 pt-4 text-center" x-data="{
+            target: @js($asic['countdown_target']), d: 0, h: 0, m: 0, s: 0, done: false,
+            tick() { const diff = new Date(this.target) - new Date(); if (diff <= 0) { this.done = true; return; }
+                this.d = Math.floor(diff / 864e5); this.h = Math.floor(diff / 36e5) % 24; this.m = Math.floor(diff / 6e4) % 60; this.s = Math.floor(diff / 1e3) % 60; },
+            init() { this.tick(); setInterval(() => this.tick(), 1000); }
+        }">
+            <p class="text-[17px] font-bold text-white/85" x-text="done ? @js($L['countdown_done']) : @js($L['countdown_title'])">{{ $L['countdown_title'] }}</p>
+            <div x-show="!done" class="mx-auto mt-3 grid max-w-xl grid-cols-4" aria-live="off">
+                @foreach(['d' => 'days', 'h' => 'hours', 'm' => 'minutes', 's' => 'seconds'] as $k => $label)
+                    <div class="{{ $loop->first ? '' : 'border-l border-white/25' }} px-2"><span class="block text-4xl font-bold leading-none tabular-nums text-[#E9B41A] sm:text-6xl" x-text="String({{ $k }}).padStart(2, '0')">00</span><span class="mt-2 block text-[15px] text-white/85">{{ $L['cd'][$label] }}</span></div>
+                @endforeach
             </div>
-            @if($asic['countdown_target'])
-                <p x-show="done" class="text-sm font-semibold uppercase text-[#E9B41A]" style="display: none;">{{ $L['countdown_done'] }}</p>
-                <div x-show="!done" class="flex gap-2 sm:gap-3" aria-live="off">
-                    @foreach(['d' => 'days', 'h' => 'hours', 'm' => 'minutes', 's' => 'seconds'] as $k => $label)
-                        <div class="min-w-[68px] rounded-2xl bg-white/10 px-3 py-2 text-center ring-1 ring-white/10"><span class="block font-serif text-2xl font-semibold tabular-nums text-[#E9B41A]" x-text="String({{ $k }}).padStart(2, '0')">00</span><span class="text-[11px] uppercase tracking-wider text-white/70">{{ $L['cd'][$label] }}</span></div>
-                    @endforeach
-                </div>
-            @else
-                <p class="text-sm font-semibold uppercase text-[#E9B41A]">{{ __('asic-landing.strip_tag') }}</p>
-            @endif
         </div>
-    </div>
+    @endif
 </header>
 
 {{-- TENTANG --}}
@@ -79,13 +72,13 @@
                 @endforelse
             </div>
             <dl class="mt-10 grid grid-cols-2 gap-6 sm:grid-cols-4">
-                @foreach([['4th', $V['stat_edition']], [count($scopes), $V['stat_scopes']], [$speakers->count() ?: '—', $V['stat_speakers']], ['2+1', $V['stat_days']]] as [$num, $label])
+                @foreach([['4th', $V['stat_edition']], [count($scopes), $V['stat_scopes']], [max($speakers->count(), config('asic.planned_speakers')), $V['stat_speakers']], [$event?->tanggal_mulai && $event?->tanggal_selesai ? (int) \Illuminate\Support\Carbon::parse($event->tanggal_mulai)->diffInDays($event->tanggal_selesai) + 1 : '—', $V['stat_days']]] as [$num, $label])
                     <div><dt class="sr-only">{{ $label }}</dt><dd><span class="block font-serif text-4xl font-semibold text-[#0A4527]">{{ $num }}</span><span class="mt-1 block text-sm text-[#4F5D55]">{{ $label }}</span></dd></div>
                 @endforeach
             </dl>
         </div>
         <div class="relative lg:col-span-6">
-            <img src="{{ $photo('conference-hall') }}" alt="{{ $V['alt_conference'] }}" class="h-[420px] w-full rounded-2xl object-cover shadow-xl sm:h-[500px]" loading="lazy" decoding="async">
+            <img src="{{ $edition('2024-talk') }}" alt="{{ __('asic-landing.v2.alt_past', ['name' => '3rd ASIC 2024']) }}" class="h-[420px] w-full rounded-2xl object-cover shadow-xl sm:h-[500px]" loading="lazy" decoding="async">
             <div class="absolute -bottom-8 -left-4 hidden w-56 overflow-hidden rounded-3xl border-[6px] border-[#F7FAF8] shadow-xl sm:block">
                 <img src="{{ $photo('scope-pb') }}" alt="{{ $V['alt_lab'] }}" class="h-44 w-full object-cover" loading="lazy" decoding="async">
             </div>
@@ -147,22 +140,36 @@
 <section id="speakers" class="scroll-mt-24 bg-[#06291A] px-6 py-24 text-white lg:px-16">
     <div class="mx-auto max-w-7xl">
         <h2 class="font-serif text-4xl font-semibold sm:text-5xl">{{ $L['speakers_title'] }}</h2>
-        <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-            @foreach($speakers as $speaker)
-                <li>
-                    <div class="aspect-[4/5] overflow-hidden rounded-[12px] bg-[#0F6238]/40">
-                        @if($speaker->foto)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($speaker->foto) }}" alt="{{ $speaker->nama_speaker }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
-                        @else
-                            <span class="flex h-full items-center justify-center text-4xl font-bold text-[#E9B41A]" aria-hidden="true">{{ $initials($speaker->nama_speaker) }}</span>
-                        @endif
-                    </div>
-                    <h3 class="mt-3 text-[18px] font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
-                    <p class="mt-1 text-[15px] leading-snug text-white/85">{{ $speaker->institusi }}@if($speaker->negara)<span class="block font-bold text-[#E9B41A]">{{ $speaker->negara }}</span>@endif</p>
-                    @if($speaker->deskripsi)<p class="mt-2 border-t border-white/20 pt-2 text-[15px] leading-snug text-white/85">{{ $speaker->deskripsi }}</p>@endif
-                </li>
-            @endforeach
-        </ul>
+        @if($speakers->contains(fn ($s) => filled($s->foto)))
+            <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                @foreach($speakers as $speaker)
+                    <li>
+                        <div class="aspect-[4/5] overflow-hidden rounded-[12px] bg-[#0F6238]/40">
+                            @if($speaker->foto)
+                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($speaker->foto) }}" alt="{{ $speaker->nama_speaker }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
+                            @else
+                                <span class="flex h-full items-center justify-center text-4xl font-bold text-[#E9B41A]" aria-hidden="true">{{ $initials($speaker->nama_speaker) }}</span>
+                            @endif
+                        </div>
+                        <h3 class="mt-3 text-[18px] font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
+                        <p class="mt-1 text-[15px] leading-snug text-white/85">{{ $speaker->institusi }}@if($speaker->negara)<span class="block font-bold text-[#E9B41A]">{{ $speaker->negara }}</span>@endif</p>
+                        @if($speaker->deskripsi)<p class="mt-2 border-t border-white/20 pt-2 text-[15px] leading-snug text-white/85">{{ $speaker->deskripsi }}</p>@endif
+                    </li>
+                @endforeach
+            </ul>
+        @else
+            {{-- Belum ada foto resmi: daftar nama dan topik --}}
+            <ul class="mt-10 grid gap-x-14 border-b border-white/25 lg:grid-cols-2">
+                @foreach($speakers as $speaker)
+                    <li class="border-t border-white/25 py-6">
+                        <h3 class="text-2xl font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
+                        <p class="mt-1 text-[17px] font-bold text-[#E9B41A]">{{ collect([$speaker->institusi, $speaker->negara])->filter()->implode(', ') }}</p>
+                        @if($speaker->deskripsi)<p class="mt-2 text-[17px] leading-snug text-white/85">{{ $speaker->deskripsi }}</p>@endif
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+        @if(($more = config('asic.planned_speakers') - $speakers->count()) > 0)<p class="mt-6 text-[17px] text-white/85">{{ __('asic-landing.v2.speakers_more', ['n' => $more]) }}</p>@endif
     </div>
 </section>
 @endif
@@ -207,43 +214,42 @@
         @if(! $hasFees)
             <p class="mt-10 rounded-[16px] bg-white/10 p-6 text-white/80">{{ __('asic-public.fees_not_announced') }}</p>
         @else
-            <div class="mt-12 grid gap-5 lg:grid-cols-3">
-                @foreach(['Student', 'Regular'] as $type)
-                    @foreach($feeCards[$type] ?? [] as $m => $byCurrency)
-                        @foreach($byCurrency as $c => $card)
-                            <article x-show="mode === @js($m) && cur === @js($c)" @if(! ($m === ($modes[0] ?? '') && $c === $firstCurrency)) style="display: none;" @endif
-                                class="flex flex-col rounded-[28px] p-7 {{ $type === 'Regular' ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
+            @foreach($feeCards as $m => $byCurrency)
+                @foreach($byCurrency as $c => $cards)
+                    <div x-show="mode === @js($m) && cur === @js($c)" @if(! ($m === $modes[0] && $c === $firstCurrency)) style="display: none;" @endif class="mt-12 grid gap-5 {{ count($cards) > 2 ? 'lg:grid-cols-3' : 'lg:grid-cols-2' }}">
+                        @foreach($cards as $card)
+                            @php $main = $loop->first; $now = $card['current']; [$title, $desc] = $V['card'][$card['key']]; @endphp
+                            <article class="flex flex-col rounded-[28px] p-7 {{ $main ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
                                 <div class="flex items-start justify-between gap-3">
-                                    <div>
-                                        <h3 class="text-xl font-bold">{{ $L['type'][$type] }}</h3>
-                                        <p class="mt-1 text-sm opacity-75">{{ $V['type_desc'][$type] }}</p>
-                                    </div>
-                                    <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold {{ $type === 'Regular' ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['current']['name'] }}</span>
+                                    <h3 class="text-2xl font-bold leading-tight">{{ $title }}</h3>
+                                    @unless($now['free'])<span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold {{ $main ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['flat'] ? $V['flat'] : $now['name'] }}</span>@endunless
                                 </div>
-                                <p class="mt-8 font-serif text-5xl font-semibold tabular-nums tracking-tight">{{ $card['current']['base'] }}</p>
-                                <p class="mt-1 text-sm opacity-75">{{ $V['base_note'] }}@if($card['current']['until']) · {{ $V['until'] }} {{ \App\Support\DateRange::format($card['current']['until']) }}@endif</p>
-                                <ul class="mt-6 space-y-2.5 border-t pt-5 text-[15px] {{ $type === 'Regular' ? 'border-[#06291A]/15' : 'border-[#e3ebe5]' }}">
-                                    @if($card['current']['proceedings'])<li class="flex justify-between gap-3"><span>{{ $V['with_proceedings'] }}</span><b class="tabular-nums">{{ $card['current']['proceedings'] }}</b></li>@endif
-                                    @if($card['current']['journal'])<li class="flex justify-between gap-3"><span>{{ $V['with_journal'] }}</span><b class="tabular-nums">{{ $card['current']['journal'] }}</b></li>@endif
+                                <p class="mt-1 text-[16px] leading-snug">{{ $desc }}</p>
+                                <p class="mt-7 text-5xl font-bold tabular-nums tracking-tight">{{ $now['free'] ? $V['free'] : $now['base'] }}</p>
+                                @if(! $card['flat'] && ! $now['free'] && $now['until'])<p class="mt-1 text-[16px]">{{ $V['until'] }} {{ \App\Support\DateRange::format($now['until']) }}</p>@endif
+                                <ul class="mb-8 mt-6 space-y-2.5 text-[16px]">
                                     @foreach($card['others'] as $other)
-                                        <li class="flex justify-between gap-3 opacity-75"><span>{{ $V['period_price'] }} {{ $other['name'] }}</span><span class="tabular-nums">{{ $other['base'] }}</span></li>
+                                        <li class="flex justify-between gap-3 border-t pt-2.5 {{ $main ? 'border-[#06291A]/25' : 'border-[#dce4da]' }}"><span>{{ $V['period_price'] }} {{ $other['name'] }}</span><b class="tabular-nums">{{ $other['base'] }}</b></li>
+                                    @endforeach
+                                    @foreach(['proceedings' => 'pub_extra', 'journal' => 'journal_extra'] as $field => $label)
+                                        @if($now[$field])<li class="flex justify-between gap-3 border-t pt-2.5 {{ $main ? 'border-[#06291A]/25' : 'border-[#dce4da]' }}"><span>{{ $V[$label] }}</span><b class="whitespace-nowrap tabular-nums">+ {{ $now[$field] }}</b></li>@endif
                                     @endforeach
                                 </ul>
-                                <a href="{{ route('auth.participant.register') }}" data-expand class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-bold transition {{ $type === 'Regular' ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
+                                <a href="{{ route('auth.participant.register') }}" data-expand class="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-full text-[16px] font-bold transition {{ $main ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></a>
                             </article>
                         @endforeach
-                    @endforeach
+                    </div>
                 @endforeach
-                <article class="rounded-[28px] bg-white/[0.06] p-7 ring-1 ring-white/10">
-                    <h3 class="text-xl font-bold">{{ $V['included'] }}</h3>
-                    @foreach(['Luring', 'Daring'] as $m)
-                        <ul x-show="mode === @js($m)" class="mt-5 space-y-3 text-[15px] text-white/90" @if($m !== ($modes[0] ?? 'Luring')) style="display: none;" @endif>
-                            @foreach($V['includes'][$m] as $item)<li class="flex gap-3"><span class="material-symbols-outlined text-[20px] text-[#E9B41A]">check_circle</span>{{ $item }}</li>@endforeach
-                        </ul>
-                    @endforeach
-                    <p class="mt-6 border-t border-white/10 pt-5 text-sm text-white/85">{{ $L['fee_note'] }}</p>
-                </article>
-            </div>
+            @endforeach
+            <article class="mt-5 rounded-[28px] bg-white/[0.08] p-7">
+                <h3 class="text-2xl font-bold">{{ $V['included'] }}</h3>
+                @foreach($modes as $m)
+                    <ul x-show="mode === @js($m)" class="mt-4 grid gap-x-10 gap-y-2.5 text-[17px] md:grid-cols-2" @if(! $loop->first) style="display: none;" @endif>
+                        @foreach($V['includes'][$m] as $item)<li class="flex gap-3"><span class="material-symbols-outlined text-[22px] text-[#E9B41A]" aria-hidden="true">check</span>{{ $item }}</li>@endforeach
+                    </ul>
+                @endforeach
+                <p class="mt-5 text-[16px] text-white/85">{{ $L['fee_note'] }}</p>
+            </article>
         @endif
         {{-- Keterangan field trip: tarif diisi Bendahara di menu Tarif > Layanan tambahan --}}
         <article class="mt-5 flex flex-col overflow-hidden rounded-[16px] bg-white text-[#182820] sm:flex-row sm:items-stretch">
@@ -272,15 +278,14 @@
         @if($publicationBlocks->isNotEmpty())
             <div>
                 <h2 class="font-serif text-4xl font-semibold text-[#182820]">{{ $L['publication_title'] }}</h2>
-                <ol class="mt-8 divide-y divide-[#dce4da] rounded-2xl bg-white ring-1 ring-[#dce4da]">
+                <ul class="mt-8 border-b border-[#b9c6bd]">
                     @foreach($publicationBlocks as $block)
-                        <li class="flex items-center gap-5 p-5">
-                            <span class="font-serif text-2xl font-semibold text-[#6b7a70]">0{{ $loop->iteration }}</span>
-                            <div class="flex-1"><h3 class="font-bold text-[#182820]">@if($block->tautan)<a href="{{ $block->tautan }}" target="_blank" rel="noopener" class="hover:underline">{{ $block->localized('judul') }}</a>@else{{ $block->localized('judul') }}@endif</h3>@if($block->localized('isi'))<p class="text-sm text-[#4F5D55]">{{ $block->localized('isi') }}</p>@endif</div>
-                            <span class="material-symbols-outlined text-[#0F6238]">menu_book</span>
+                        <li class="border-t border-[#b9c6bd] py-5">
+                            <h3 class="text-xl font-bold leading-snug text-[#182820]">@if($block->tautan)<a href="{{ $block->tautan }}" target="_blank" rel="noopener" class="text-[#0A4527] underline decoration-2 underline-offset-4 hover:no-underline">{{ $block->localized('judul') }}</a>@else{{ $block->localized('judul') }}@endif</h3>
+                            @if($block->localized('isi'))<p class="mt-1 text-[17px] text-[#3b4a40]">{{ $block->localized('isi') }}</p>@endif
                         </li>
                     @endforeach
-                </ol>
+                </ul>
             </div>
         @endif
         @if($facilityBlocks->isNotEmpty())
@@ -301,11 +306,13 @@
 </section>
 @endif
 
+@include('public.partials.past-editions')
+
 {{-- VENUE & FIELD TRIP --}}
 <section id="venue" class="scroll-mt-24 px-6 pb-24 lg:px-16 {{ ($publicationBlocks->isEmpty() && $facilityBlocks->isEmpty()) ? 'pt-24' : '' }}">
     <div class="mx-auto grid max-w-7xl gap-5 lg:grid-cols-5">
         <article class="relative min-h-[460px] overflow-hidden rounded-2xl text-white lg:col-span-3">
-            <img src="{{ $photo('conference-hall') }}" alt="{{ $V['alt_conference'] }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async">
+            <img src="{{ $edition('2024') }}" alt="{{ $V['alt_venue'] }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async">
             <div class="absolute inset-0 bg-gradient-to-t from-[#041C12] via-[#041C12]/50 to-transparent" aria-hidden="true"></div>
             <div class="absolute inset-x-0 bottom-0 p-8">
                 <h2 class="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{{ $event?->lokasi ?: __('asic-landing.hero_info.venue_default') }}</h2>

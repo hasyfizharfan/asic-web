@@ -26,6 +26,7 @@ class RegistrationFee extends Model
         'id_event',
         'id_period',
         'registration_type',
+        'jenis_peserta',
         'attendance_mode',
         'tujuan_publikasi',
         'amount',
@@ -63,6 +64,22 @@ class RegistrationFee extends Model
     public const PUBLICATION_TARGETS = ['Prosiding', 'Jurnal', 'Tidak'];
 
     public const CURRENCIES = Currency::ALL;
+
+    /** Semua = berlaku untuk presenter dan non-presenter. */
+    public const PARTICIPANT_GROUPS = ['Semua', 'Presenter', 'Listener'];
+
+    /**
+     * Tarif untuk satu kombinasi pilihan. Tarif khusus Presenter/Listener didahulukan daripada tarif "Semua".
+     *
+     * @param  array<string, mixed>  $criteria  kolom registration_fee => nilai
+     */
+    public static function match(array $criteria, ?string $participationType): ?self
+    {
+        $group = $participationType === 'Listener' ? 'Listener' : 'Presenter';
+
+        return static::query()->where($criteria)->whereIn('jenis_peserta', [$group, 'Semua'])->get()
+            ->sortBy(fn (self $fee) => $fee->jenis_peserta === $group ? 0 : 1)->first();
+    }
 
     /**
      * Tarif dianggap "terpakai" jika sudah dirujuk oleh minimal satu invoice.

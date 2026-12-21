@@ -14,6 +14,7 @@ class UpdateRegistrationFeeRequest extends StoreRegistrationFeeRequest
             'id_event' => ['sometimes', 'required', 'integer', 'exists:event,id_event'],
             'id_period' => ['sometimes', 'required', 'integer', 'exists:registration_period,id_period'],
             'registration_type' => ['sometimes', 'required', Rule::in(RegistrationFee::REGISTRATION_TYPES)],
+            'jenis_peserta' => ['sometimes', 'required', Rule::in(RegistrationFee::PARTICIPANT_GROUPS)],
             'attendance_mode' => ['sometimes', 'required', Rule::in(RegistrationFee::ATTENDANCE_MODES)],
             'tujuan_publikasi' => ['sometimes', 'required', Rule::in(RegistrationFee::PUBLICATION_TARGETS)],
             'amount' => ['sometimes', 'required', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
@@ -38,7 +39,7 @@ class UpdateRegistrationFeeRequest extends StoreRegistrationFeeRequest
                 // Gabungkan nilai yang dikirim dengan nilai tersimpan agar validasi
                 // lintas-field (periode-event, diskon<=amount, duplikasi) memakai kondisi akhir.
                 $merged = array_merge($fee->only([
-                    'id_event', 'id_period', 'registration_type', 'attendance_mode', 'tujuan_publikasi', 'amount', 'discount', 'mata_uang',
+                    'id_event', 'id_period', 'registration_type', 'jenis_peserta', 'attendance_mode', 'tujuan_publikasi', 'amount', 'discount', 'mata_uang',
                 ]), $this->validated());
                 $merged['mata_uang'] = $merged['mata_uang'] ?? 'IDR';
                 $merged['discount'] = $merged['discount'] ?? 0;
@@ -49,6 +50,7 @@ class UpdateRegistrationFeeRequest extends StoreRegistrationFeeRequest
                     'id_event' => (int) $merged['id_event'],
                     'id_period' => (int) $merged['id_period'],
                     'registration_type' => $merged['registration_type'],
+                    'jenis_peserta' => $merged['jenis_peserta'],
                     'attendance_mode' => $merged['attendance_mode'],
                     'tujuan_publikasi' => $merged['tujuan_publikasi'],
                     'mata_uang' => $merged['mata_uang'],

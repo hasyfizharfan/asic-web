@@ -19,5 +19,6 @@ Foto stok dari [Pexels](https://www.pexels.com/license/) (gratis, boleh dipakai 
 | scope-ot.jpg | https://www.pexels.com/photo/advanced-agricultural-drone-spraying-crops-34182367/ |
 | ../logo-asic-2027*.png, ../favicon-64.png, ../apple-touch-icon.png | Logo resmi dari panitia ASIC 2027 |
 | theme-drone.jpg | https://www.pexels.com/photo/advanced-agricultural-drone-spraying-crops-34182367/ |
+| ../editions/*.jpg | Dokumentasi panitia ASIC 2018, 2022, dan 2024 (folder Data Resmi, Des 2026) |
 | jam-gadang.jpg | https://www.pexels.com/photo/jam-gadang-a-monument-in-bukittinggi-indonesia-16584273/ |
 | ../hero-rice-terraces.jpg | Desain Figma tim (lisensi belum dikonfirmasi) |

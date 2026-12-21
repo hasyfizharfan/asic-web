@@ -31,7 +31,7 @@
         finally { this.loading = false; }
     },
     get eventOptions() { return this.events.filter(e => this.fees.some(f => String(f.id_event) === String(e.id_event))); },
-    get periodFees() { return this.fees.filter(f => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod); },
+    get periodFees() { return window.asicFeesFor(this.fees.filter(f => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod), this.participationType); },
     get periods() { return [...new Map(this.fees.filter(f => String(f.id_event) === this.idEvent).map(f => [String(f.id_period), f.period])).values()].filter(Boolean); },
     options(field, key) { const values = new Set(this.periodFees.map(f => f[field])); return this.order[key].filter(v => values.has(v)); },
     pick(field, key, current) { const list = this.options(field, key); return list.includes(current) ? current : (list[0] || ''); },
@@ -115,7 +115,7 @@
             <div class="mt-4 grid gap-3 px-2 sm:grid-cols-3" x-jelly="participationType" data-swell="0.04" data-barge="2">
                 @foreach(['Oral Presenter' => 'record_voice_over', 'Poster Presenter' => 'image', 'Listener' => 'hearing'] as $value => $icon)
                     <label class="asic-choice relative flex cursor-pointer gap-3 border-2 p-4" :class="participationType === @js($value) ? 'is-on' : ''">
-                        <input type="radio" name="participation_type" value="{{ $value }}" x-model="participationType" class="sr-only">
+                        <input type="radio" name="participation_type" value="{{ $value }}" x-model="participationType" @change="$nextTick(() => syncOptions())" class="sr-only">
                         <span>
                             <span class="flex items-center gap-1.5 font-bold"><span class="material-symbols-outlined text-[20px] text-primary">{{ $icon }}</span>{{ $t['types'][$value]['title'] }}</span>
                         </span>
@@ -168,7 +168,7 @@
         <section class="sticky bottom-4 z-10 flex flex-col gap-4 rounded-2xl border border-primary/30 bg-surface-container-lowest p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ $t['total'] }}</p>
-                <p class="font-mono text-2xl font-bold text-primary" x-text="selectedFee ? money(Number(selectedFee.final_amount) + addOnTotal) : i18n.fee_unavailable"></p>
+                <p class="font-mono text-2xl font-bold text-primary" x-text="!selectedFee ? i18n.fee_unavailable : (Number(selectedFee.final_amount) + addOnTotal > 0 ? money(Number(selectedFee.final_amount) + addOnTotal) : i18n.free)"></p>
                 <p class="text-sm text-on-surface-variant" x-text="participationType === 'Listener' ? i18n.next_listener : i18n.next_presenter"></p>
             </div>
             <div class="flex gap-3">

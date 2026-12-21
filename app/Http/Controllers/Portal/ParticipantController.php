@@ -10,6 +10,7 @@ use App\Models\Registration;
 use App\Models\RegistrationFee;
 use App\Models\UserAccount;
 use App\Services\PublicContent;
+use App\Support\DateTimeline;
 use App\Support\ParticipantJourney;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,8 @@ class ParticipantController extends Controller
 
         return $view->with([
             'journey' => $current ? $journey->evaluate($current) : null,
-            'milestones' => $content->importantDates($event)->take(4),
+            'milestones' => $content->importantDates($event)
+                ->reject(fn ($d) => DateTimeline::isInternal($d) || ($d->tanggal_selesai ?? $d->tanggal_mulai)?->copy()->endOfDay()->isPast())->take(4),
             'contacts' => $content->contacts($event)->take(2),
             'channel' => $content->channels($event)->first(),
             'latestNotifications' => NotificationResource::collection($request->user()->notifications()->latest()->take(3)->get())->resolve(),

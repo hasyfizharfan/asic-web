@@ -100,6 +100,7 @@ return [
         'sending' => 'Sending…',
         'show_password' => 'Show password',
         'billed_in' => 'Billed in :currency',
+        'free' => 'Free',
         'no_fee' => 'Fee not available yet',
         'seminar_closed' => 'Conference registration is not open yet. Continue creating your account and fill it in later from the portal.',
         'seminar_unavailable' => 'This conference option is no longer available. Choose again or press "Fill in later".',
@@ -122,6 +123,7 @@ return [
         'done_seminar' => 'Your conference registration is processed automatically once your email is verified.',
         'after_presenter' => 'Conference registration saved. Next: sign in and submit your abstract. The invoice is issued once it is accepted.',
         'after_listener' => 'Conference registration saved. Your LoA and invoice are issued; next, sign in and pay.',
+        'after_listener_free' => 'Conference registration saved and your LoA is issued. There is nothing to pay.',
         'failed_note' => 'Your conference choice could not be processed (the period or fee has changed). Please complete the Conference Registration in the portal.',
     ],
 ];

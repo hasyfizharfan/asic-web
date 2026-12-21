@@ -19,7 +19,7 @@ class RegistrationFeeController extends Controller
      * invoice, kolom-kolom ini dikunci agar data tarif yang dirujuk invoice lama tidak berubah.
      */
     private const LOCKED_WHEN_USED = [
-        'id_event', 'id_period', 'registration_type', 'attendance_mode', 'tujuan_publikasi', 'amount', 'discount',
+        'id_event', 'id_period', 'registration_type', 'jenis_peserta', 'attendance_mode', 'tujuan_publikasi', 'amount', 'discount',
     ];
 
     #[OA\Get(
@@ -258,6 +258,7 @@ class RegistrationFeeController extends Controller
             ->when($request->filled('id_event'), fn ($q) => $q->where('id_event', $request->integer('id_event')))
             ->when($request->filled('id_period'), fn ($q) => $q->where('id_period', $request->integer('id_period')))
             ->when($request->filled('registration_type'), fn ($q) => $q->where('registration_type', $request->string('registration_type')->toString()))
+            ->when($request->filled('jenis_peserta'), fn ($q) => $q->where('jenis_peserta', $request->string('jenis_peserta')->toString()))
             ->when($request->filled('attendance_mode'), fn ($q) => $q->where('attendance_mode', $request->string('attendance_mode')->toString()))
             ->when($request->filled('tujuan_publikasi'), fn ($q) => $q->where('tujuan_publikasi', $request->string('tujuan_publikasi')->toString()))
             ->when($request->filled('mata_uang'), fn ($q) => $q->where('mata_uang', $request->string('mata_uang')->toString()));

@@ -56,11 +56,11 @@ class OverdueInvoiceProcessor
             ->where('tanggal_mulai', '>', $period->tanggal_mulai)
             ->orderBy('tanggal_mulai')->pluck('id_period');
         foreach ($laterPeriods as $idPeriod) {
-            $later = RegistrationFee::where([
+            $later = RegistrationFee::match([
                 'id_event' => $fee->id_event, 'id_period' => $idPeriod,
                 'registration_type' => $fee->registration_type, 'attendance_mode' => $fee->attendance_mode,
                 'tujuan_publikasi' => $fee->tujuan_publikasi, 'mata_uang' => $invoice->mata_uang,
-            ])->first();
+            ], $invoice->registration?->participation_type);
             if ($later) {
                 return $later;
             }

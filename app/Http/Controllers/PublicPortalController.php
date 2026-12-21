@@ -24,26 +24,11 @@ class PublicPortalController extends Controller
         $fees = $event && Schema::hasTable('registration_fee')
             ? RegistrationFee::query()->where('id_event', $event->id_event)->with('registrationPeriod')->get()
             : collect();
-        $activeFees = $fees->filter(fn (RegistrationFee $fee) => $fee->registrationPeriod?->status_periode === 'Aktif');
-
-        // Ringkasan: tarif terendah per kategori & mata uang pada periode aktif (IDR = domestik, USD = internasional).
-        $feeRows = [];
-        foreach (['Student' => 'student', 'Regular' => 'regular'] as $type => $key) {
-            foreach ([Currency::IDR => 'domestic', Currency::USD => 'intl'] as $currency => $scope) {
-                $matching = $activeFees->filter(fn (RegistrationFee $fee) => $fee->registration_type === $type && ($fee->mata_uang ?? Currency::IDR) === $currency);
-                if ($matching->isNotEmpty()) {
-                    $feeRows[] = ['label' => __("asic-landing.fee_{$key}_{$scope}"), 'amount' => Currency::format($matching->min(fn ($fee) => (float) $fee->finalAmount()), $currency)];
-                }
-            }
-        }
-
         $hasContent = Schema::hasTable('event_content');
         $blocks = $hasContent ? $content->blocks($event) : collect();
 
         return view('public.landing', [
             'event' => $event,
-            'feeRows' => $feeRows,
-            'feeTable' => $this->feeTable($fees),
             'feeCards' => $this->feeCards($fees),
             'tripPrices' => $this->tripPrices($event),
             'speakers' => $event ? Speaker::query()->where('id_event', $event->id_event)->orderBy('id_speaker')->get() : collect(),
@@ -51,6 +36,7 @@ class PublicPortalController extends Controller
             'scopeBlocks' => $blocks->where('section', 'scope')->values(),
             'aboutBlocks' => $blocks->where('section', 'about')->values(),
             'publicationBlocks' => $blocks->where('section', 'publication')->values(),
+            'pastPublications' => $blocks->where('section', 'past_publication')->values(),
             'facilityBlocks' => $blocks->where('section', 'facilities')->values(),
             'committeeBlocks' => $blocks->where('section', 'committee')->values(),
             'venueBlocks' => $blocks->where('section', 'venue_info')->values(),
@@ -91,82 +77,72 @@ class PublicPortalController extends Controller
     }
 
     /**
-     * Tabel tarif lengkap: baris = kategori × mode, kolom = periode; sel berisi tarif terendah per mata uang.
+     * Kartu harga: [mode][mata uang] => daftar kartu. Presenter umum dan mahasiswa digabung bila harganya sama.
+     * Periode yang sudah berakhir tidak ditampilkan (kecuali semuanya sudah berakhir).
      *
-     * @return array{periods: list<array{name: string, active: bool}>, rows: list<array{type: string, mode: string, cells: list<array<string, string>>}>}
-     */
-    private function feeTable(Collection $fees): array
-    {
-        $periods = $fees->map(fn (RegistrationFee $f) => $f->registrationPeriod)->filter()->unique('id_period')->sortBy('tanggal_mulai')->values();
-        $rows = [];
-        foreach ($fees->groupBy(fn (RegistrationFee $f) => $f->registration_type.'|'.$f->attendance_mode)->sortKeys() as $key => $group) {
-            [$type, $mode] = explode('|', $key);
-            $cells = [];
-            foreach ($periods as $period) {
-                $cell = [];
-                foreach (Currency::ALL as $currency) {
-                    $match = $group->filter(fn (RegistrationFee $f) => $f->id_period === $period->id_period && ($f->mata_uang ?? Currency::IDR) === $currency);
-                    if ($match->isNotEmpty()) {
-                        $cell[$currency] = Currency::format($match->min(fn ($f) => (float) $f->finalAmount()), $currency);
-                    }
-                }
-                $cells[] = $cell;
-            }
-            $rows[] = ['type' => $type, 'mode' => $mode, 'cells' => $cells];
-        }
-
-        return [
-            'periods' => $periods->map(fn ($p) => ['name' => $p->nama_periode, 'active' => $p->status_periode === 'Aktif', 'until' => $p->tanggal_selesai])->all(),
-            'rows' => $rows,
-        ];
-    }
-
-    /**
-     * Kartu harga: [kategori][mode][mata uang] => periode berlaku (aktif, atau terdekat), harga dasar tanpa publikasi,
-     * total dengan prosiding/jurnal, dan harga dasar di periode lain (mis. Regular).
-     *
-     * @return array<string, array<string, array<string, array<string, mixed>>>>
+     * @return array<string, array<string, list<array<string, mixed>>>>
      */
     private function feeCards(Collection $fees): array
     {
-        $cards = [];
+        $today = Carbon::today()->toDateString();
         $periods = $fees->map(fn (RegistrationFee $f) => $f->registrationPeriod)->filter()->unique('id_period')->sortBy('tanggal_mulai')->values();
-        foreach (['Student', 'Regular'] as $type) {
-            foreach (['Luring', 'Daring'] as $mode) {
-                foreach (Currency::ALL as $currency) {
-                    $group = $fees->filter(fn (RegistrationFee $f) => $f->registration_type === $type && $f->attendance_mode === $mode && ($f->mata_uang ?? Currency::IDR) === $currency);
-                    if ($group->isEmpty()) {
-                        continue;
-                    }
-                    $byPeriod = [];
-                    foreach ($periods as $period) {
-                        $inPeriod = $group->where('id_period', $period->id_period);
-                        if ($inPeriod->isEmpty()) {
-                            continue;
-                        }
-                        $price = fn (string $pub) => ($fee = $inPeriod->firstWhere('tujuan_publikasi', $pub)) ? (float) $fee->finalAmount() : null;
-                        $base = $price('Tidak') ?? (float) $inPeriod->min(fn ($f) => (float) $f->finalAmount());
-                        $byPeriod[] = [
-                            'name' => $period->nama_periode, 'active' => $period->status_periode === 'Aktif', 'until' => $period->tanggal_selesai,
-                            'base' => Currency::format($base, $currency), 'base_raw' => $base,
-                            'proceedings' => ($v = $price('Prosiding')) !== null ? Currency::format($v, $currency) : null,
-                            'journal' => ($v = $price('Jurnal')) !== null ? Currency::format($v, $currency) : null,
-                        ];
-                    }
-                    if (! $byPeriod) {
-                        continue;
-                    }
-                    $currentIndex = collect($byPeriod)->search(fn ($p) => $p['active']);
-                    $currentIndex = $currentIndex === false ? 0 : $currentIndex;
-                    $cards[$type][$mode][$currency] = [
-                        'current' => $byPeriod[$currentIndex],
-                        'others' => array_values(array_filter($byPeriod, fn ($p, $i) => $i !== $currentIndex, ARRAY_FILTER_USE_BOTH)),
+        $open = $periods->filter(fn ($p) => Carbon::parse($p->tanggal_selesai)->toDateString() >= $today)->values();
+        $periods = $open->isNotEmpty() ? $open : $periods;
+
+        $groups = ['general' => ['Regular', 'Presenter'], 'student' => ['Student', 'Presenter'], 'listener' => ['Regular', 'Listener'], 'listener_student' => ['Student', 'Listener']];
+        $cards = [];
+        foreach (['Luring', 'Daring'] as $mode) {
+            foreach (Currency::ALL as $currency) {
+                $prices = [];
+                foreach ($groups as $key => [$type, $group]) {
+                    $matching = $fees->filter(fn (RegistrationFee $f) => $f->registration_type === $type && $f->attendance_mode === $mode
+                        && ($f->mata_uang ?? Currency::IDR) === $currency && in_array($f->jenis_peserta ?? 'Semua', [$group, 'Semua'], true));
+                    $prices[$key] = $this->priceByPeriod($matching, $periods, $group, $currency);
+                }
+                $list = $prices['general'] && $prices['general'] === $prices['student']
+                    ? ['presenter' => $prices['general']]
+                    : ['general' => $prices['general'], 'student' => $prices['student']];
+                // Kartu non-presenter hanya bila tarifnya memang dibedakan.
+                $list['listener'] = $prices['listener'] !== $prices['general'] ? ($prices['listener'] ?: $prices['listener_student']) : [];
+
+                foreach (array_filter($list) as $key => $byPeriod) {
+                    $index = collect($byPeriod)->search(fn ($p) => $p['active']);
+                    $current = $byPeriod[$index === false ? 0 : $index];
+                    $flat = count($byPeriod) > 1 && count(array_unique(array_column($byPeriod, 'base'))) === 1;
+                    $cards[$mode][$currency][] = [
+                        'key' => $key, 'current' => $current, 'flat' => $flat,
+                        'others' => $flat ? [] : array_values(array_filter($byPeriod, fn ($p) => $p['name'] !== $current['name'])),
                     ];
                 }
             }
         }
 
         return $cards;
+    }
+
+    /** @return list<array{name: string, active: bool, until: mixed, base: string, free: bool, proceedings: ?string, journal: ?string}> */
+    private function priceByPeriod(Collection $fees, Collection $periods, string $group, string $currency): array
+    {
+        $rows = [];
+        foreach ($periods as $period) {
+            $price = function (string $publication) use ($fees, $period, $group): ?float {
+                $match = $fees->where('id_period', $period->id_period)->where('tujuan_publikasi', $publication)
+                    ->sortBy(fn (RegistrationFee $f) => $f->jenis_peserta === $group ? 0 : 1)->first();
+
+                return $match ? (float) $match->finalAmount() : null;
+            };
+            if (($base = $price('Tidak')) === null) {
+                continue;
+            }
+            $extra = fn (string $publication) => ($total = $price($publication)) !== null ? Currency::format($total - $base, $currency) : null;
+            $rows[] = [
+                'name' => $period->nama_periode, 'active' => $period->status_periode === 'Aktif', 'until' => $period->tanggal_selesai,
+                'base' => Currency::format($base, $currency), 'free' => $base <= 0,
+                'proceedings' => $extra('Prosiding'), 'journal' => $extra('Jurnal'),
+            ];
+        }
+
+        return $rows;
     }
 
     /** @return Collection<string, Collection<int, EventSchedule>> */
