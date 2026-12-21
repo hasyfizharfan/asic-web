@@ -65,7 +65,7 @@ class StaffNotificationsTest extends TestCase
         $registration = $this->registration('abs');
         $submit = fn (string $title) => $this->as(Role::ROLE_PESERTA, 'abs')->postJson("/api/registrations/{$registration->id_registration}/abstract", [
             'judul_abstrak' => $title, 'scope' => 'CP', 'metode_presentasi' => 'Oral',
-            'file_abstrak' => UploadedFile::fake()->create('abstrak.pdf', 50, 'application/pdf'),
+            'file_abstrak' => UploadedFile::fake()->create('abstrak.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ])->assertCreated();
 
         $submit('Smart Irrigation for Paddy');

@@ -14,7 +14,7 @@ return [
     'payment' => 'Payment',
     'documents' => 'Documents',
     'attendance_qr' => 'Attendance QR',
-    'full_paper' => 'Paper & Presentation',
+    'full_paper' => 'Presentation',
     'certificate' => 'Certificate',
     'notifications' => 'Notifications',
     'profile' => 'Profile',

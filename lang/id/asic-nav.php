@@ -14,7 +14,7 @@ return [
     'payment' => 'Pembayaran',
     'documents' => 'Dokumen',
     'attendance_qr' => 'QR Kehadiran',
-    'full_paper' => 'Makalah & Presentasi',
+    'full_paper' => 'Presentasi',
     'certificate' => 'Sertifikat',
     'notifications' => 'Notifikasi',
     'profile' => 'Profil',

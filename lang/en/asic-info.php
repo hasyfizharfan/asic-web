@@ -24,6 +24,7 @@ return [
         'privacy' => ['Privacy policy', 'Which data the committee collects and what it is used for.'],
         'ethics' => ['Publication ethics', 'Guidelines for authors, reviewers and editors.'],
     ],
+    'search' => ['title' => 'Search information', 'label' => 'Search the information pages', 'placeholder' => 'Search, for example certificate or visa', 'lead' => 'Type a keyword to search the guidelines, answers, venue, past conferences and policies.', 'found' => ':n results for “:q”', 'none' => 'No results. Try another word or contact the committee.', 'none_short' => 'No results.', 'see_all' => 'See all results'],
     'help' => ['title' => 'Still have a question?', 'action' => 'Contact the committee'],
     'downloads' => [
         'preview' => 'Preview', 'download' => 'Download', 'due' => 'Due :date', 'window' => 'Submit :date',
@@ -39,7 +40,7 @@ return [
         'talk' => 'Presentation', 'discussion' => 'Discussion', 'minutes' => ':n minutes',
         'poster_size' => '60 × 160 cm', 'poster_parts' => ['Title, authors, affiliations', 'Abstract', 'Introduction', 'Methods', 'Results', 'Conclusion'],
         'poster_rules' => ['Presenters provide the X-banner and its stand.', 'Stand by your poster during judging.', 'Poster session: 4 August 2027, 11:35–12:30 WIB.'],
-        'due' => 'Slides and posters are due', 'due_note' => 'Upload your slides through the Papers & Presentations menu in your account. PPT, PPTX or PDF, 10 MB at most.',
+        'due' => 'Slides and posters are due', 'due_note' => 'Upload your slides through the Presentation menu in your account. PPT or PPTX, 25 MB at most.',
         'file_name' => 'File name', 'file_name_note' => 'The ID number on your LoA, your last name, then your institution.', 'file_parts' => ['LoA ID', 'Last name', 'Institution'],
     ],
     'faq' => [

@@ -25,8 +25,8 @@ class ParticipantFilePrivacyTest extends TestCase
         $registration = $this->registration('private-file');
         $this->abstractFor($registration, ['status_abstrak' => 'Diterima']);
         $response = $this->as(Role::ROLE_PESERTA, 'private-file')->postJson("/api/registrations/{$registration->id_registration}/files", [
-            'jenis_file' => 'Artikel',
-            'file' => UploadedFile::fake()->create('full-paper.pdf', 30, 'application/pdf'),
+            'jenis_file' => 'Presentasi',
+            'file' => UploadedFile::fake()->create('slides.ppt', 30, 'application/vnd.ms-powerpoint'),
         ])->assertCreated();
 
         $file = ParticipantFile::findOrFail($response->json('data.id_file'));
@@ -43,13 +43,13 @@ class ParticipantFilePrivacyTest extends TestCase
     {
         $listener = $this->registration('file-listener', ['participation_type' => 'Listener']);
         $this->as(Role::ROLE_PESERTA, 'file-listener')->postJson("/api/registrations/{$listener->id_registration}/files", [
-            'jenis_file' => 'Artikel', 'file' => UploadedFile::fake()->create('paper.pdf', 30, 'application/pdf'),
+            'jenis_file' => 'Presentasi', 'file' => UploadedFile::fake()->create('slides.ppt', 30, 'application/vnd.ms-powerpoint'),
         ])->assertUnprocessable()->assertJsonPath('message', __('asic-api.messages.files_presenter_only'));
 
         $presenter = $this->registration('file-pending');
         $this->abstractFor($presenter);
         $this->as(Role::ROLE_PESERTA, 'file-pending')->postJson("/api/registrations/{$presenter->id_registration}/files", [
-            'jenis_file' => 'Presentasi', 'file' => UploadedFile::fake()->create('slides.pdf', 30, 'application/pdf'),
+            'jenis_file' => 'Presentasi', 'file' => UploadedFile::fake()->create('slides.ppt', 30, 'application/vnd.ms-powerpoint'),
         ])->assertUnprocessable()->assertJsonPath('message', __('asic-api.messages.files_abstract_not_accepted'));
 
         $this->assertSame(0, ParticipantFile::count());

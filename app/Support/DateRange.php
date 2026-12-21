@@ -21,6 +21,18 @@ class DateRange
         };
     }
 
+    /** Seperti format(), selalu berbahasa Inggris (seluruh dokumen resmi berbahasa Inggris). */
+    public static function english(mixed $start, mixed $end = null): string
+    {
+        $locale = app()->getLocale();
+        app()->setLocale('en');
+        try {
+            return self::format($start, $end);
+        } finally {
+            app()->setLocale($locale);
+        }
+    }
+
     public static function format(mixed $start, mixed $end = null): string
     {
         if (! $start) {

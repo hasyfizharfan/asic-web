@@ -144,7 +144,7 @@ class OfficialContentTest extends TestCase
         $this->artisan('asic:official-content')->expectsOutputToContain('sudah pernah')->assertSuccessful();
         $count = fn () => [DB::table('speaker')->count(), DB::table('registration_fee')->count(), DB::table('important_date')->count()];
         $before = $count();
-        $this->assertSame([10, 48, 16], array_map('intval', [$before[0], $before[1] - RegistrationFee::whereNotIn('id_period', RegistrationPeriod::whereIn('nama_periode', ['Early Bird', 'Regular'])->pluck('id_period'))->count(), $before[2]]));
+        $this->assertSame([10, 64, 16], array_map('intval', [$before[0], $before[1] - RegistrationFee::whereNotIn('id_period', RegistrationPeriod::whereIn('nama_periode', ['Early Bird', 'Regular'])->pluck('id_period'))->count(), $before[2]]));
         $this->artisan('asic:official-content', ['--force' => true])->assertSuccessful();
         $this->assertSame($before, $count());
         $this->artisan('asic:demo-landing', ['--remove' => true])->assertSuccessful();

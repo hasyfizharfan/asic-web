@@ -24,6 +24,7 @@ return [
         'privacy' => ['Kebijakan privasi', 'Data apa yang dikumpulkan panitia dan untuk apa dipakai.'],
         'ethics' => ['Etika publikasi', 'Pedoman bagi penulis, penelaah, dan editor.'],
     ],
+    'search' => ['title' => 'Cari informasi', 'label' => 'Cari di halaman informasi', 'placeholder' => 'Cari, misalnya sertifikat atau visa', 'lead' => 'Tulis kata kunci untuk mencari di panduan, tanya jawab, lokasi, arsip, dan ketentuan.', 'found' => ':n hasil untuk “:q”', 'none' => 'Tidak ada hasil. Coba kata lain atau hubungi panitia.', 'none_short' => 'Tidak ada hasil.', 'see_all' => 'Lihat semua hasil'],
     'help' => ['title' => 'Belum menemukan jawabannya?', 'action' => 'Hubungi panitia'],
     'downloads' => [
         'preview' => 'Lihat', 'download' => 'Unduh', 'due' => 'Paling lambat :date', 'window' => 'Dikirim :date',
@@ -39,7 +40,7 @@ return [
         'talk' => 'Presentasi', 'discussion' => 'Diskusi', 'minutes' => ':n menit',
         'poster_size' => '60 × 160 cm', 'poster_parts' => ['Judul, penulis, afiliasi', 'Abstrak', 'Pendahuluan', 'Metode', 'Hasil', 'Kesimpulan'],
         'poster_rules' => ['X-banner beserta standnya disiapkan presenter.', 'Berdiri di dekat poster selama penilaian.', 'Sesi poster: 4 Agustus 2027, 11.35–12.30 WIB.'],
-        'due' => 'Batas mengirim slide dan poster', 'due_note' => 'Unggah slide lewat menu Makalah & Presentasi di akun Anda. PPT, PPTX, atau PDF, maksimal 10 MB.',
+        'due' => 'Batas mengirim slide dan poster', 'due_note' => 'Unggah slide lewat menu Presentasi di akun Anda. PPT atau PPTX, maksimal 25 MB.',
         'file_name' => 'Nama berkas', 'file_name_note' => 'Nomor ID di LoA, nama belakang, lalu institusi.', 'file_parts' => ['ID LoA', 'Nama belakang', 'Institusi'],
     ],
     'faq' => [

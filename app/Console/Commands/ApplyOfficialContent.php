@@ -130,7 +130,7 @@ class ApplyOfficialContent extends Command
         }
         foreach (OfficialContent::FEES as [$type, $group, $mode, $early, $regular]) {
             foreach (['early' => $early, 'regular' => $regular] as $key => $base) {
-                foreach ($group === 'Presenter' ? ['Tidak' => [0, 0], 'Prosiding' => OfficialContent::PROCEEDINGS] : ['Tidak' => [0, 0]] as $publication => $extra) {
+                foreach ($group === 'Presenter' ? ['Tidak' => [0, 0], 'Prosiding' => OfficialContent::PROCEEDINGS, 'Jurnal' => [0, 0]] : ['Tidak' => [0, 0]] as $publication => $extra) {
                     foreach (Currency::ALL as $i => $currency) {
                         $fee = RegistrationFee::firstOrCreate([
                             'id_event' => $event, 'id_period' => $periods[$key], 'registration_type' => $type, 'jenis_peserta' => $group,

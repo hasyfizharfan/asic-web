@@ -27,9 +27,9 @@
     @if($canManageSignatures)
     <form class="grid gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:grid-cols-2" @submit.prevent="upload($event)">
         <label class="text-sm font-semibold">{{ $t['role'] }}<select name="id_role" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="">{{ $t['choose_role'] }}</option><template x-for="role in roles" :key="role.id_role"><option :value="role.id_role" x-text="role.nama_role"></option></template></select></label>
-        <label class="text-sm font-semibold">{{ $t['signature_file'] }}<input type="file" name="file_ttd" required accept=".png,.jpg,.jpeg,.svg" class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm"></label>
+        <label class="text-sm font-semibold">{{ $t['signature_file'] }}<input type="file" name="file_ttd" required accept=".png,.jpg,.jpeg,.svg" data-crop='{"free":true,"width":1200}' class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm"></label>
         <p x-show="fieldErrors.id_role" x-text="fieldErrors.id_role?.[0]" class="text-sm text-error"></p><p x-show="fieldErrors.file_ttd" x-text="fieldErrors.file_ttd?.[0]" class="text-sm text-error"></p>
-        <label class="text-sm font-semibold sm:col-span-2">{{ $t['stamp_file'] }}<input type="file" name="file_stempel" accept=".png,.jpg,.jpeg,.svg" class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm"></label>
+        <label class="text-sm font-semibold sm:col-span-2">{{ $t['stamp_file'] }}<input type="file" name="file_stempel" accept=".png,.jpg,.jpeg,.svg" data-crop='{"free":true,"width":1000}' class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm"></label>
         <p x-show="fieldErrors.file_stempel" x-text="fieldErrors.file_stempel?.[0]" class="text-sm text-error"></p>
         <button type="submit" :disabled="saving" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50 sm:col-span-2" x-text="saving ? i18n.uploading : i18n.save"></button>
     </form>

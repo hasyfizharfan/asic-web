@@ -28,7 +28,7 @@ class AbstractResubmissionGuardTest extends TestCase
     {
         return $this->as(Role::ROLE_PESERTA, '1')->postJson("/api/registrations/{$idRegistration}/abstract", [
             'judul_abstrak' => 'Judul revisi', 'scope' => 'CP', 'metode_presentasi' => 'Oral',
-            'file_abstrak' => UploadedFile::fake()->create('abstrak.pdf', 50, 'application/pdf'),
+            'file_abstrak' => UploadedFile::fake()->create('abstrak.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ]);
     }
 
@@ -48,7 +48,7 @@ class AbstractResubmissionGuardTest extends TestCase
             $abstract->update(['status_abstrak' => $status]);
             $this->as(Role::ROLE_PESERTA, (string) ($i + 1))->postJson("/api/registrations/{$reg->id_registration}/abstract", [
                 'judul_abstrak' => 'Coba kirim ulang', 'scope' => 'CP', 'metode_presentasi' => 'Oral',
-                'file_abstrak' => UploadedFile::fake()->create('abstrak.pdf', 50, 'application/pdf'),
+                'file_abstrak' => UploadedFile::fake()->create('abstrak.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
             ])->assertStatus(409);
             $this->assertSame($status, $abstract->fresh()->status_abstrak);
         }

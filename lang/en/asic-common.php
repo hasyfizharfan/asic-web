@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'crop' => ['title' => 'Adjust image', 'zoom' => 'Zoom', 'rotate' => 'Rotate', 'reset' => 'Fit', 'shape' => 'Frame shape', 'original' => 'Original', 'cancel' => 'Cancel', 'apply' => 'Use image', 'stage' => 'Image area. Drag to position.', 'hint' => 'Drag the image to position it inside the frame.'],
     'toast' => ['success' => 'Success', 'error' => 'Error', 'info' => 'Notice'],
     'open_menu' => 'Open menu',
     'preview_loading' => 'Opening the file…',

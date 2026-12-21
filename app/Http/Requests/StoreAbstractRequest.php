@@ -31,7 +31,7 @@ class StoreAbstractRequest extends FormRequest
                     $fail(__('asic-api.messages.keywords_max'));
                 }
             }],
-            'file_abstrak' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
+            'file_abstrak' => ['required', 'file', 'mimes:doc,docx', 'max:10240'],
         ];
     }
 
@@ -52,7 +52,7 @@ class StoreAbstractRequest extends FormRequest
             'metode_presentasi.in' => 'Metode presentasi harus berupa Oral atau Poster.',
             'file_abstrak.required' => 'Berkas naskah abstrak wajib diunggah.',
             'file_abstrak.file' => 'Berkas abstrak harus berupa file yang valid.',
-            'file_abstrak.mimes' => 'Format berkas abstrak harus berupa PDF atau Word (pdf, doc, docx).',
+            'file_abstrak.mimes' => __('asic-api.messages.abstract_word_only'),
             'file_abstrak.max' => 'Ukuran berkas abstrak maksimal 10MB.',
         ];
     }

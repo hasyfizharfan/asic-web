@@ -24,6 +24,7 @@ return [
         'subject' => 'New :jenis request',
         'body' => "New :jenis request (#:id) from :org for :event.\nOpen the content manager portal to see the details.",
     ],
+    'submission' => ['title' => 'Full paper submission links', 'lead' => 'Participants who chose proceedings or a journal see this link in their Presentation menu. Leave empty if not available yet.', 'save' => 'Save', 'invalid' => 'The link must start with https://'],
     'sections' => [
         'scope' => 'Scope',
         'accommodation' => 'Accommodation',
@@ -57,6 +58,7 @@ return [
         'ethics' => 'Publication ethics',
     ],
     'manager' => [
+        'search' => 'Search', 'no_match' => 'No matching data.', 'make_sponsor' => 'Make a sponsor', 'inquiry_help' => 'Requests from the Sponsorship page. Contact the sender by email. Once agreed, press "Make a sponsor" and upload the logo to show it on the website.',
         'eyebrow' => 'ASIC website',
         'heading' => 'Public website content',
         'subtitle' => 'Content appears on the website once it is Published.',

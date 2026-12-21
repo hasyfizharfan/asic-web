@@ -2,6 +2,8 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import QRCode from 'qrcode';
 import { registerMotion } from './motion.js';
+import certificateDesigner from './certificate-designer.js';
+import { cropperComponent, registerCropper } from './cropper.js';
 
 if (!window.Alpine) {
     window.Alpine = Alpine;
@@ -437,7 +439,7 @@ if (window.Alpine) {
         i18n, step: 1, total: 4, busy: false, moving: false, errors: {}, formError: '',
         email: '', country: 'Indonesia', password: '', showPassword: false, needsVerification: true,
         loading: true, allEvents: [], allFees: [], allAddOns: [], withSeminar: false,
-        idEvent: '', idPeriod: '', type: 'Oral Presenter', category: 'Regular', mode: 'Luring', publication: 'Tidak', chosen: [],
+        idEvent: '', idPeriod: '', type: 'Oral Presenter', category: 'Regular', mode: 'Luring', publication: 'Tidak', chosen: [], fieldTrip: false,
         async init() {
             const list = (r) => { const d = r.ok ? r.data?.data : null; return Array.isArray(d) ? d : (d?.data || []); };
             const urls = ['/api/public/events', '/api/public/registration-fees', '/api/public/add-ons'];
@@ -459,6 +461,7 @@ if (window.Alpine) {
         get extras() { return this.addOns.filter((a) => !a.is_field_trip); },
         hasAddOn(id) { return this.chosen.includes(String(id)); },
         setAddOn(id, on) { this.chosen = this.chosen.filter((c) => c !== String(id)).concat(on ? [String(id)] : []); },
+        setTrip(on) { this.fieldTrip = on; this.trips.forEach((a, i) => this.setAddOn(a.id_add_on, on && i === 0)); },
         addOnLabel(addOn) { return this.money(this.price(addOn)); },
         get totalFee() { return Number(this.fee?.final_amount || 0) + this.addOns.filter((a) => this.chosen.includes(String(a.id_add_on))).reduce((sum, a) => sum + this.price(a), 0); },
         // Sama dengan aturan Password di RegisterRequest.
@@ -467,7 +470,7 @@ if (window.Alpine) {
         money(value) { return window.asicMoney(value, this.currency); },
         // Hanya pilihan yang punya tarif bersama pilihan di baris atasnya.
         options(field) {
-            const order = { registration_type: ['Student', 'Regular', 'Committee'], attendance_mode: ['Luring', 'Daring'], tujuan_publikasi: ['Tidak', 'Prosiding', 'Jurnal'] }[field];
+            const order = { registration_type: ['Student', 'Regular', 'Committee'], attendance_mode: ['Luring', 'Daring'], tujuan_publikasi: ['Jurnal', 'Prosiding', 'Tidak'] }[field];
             let rows = this.periodFees;
             if (field !== 'registration_type') rows = rows.filter((f) => f.registration_type === this.category);
             if (field === 'tujuan_publikasi') rows = rows.filter((f) => f.attendance_mode === this.mode);
@@ -475,12 +478,12 @@ if (window.Alpine) {
             return order.filter((v) => have.has(v));
         },
         syncSeminar() {
-            const keep = (list, current) => (list.includes(current) ? current : (list[0] || ''));
+            const keep = (list, current, fallback) => (list.includes(current) ? current : (list.includes(fallback) ? fallback : (list[0] || '')));
             this.idEvent = keep(this.events.map((e) => String(e.id_event)), this.idEvent);
             this.idPeriod = keep(this.periods.map((p) => String(p.id_period)), this.idPeriod);
             this.category = keep(this.options('registration_type'), this.category || 'Regular');
             this.mode = keep(this.options('attendance_mode'), this.mode);
-            this.publication = keep(this.options('tujuan_publikasi'), this.publication);
+            this.publication = keep(this.options('tujuan_publikasi'), this.publication, 'Tidak');
             this.chosen = this.chosen.filter((id) => this.addOns.some((a) => String(a.id_add_on) === id));
         },
         panel(step) { return this.$root.querySelector(`[data-step="${step}"]`); },
@@ -555,7 +558,7 @@ if (window.Alpine) {
             if (this.withSeminar) {
                 payload.seminar = {
                     id_event: Number(this.idEvent), id_period: Number(this.idPeriod), registration_type: this.category, attendance_mode: this.mode,
-                    participation_type: this.type, publication_option: this.publication, add_ons: this.chosen.map((id) => ({ id_add_on: Number(id), jumlah: 1 })),
+                    participation_type: this.type, publication_option: this.publication, field_trip: this.mode === 'Luring' ? this.fieldTrip : null, add_ons: this.chosen.map((id) => ({ id_add_on: Number(id), jumlah: 1 })),
                 };
             }
             const result = await window.asicApi.post(this.$refs.form.action, payload);
@@ -623,5 +626,9 @@ if (window.Alpine) registerMotion(window.Alpine);
 // Start Alpine safely only if not already started
 if (!window._alpineStarted && window.Alpine) {
     window._alpineStarted = true;
+    window.Alpine.data('certificateDesigner', certificateDesigner);
+    window.Alpine.data('cropper', cropperComponent);
     window.Alpine.start();
 }
+
+registerCropper();

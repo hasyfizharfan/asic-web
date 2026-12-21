@@ -9,6 +9,7 @@ use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\CertificateLayoutController;
 use App\Http\Controllers\CommunicationChannelController;
 use App\Http\Controllers\ContentItemController;
 use App\Http\Controllers\ContentPhotoController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyNotificationController;
 use App\Http\Controllers\MyProfileController;
+use App\Http\Controllers\ParticipantDirectoryController;
 use App\Http\Controllers\ParticipantFileController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PaymentProofController;
@@ -41,6 +43,7 @@ use App\Http\Controllers\RegistrationSearchController;
 use App\Http\Controllers\ReregistrationController;
 use App\Http\Controllers\SpeakerController;
 use App\Http\Controllers\SponsorshipInquiryController;
+use App\Http\Controllers\SubmissionLinkController;
 use Illuminate\Support\Facades\Route;
 
 // =========================================================================
@@ -276,6 +279,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
                 Route::get($contentType, [ContentItemController::class, 'index'])->defaults('content_type', $contentType)->name($contentType.'.index');
                 Route::get($contentType.'/{content_id}', [ContentItemController::class, 'show'])->whereNumber('content_id')->defaults('content_type', $contentType)->name($contentType.'.show');
             }
+            Route::get('submission-links', [SubmissionLinkController::class, 'show'])->name('submission-links.show');
             Route::get('photos', [ContentPhotoController::class, 'index'])->name('photos.index');
             Route::get('sponsors', [ContentSponsorController::class, 'index'])->name('sponsors.index');
             Route::get('sponsorship-inquiries', [SponsorshipInquiryController::class, 'index'])->name('sponsorship-inquiries.index');
@@ -284,6 +288,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('legal-documents/{id_legal}', [LegalDocumentController::class, 'show'])->whereNumber('id_legal')->name('legal-documents.show');
         });
         Route::middleware('permission:manage_website_content')->group(function () {
+            Route::put('submission-links', [SubmissionLinkController::class, 'update'])->name('submission-links.update');
             Route::post('events', [EventController::class, 'store'])->name('events.store');
             Route::patch('events/{id_event}', [EventController::class, 'update'])->whereNumber('id_event')->name('events.update');
             Route::delete('events/{id_event}', [EventController::class, 'destroy'])->whereNumber('id_event')->name('events.destroy');
@@ -334,6 +339,18 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('payments', [RecapController::class, 'payments'])->middleware('permission:verify_payment,view_only')->name('payments');
         Route::get('attendance', [RecapController::class, 'attendance'])->middleware('permission:scan_attendance_qr,view_only')->name('attendance');
     });
+    Route::prefix('certificate-layout')->name('api.certificate-layout.')->middleware('permission:manage_document_templates')->group(function (): void {
+        Route::put('/', [CertificateLayoutController::class, 'update'])->name('update');
+        Route::delete('/', [CertificateLayoutController::class, 'reset'])->name('reset');
+        Route::post('/draft', [CertificateLayoutController::class, 'draft'])->name('draft');
+        Route::get('/preview/{token}', [CertificateLayoutController::class, 'preview'])->whereUuid('token')->name('preview');
+        Route::post('/assets', [CertificateLayoutController::class, 'upload'])->name('upload');
+        Route::get('/assets/{name}', [CertificateLayoutController::class, 'asset'])->name('asset');
+    });
+
+    // Tabel peserta per peran; izin diperiksa di controller sesuai jenis tabelnya.
+    Route::get('directory/{view}', [ParticipantDirectoryController::class, 'data'])->whereAlpha('view')->name('api.directory.data');
+    Route::get('directory/{view}/export', [ParticipantDirectoryController::class, 'export'])->whereAlpha('view')->name('api.directory.export');
     Route::prefix('exports')->name('api.exports.')->group(function () {
         Route::get('participants', [ExportController::class, 'participants'])->middleware('permission:manage_registrations')->name('participants');
         Route::get('abstracts', [ExportController::class, 'abstracts'])->middleware('permission:review_abstracts,view_only')->name('abstracts');

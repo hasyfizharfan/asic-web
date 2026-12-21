@@ -24,6 +24,7 @@ return [
         'subject' => 'Permintaan :jenis baru',
         'body' => "Permintaan :jenis baru (#:id) dari :org untuk :event.\nBuka portal pengelola konten untuk melihat detail.",
     ],
+    'submission' => ['title' => 'Tautan pengiriman makalah lengkap', 'lead' => 'Peserta yang memilih prosiding atau jurnal melihat tautan ini di menu Presentasi. Kosongkan bila belum ada.', 'save' => 'Simpan', 'invalid' => 'Tautan harus diawali https://'],
     'sections' => [
         'scope' => 'Ruang lingkup',
         'accommodation' => 'Penginapan',
@@ -57,6 +58,7 @@ return [
         'ethics' => 'Etika publikasi',
     ],
     'manager' => [
+        'search' => 'Cari data', 'no_match' => 'Tidak ada data yang cocok.', 'make_sponsor' => 'Jadikan sponsor', 'inquiry_help' => 'Permintaan dari halaman Sponsorship. Hubungi pengirimnya lewat email. Setelah disepakati, tekan "Jadikan sponsor" lalu unggah logonya agar tampil di website.',
         'eyebrow' => 'Website ASIC',
         'heading' => 'Konten publik website',
         'subtitle' => 'Konten tampil di website setelah berstatus Dipublikasikan.',

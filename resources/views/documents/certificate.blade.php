@@ -1,54 +1,57 @@
-{{-- KF-27: sertifikat A4 landscape. Permintaan panitia (Des 2026): seluruh dokumen berbahasa Inggris untuk semua peserta.
-     Seluruh isi berasal dari data registrasi/event; tidak ada teks karangan di luar label. --}}
+{{-- KF-27: sertifikat A4 mendatar. Susunannya diatur panitia di Admin > Desain sertifikat (App\Support\CertificateLayout).
+     Posisi memakai milimeter, sama dengan papan desain. Isi berasal dari data registrasi/event. --}}
 @php
-    $primary = 'en';
-    $l = fn (string $key, string $loc) => __('asic-documents.certificate.pdf.'.$key, [], $loc);
-    $role = fn (string $loc) => __('asic-documents.certificate.roles.'.($participation_type ?? 'Listener'), [], $loc);
+    use App\Support\CertificateLayout as Cert;
+    $layout = $layout ?? Cert::current();
+    $values = Cert::values(get_defined_vars());
+    $uri = function (string $source) use ($signer): ?array {
+        $data = Cert::image($source, $signer ?? []);
+        if ($data === null) return null;
+        $size = @getimagesizefromstring($data);
+        return ['src' => 'data:'.($size['mime'] ?? 'image/svg+xml').';base64,'.base64_encode($data), 'ratio' => $size && $size[1] ? $size[0] / $size[1] : null];
+    };
+    $frame = $layout['frame'];
+    $fontDir = public_path('fonts/carlito');
 @endphp
 <!DOCTYPE html>
-<html lang="{{ $primary }}">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <style>
-    @page { margin: 18mm; }
-    body { font-family: DejaVu Sans, sans-serif; color: #17261D; text-align: center; }
-    .frame { border: 6px double #0B5D2E; padding: 18px 28px; height: 150mm; }
-    .title { font-size: 34px; font-weight: bold; letter-spacing: 6px; color: #0B5D2E; margin: 6px 0 0; }
-    .sub { font-size: 12px; color: #4a5a50; font-style: italic; margin: 2px 0 10px; }
-    .name { font-size: 28px; font-weight: bold; margin: 8px 0 2px; border-bottom: 1px solid #0B5D2E; display: inline-block; padding: 0 24px 4px; }
-    .line { font-size: 13px; margin: 4px 0; }
-    .muted { font-size: 11px; color: #4a5a50; font-style: italic; }
-    .event { font-size: 16px; font-weight: bold; color: #0B5D2E; margin: 6px 0 2px; }
-    .sign { width: 60%; margin: 10px auto 0; }
-    .sign img { max-height: 55px; }
-    .number { position: absolute; left: 30mm; bottom: 26mm; font-size: 10px; color: #4a5a50; text-align: left; }
-    .sample-note { position: fixed; bottom: -0.9cm; left: 0; right: 0; text-align: center; font-size: 7.5pt; color: #8a8a8a; font-family: 'DejaVu Sans', sans-serif; }
+    @foreach(['Regular' => ['normal', 'normal'], 'Bold' => ['bold', 'normal'], 'Italic' => ['normal', 'italic'], 'BoldItalic' => ['bold', 'italic']] as $file => [$weight, $style])
+    @font-face { font-family: 'Carlito'; font-weight: {{ $weight }}; font-style: {{ $style }}; src: url('{{ $fontDir }}/Carlito-{{ $file }}.ttf') format('truetype'); }
+    @endforeach
+    @page { margin: 0; }
+    body { margin: 0; }
+    .t, .i, .f, .bg { position: absolute; }
+    .t { line-height: 1.2; }
 </style>
 </head>
 <body>
-@if(! empty($sample))<div class="sample-note">Document format preview · the participant data shown here is not real</div>@endif
-<div class="frame">
-    <p class="line" style="font-weight: bold;">{{ $letterhead['title'] ?? $event_name }}</p>
-    <p class="title">{{ $l('title', $primary) }}</p>
-    <p class="line">{{ $l('awarded', $primary) }}</p>
-    <p class="name">{{ $name }}</p>
-    <p class="line">{{ $l('as', $primary) }} <strong>{{ $role($primary) }}</strong></p>
-    @if(! empty($is_presenter) && ! empty($abstract_title))
-        <p class="line">{{ $l('paper', $primary) }}</p>
-        <p class="line"><em>"{{ $abstract_title }}"</em></p>
+@if($layout['background'] && ($bg = $uri($layout['background'])))<img class="bg" src="{{ $bg['src'] }}" style="left: 0; top: 0; width: 297mm; height: 210mm;" alt="">@endif
+@if($frame['style'] !== 'none')
+    @foreach($frame['style'] === 'double' ? [[0, 0.9], [2, 0.35]] : [[0, 0.7]] as [$gap, $thick])
+        @php $in = $frame['inset'] + $gap; @endphp
+        <div class="f" style="left: {{ $in }}mm; top: {{ $in }}mm; width: {{ 297 - 2 * $in - 2 * $thick }}mm; height: {{ 210 - 2 * $in - 2 * $thick }}mm; border: {{ $thick }}mm solid {{ $frame['color'] }};"></div>
+    @endforeach
+@endif
+@foreach($layout['elements'] as $e)
+    @continue(! $e['visible'])
+    @if($e['type'] === 'image')
+        @php
+            $img = $uri($e['source']);
+            if (! $img) continue;
+            // Gambar dimuat utuh di dalam kotaknya dan diletakkan di tengah (sama dengan object-fit: contain).
+            $w = $img['ratio'] ? min($e['w'], $e['h'] * $img['ratio']) : $e['w'];
+            $h = $img['ratio'] ? $w / $img['ratio'] : $e['h'];
+        @endphp
+        <img class="i" src="{{ $img['src'] }}" alt="" style="left: {{ round($e['x'] + ($e['w'] - $w) / 2, 2) }}mm; top: {{ round($e['y'] + ($e['h'] - $h) / 2, 2) }}mm; width: {{ round($w, 2) }}mm; height: {{ round($h, 2) }}mm; opacity: {{ $e['opacity'] }};">
+    @else
+        @php $text = Cert::fill($e['text'], $values); @endphp
+        @continue($text === null || trim($text) === '')
+        <div class="t" style="left: {{ $e['x'] }}mm; top: {{ $e['y'] }}mm; width: {{ $e['w'] }}mm; font-family: {!! $e['font'] === 'times' ? "'Times-Roman', serif" : "'Carlito', 'DejaVu Sans', sans-serif" !!}; font-size: {{ $e['size'] }}pt;{{ $e['font'] === 'times' ? ' line-height: 1.61;' : '' }} font-weight: {{ $e['bold'] ? 'bold' : 'normal' }}; font-style: {{ $e['italic'] ? 'italic' : 'normal' }}; text-align: {{ $e['align'] }}; letter-spacing: {{ $e['spacing'] }}mm; color: {{ $e['color'] }};">{!! nl2br(e($text)) !!}</div>
     @endif
-    <p class="line">{{ $l('at', $primary) }}</p>
-    <p class="event">{{ $event_name }}</p>
-    @if(! empty($event_theme))<p class="line"><em>{{ $event_theme }}</em></p>@endif
-    <p class="line">{{ collect([$event_dates ?? null, $event_location ?? null])->filter()->implode(' · ') }}</p>
-
-    <div class="sign">
-        <p class="line">{{ $city ?? '' }}</p>
-        @if(! empty($signer['ttd']))<img src="{{ $signer['ttd'] }}" alt="">@endif
-        <p class="line" style="font-weight: bold; margin-top: 4px;">{{ $signer['name'] ?? '' }}</p>
-        <p class="muted">{{ $signer['title'] ?? '' }}</p>
-    </div>
-</div>
-<div class="number">{{ $l('number', $primary) }}: {{ $nomor }}</div>
+@endforeach
+@if(! empty($sample))<div class="t" style="left: 0; top: 204mm; width: 297mm; text-align: center; font-family: 'Carlito', sans-serif; font-size: 8pt; color: #8A8A8A;">Document format preview. The participant data shown here is not real.</div>@endif
 </body>
 </html>

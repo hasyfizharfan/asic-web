@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthPageController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\ParticipantDirectoryController;
 use App\Http\Controllers\Portal\AdminController;
 use App\Http\Controllers\Portal\ParticipantController;
 use App\Http\Controllers\Portal\ReviewerController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\PublicArchiveController;
 use App\Http\Controllers\PublicDownloadController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PublicPortalController;
+use App\Http\Controllers\PublicSearchController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicPortalController::class, 'index'])->name('portal.landing');
@@ -23,6 +25,7 @@ foreach (PublicPageController::PAGES as $publicPage) {
 
 // Fase 2: unduhan template publik (KF-06) dan arsip seminar (KF-29)
 Route::get('/downloads', [PublicDownloadController::class, 'page'])->name('public.downloads');
+Route::get('/search', PublicSearchController::class)->middleware('throttle:120,1')->name('public.search');
 Route::get('/downloads/{id_template}', [PublicDownloadController::class, 'file'])->whereNumber('id_template')->name('public.downloads.file');
 Route::get('/archive', [PublicArchiveController::class, 'page'])->name('public.archive');
 Route::get('/archive/{id_event}', [PublicArchiveController::class, 'detailPage'])->whereNumber('id_event')->name('public.archive.show');
@@ -77,6 +80,9 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/reregistration', [SecretariatController::class, 'reregistration'])->name('reregistration');
         Route::get('/attendance', [SecretariatController::class, 'attendance'])->name('attendance');
         Route::get('/recap', [SecretariatController::class, 'recap'])->name('recap');
+        Route::get('/participants', [ParticipantDirectoryController::class, 'page'])->defaults('view', 'secretariat')->name('participants');
+        Route::get('/presentations', [ParticipantDirectoryController::class, 'page'])->defaults('view', 'presentations')->name('presentations');
+        Route::get('/presentations/zip', [ParticipantDirectoryController::class, 'slides'])->name('presentations.zip');
         Route::get('/announcements', [SecretariatController::class, 'announcements'])->name('announcements');
         Route::get('/content', [SecretariatController::class, 'content'])->name('content');
         Route::get('/notifications', StaffNotificationController::class)->defaults('portal', 'secretariat')->name('notifications');
@@ -90,6 +96,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/payments/{id}', [TreasurerController::class, 'paymentDetails'])->whereNumber('id')->name('payments.show');
         Route::get('/receipts/preview', [TreasurerController::class, 'receipts'])->name('receipts.preview');
         Route::get('/refunds', [TreasurerController::class, 'refunds'])->name('refunds');
+        Route::get('/participants', [ParticipantDirectoryController::class, 'page'])->defaults('view', 'treasurer')->name('participants');
         Route::get('/notifications', StaffNotificationController::class)->defaults('portal', 'treasurer')->name('notifications');
     });
 
@@ -97,6 +104,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/', [ReviewerController::class, 'dashboard']);
         Route::get('/dashboard', [ReviewerController::class, 'dashboard'])->name('dashboard');
         Route::get('/queue', [ReviewerController::class, 'queue'])->name('queue');
+        Route::get('/all', [ParticipantDirectoryController::class, 'page'])->defaults('view', 'reviewer')->name('all');
         Route::get('/abstracts/{id}', [ReviewerController::class, 'show'])->whereNumber('id')->name('abstracts.show');
         Route::get('/profile', [ReviewerController::class, 'profile'])->name('profile');
         Route::get('/notifications', StaffNotificationController::class)->defaults('portal', 'reviewer')->name('notifications');
@@ -108,9 +116,11 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/notifications', StaffNotificationController::class)->defaults('portal', 'admin')->name('notifications');
         Route::get('/overview', [AdminController::class, 'overview'])->name('overview');
         Route::get('/users', [AdminController::class, 'users'])->name('users');
+        Route::get('/participants', [ParticipantDirectoryController::class, 'page'])->defaults('view', 'admin')->name('participants');
         Route::get('/permissions', [AdminController::class, 'permissions'])->name('permissions');
         Route::get('/signatures', [AdminController::class, 'signatures'])->middleware('permission:manage_digital_signatures,view_only')->name('signatures');
         Route::get('/templates', [AdminController::class, 'templates'])->name('templates');
+        Route::get('/certificate', [AdminController::class, 'certificate'])->middleware('permission:manage_document_templates')->name('certificate');
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::get('/content', [AdminController::class, 'content'])->middleware('permission:manage_website_content,view_only')->name('content');
         Route::get('/archive', [AdminController::class, 'archive'])->name('archive');

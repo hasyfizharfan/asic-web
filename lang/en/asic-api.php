@@ -25,6 +25,10 @@ return [
     ],
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
+        'abstract_word_only' => 'The abstract must be a Word file (.docx or .doc) so that the committee can edit it.',
+        'presentation_ppt_only' => 'The presentation must be a PowerPoint file (.ppt or .pptx).',
+        'presentation_max' => 'The file can be 25 MB at most.',
+        'only_presenters_present' => 'Only presenters can be marked as having presented.',
         'revision_closed' => 'The revision deadline (:date) has passed.',
         'revision_pending' => 'The participant is revising this abstract until :date.',
         'revision_period_over' => 'The registration period of this participant has ended, so a revision cannot be requested. Choose Accept or Reject.',

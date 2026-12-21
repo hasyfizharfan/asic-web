@@ -68,7 +68,7 @@ class ParticipantPaymentReviewCheckinWorkflowTest extends TestCase
             'judul_abstrak' => 'Efficient irrigation for resilient rice production',
             'scope' => 'CP',
             'metode_presentasi' => 'Oral',
-            'file_abstrak' => UploadedFile::fake()->create('abstract.pdf', 50, 'application/pdf'),
+            'file_abstrak' => UploadedFile::fake()->create('abstract.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ])->assertCreated();
         $abstractId = $abstractResponse->json('data.id_abstract');
 
