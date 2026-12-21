@@ -79,10 +79,10 @@ class PublicPortalController extends Controller
     }
 
     /**
-     * Kartu harga: [mode][mata uang] => daftar kartu. Presenter umum dan mahasiswa digabung bila harganya sama.
+     * Kartu harga: [mode][jenis kartu][mata uang] => isi kartu, sehingga ganti mata uang cukup mengganti angkanya. Presenter umum dan mahasiswa digabung bila harganya sama.
      * Periode yang sudah berakhir tidak ditampilkan (kecuali semuanya sudah berakhir).
      *
-     * @return array<string, array<string, list<array<string, mixed>>>>
+     * @return array<string, array<string, array<string, array<string, mixed>>>>
      */
     private function feeCards(Collection $fees): array
     {
@@ -111,8 +111,12 @@ class PublicPortalController extends Controller
                     $index = collect($byPeriod)->search(fn ($p) => $p['active']);
                     $current = $byPeriod[$index === false ? 0 : $index];
                     $flat = count($byPeriod) > 1 && count(array_unique(array_column($byPeriod, 'base'))) === 1;
-                    $cards[$mode][$currency][] = [
-                        'key' => $key, 'current' => $current, 'flat' => $flat,
+                    // Harga asli yang dicoret: tarif periode sesudahnya, atau tarif sebelum potongan.
+                    $next = $flat ? null : ($byPeriod[($index === false ? 0 : $index) + 1] ?? null);
+                    $was = max($current['full'], $next['amount'] ?? 0);
+                    $cards[$mode][$key][$currency] = [
+                        'current' => $current, 'flat' => $flat,
+                        'was' => ! $current['free'] && $was > $current['amount'] ? Currency::format($was, $currency) : null,
                         'others' => $flat ? [] : array_values(array_filter($byPeriod, fn ($p) => $p['name'] !== $current['name'])),
                     ];
                 }
@@ -122,24 +126,21 @@ class PublicPortalController extends Controller
         return $cards;
     }
 
-    /** @return list<array{name: string, active: bool, until: mixed, base: string, free: bool, proceedings: ?string, journal: ?string}> */
+    /** @return list<array{name: string, active: bool, until: mixed, base: string, free: bool, amount: float, full: float, proceedings: ?string, journal: ?string}> */
     private function priceByPeriod(Collection $fees, Collection $periods, string $group, string $currency): array
     {
         $rows = [];
         foreach ($periods as $period) {
-            $price = function (string $publication) use ($fees, $period, $group): ?float {
-                $match = $fees->where('id_period', $period->id_period)->where('tujuan_publikasi', $publication)
-                    ->sortBy(fn (RegistrationFee $f) => $f->jenis_peserta === $group ? 0 : 1)->first();
-
-                return $match ? (float) $match->finalAmount() : null;
-            };
+            $fee = fn (string $publication): ?RegistrationFee => $fees->where('id_period', $period->id_period)->where('tujuan_publikasi', $publication)
+                ->sortBy(fn (RegistrationFee $f) => $f->jenis_peserta === $group ? 0 : 1)->first();
+            $price = fn (string $publication): ?float => ($match = $fee($publication)) ? (float) $match->finalAmount() : null;
             if (($base = $price('Tidak')) === null) {
                 continue;
             }
             $extra = fn (string $publication) => ($total = $price($publication)) !== null && $total > $base ? Currency::format($total - $base, $currency) : null;
             $rows[] = [
                 'name' => $period->nama_periode, 'active' => $period->status_periode === 'Aktif', 'until' => $period->tanggal_selesai,
-                'base' => Currency::format($base, $currency), 'free' => $base <= 0,
+                'base' => Currency::format($base, $currency), 'free' => $base <= 0, 'amount' => $base, 'full' => (float) $fee('Tidak')->amount,
                 'proceedings' => $extra('Prosiding'), 'journal' => $extra('Jurnal'),
             ];
         }

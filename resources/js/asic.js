@@ -2,6 +2,7 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import QRCode from 'qrcode';
 import { registerMotion } from './motion.js';
+import { registerRoll } from './roll.js';
 import certificateStudio from './studio/certificate.js';
 import letterStudio from './studio/letters.js';
 import { cropperComponent, registerCropper } from './cropper.js';
@@ -623,7 +624,10 @@ if (window.Alpine) {
     }));
 }
 
-if (window.Alpine) registerMotion(window.Alpine);
+if (window.Alpine) {
+    registerMotion(window.Alpine);
+    registerRoll(window.Alpine);
+}
 
 // Start Alpine safely only if not already started
 if (!window._alpineStarted && window.Alpine) {

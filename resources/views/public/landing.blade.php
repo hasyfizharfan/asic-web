@@ -11,7 +11,7 @@
     $initials = fn (string $name) => collect(preg_split('/\s+/', trim(preg_replace('/\b(Prof|Dr|Assoc|Ir|M\.?Sc|Ph\.?D)\.?/i', '', $name))))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     $photo = fn (string $name) => asset('images/asic/photos/'.$name.'.jpg');
     $hasFees = ! empty($feeCards);
-    $currencies = collect($feeCards)->flatMap(fn ($byCurrency) => array_keys($byCurrency))->unique()->sort()->values()->all();
+    $currencies = collect($feeCards)->flatMap(fn ($cards) => collect($cards)->flatMap(fn ($byCurrency) => array_keys($byCurrency)))->unique()->sort()->values()->all();
     $firstCurrency = in_array('IDR', $currencies, true) ? 'IDR' : ($currencies[0] ?? 'IDR');
     $modes = array_keys($feeCards);
     $edition = fn (string $name) => asset('images/asic/editions/'.$name.'.jpg');
@@ -206,38 +206,52 @@
         @if(! $hasFees)
             <p class="mt-10 rounded-[16px] bg-white/10 p-6 text-white/80">{{ __('asic-public.fees_not_announced') }}</p>
         @else
-            @foreach($feeCards as $m => $byCurrency)
-                @foreach($byCurrency as $c => $cards)
-                    <div x-show="mode === @js($m) && cur === @js($c)" @if(! ($m === $modes[0] && $c === $firstCurrency)) style="display: none;" @endif class="mt-7 grid gap-4 md:grid-cols-2 {{ count($cards) > 2 ? 'xl:grid-cols-4' : 'xl:grid-cols-3' }}">
-                        @foreach($cards as $card)
-                            @php $main = $loop->first; $now = $card['current']; [$title, $desc] = $V['card'][$card['key']]; $line = $main ? 'border-[#06291A]/25' : 'border-[#dce4da]'; @endphp
-                            <article class="flex flex-col rounded-[22px] p-5 {{ $main ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
-                                <div class="flex items-start justify-between gap-2">
-                                    <h3 class="text-lg font-bold leading-tight">{{ $title }}</h3>
-                                    @unless($now['free'])<span class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold {{ $main ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['flat'] ? $V['flat'] : $now['name'] }}</span>@endunless
-                                </div>
-                                <p class="mt-1 text-[14px] leading-snug">{{ $desc }}</p>
-                                <p class="mt-4 text-[34px] font-bold leading-none tabular-nums tracking-tight">{{ $now['free'] ? $V['free'] : $now['base'] }}</p>
-                                @if(! $card['flat'] && ! $now['free'] && $now['until'])<p class="mt-1.5 text-[14px]">{{ $V['until'] }} {{ \App\Support\DateRange::short($now['until']) }}</p>@endif
-                                <ul class="mb-5 mt-4 text-[14px]">
-                                    @foreach($card['others'] as $other)
-                                        <li class="flex justify-between gap-3 border-t py-2 {{ $line }}"><span>{{ __('asic-landing.v2.period_price', ['name' => $other['name']]) }}</span><b class="whitespace-nowrap tabular-nums">{{ $other['base'] }}</b></li>
-                                    @endforeach
-                                    @foreach(['proceedings' => 'pub_extra', 'journal' => 'journal_extra'] as $field => $label)
-                                        @if($now[$field])<li class="flex justify-between gap-3 border-t py-2 {{ $line }}"><span>{{ $V[$label] }}</span><b class="whitespace-nowrap tabular-nums">+ {{ $now[$field] }}</b></li>@endif
-                                    @endforeach
-                                </ul>
-                                <a href="{{ route('auth.participant.register') }}" data-expand class="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full text-[15px] font-bold transition {{ $main ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }}</a>
-                            </article>
-                        @endforeach
-                        <article class="rounded-[22px] bg-white/[0.08] p-5">
-                            <h3 class="text-lg font-bold leading-tight">{{ $V['included'] }}</h3>
-                            <ul class="mt-3 space-y-2 text-[15px] leading-snug">
-                                @foreach($V['includes'][$m] as $item)<li class="flex gap-2"><span class="material-symbols-outlined text-[19px] text-[#E9B41A]" aria-hidden="true">check</span>{{ $item }}</li>@endforeach
+            @php
+                // Angka yang berputar saat mata uang diganti (resources/js/roll.js). $values = [mata uang => teks].
+                $roll = fn (array $values) => new \Illuminate\Support\HtmlString('<span x-roll="cur" data-values="'.e(json_encode($values, JSON_UNESCAPED_UNICODE)).'">'.e($values[$firstCurrency] ?? '').'</span>');
+                // Bagian yang hanya ada pada sebagian mata uang ikut disembunyikan.
+                $only = fn (array $values) => count($values) === count($currencies) ? '' : new \Illuminate\Support\HtmlString('x-show="'.e(json_encode(array_keys($values))).'.includes(cur)"'.(isset($values[$firstCurrency]) ? '' : ' style="display: none;"'));
+            @endphp
+            @foreach($feeCards as $m => $cards)
+                <div x-show="mode === @js($m)" @if($m !== $modes[0]) style="display: none;" @endif class="asic-fees mt-7 grid gap-4 md:grid-cols-2 {{ count($cards) > 2 ? 'xl:grid-cols-4' : 'xl:grid-cols-3' }}">
+                    @foreach($cards as $key => $byCurrency)
+                        @php
+                            $main = $loop->first;
+                            $card = $byCurrency[$firstCurrency] ?? reset($byCurrency);
+                            $now = $card['current'];
+                            [$title, $desc] = $V['card'][$key];
+                            $line = $main ? 'border-[#06291A]/25' : 'border-[#dce4da]';
+                            $pick = fn (\Closure $value) => array_filter(array_map($value, $byCurrency));
+                            $was = $pick(fn ($c) => $c['was']);
+                            $rows = collect($byCurrency)->flatMap(fn ($c) => array_column($c['others'], 'name'))->unique()
+                                ->map(fn ($name) => [__('asic-landing.v2.period_price', ['name' => $name]), $pick(fn ($c) => collect($c['others'])->firstWhere('name', $name)['base'] ?? null)])
+                                ->concat(collect(['proceedings' => 'pub_extra', 'journal' => 'journal_extra'])->map(fn ($label, $field) => [$V[$label], $pick(fn ($c) => $c['current'][$field] ? '+ '.$c['current'][$field] : null)])->values())
+                                ->filter(fn ($row) => $row[1]);
+                        @endphp
+                        <article style="--i: {{ $loop->index }}" {{ $only($byCurrency) }} class="flex flex-col rounded-[22px] p-5 {{ $main ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
+                            <div class="flex items-start justify-between gap-2">
+                                <h3 class="text-lg font-bold leading-tight">{{ $title }}</h3>
+                                @unless($now['free'])<span class="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-bold {{ $main ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['flat'] ? $V['flat'] : $now['name'] }}</span>@endunless
+                            </div>
+                            <p class="mt-1 text-[14px] leading-snug">{{ $desc }}</p>
+                            <p class="mt-2.5 h-5 text-[16px] font-bold leading-5 tabular-nums {{ $main ? 'text-[#06291A]/75' : 'text-[#5b6a60]' }}">@if($was)<span {{ $only($was) }}><span class="sr-only">{{ $V['normal_price'] }} </span><s class="asic-was">{{ $roll($was) }}</s></span>@endif</p>
+                            <p class="mt-0.5 whitespace-nowrap text-[34px] font-bold leading-none tabular-nums tracking-tight">{{ $roll(array_map(fn ($c) => $c['current']['free'] ? $V['free'] : $c['current']['base'], $byCurrency)) }}</p>
+                            @if(! $card['flat'] && ! $now['free'] && $now['until'])<p class="mt-1.5 text-[14px]">{{ $V['until'] }} {{ \App\Support\DateRange::short($now['until']) }}</p>@endif
+                            <ul class="mb-5 mt-4 text-[14px]">
+                                @foreach($rows as [$label, $values])
+                                    <li {{ $only($values) }}><span class="flex justify-between gap-3 border-t py-2 {{ $line }}"><span>{{ $label }}</span><b class="whitespace-nowrap tabular-nums">{{ $roll($values) }}</b></span></li>
+                                @endforeach
                             </ul>
+                            <a href="{{ route('auth.participant.register') }}" data-expand class="mt-auto inline-flex h-10 items-center justify-center gap-2 rounded-full text-[15px] font-bold transition {{ $main ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }}</a>
                         </article>
-                    </div>
-                @endforeach
+                    @endforeach
+                    <article style="--i: {{ count($cards) }}" class="rounded-[22px] bg-white/[0.08] p-5">
+                        <h3 class="text-lg font-bold leading-tight">{{ $V['included'] }}</h3>
+                        <ul class="mt-3 space-y-2 text-[15px] leading-snug">
+                            @foreach($V['includes'][$m] as $item)<li class="flex gap-2"><span class="material-symbols-outlined text-[19px] text-[#E9B41A]" aria-hidden="true">check</span>{{ $item }}</li>@endforeach
+                        </ul>
+                    </article>
+                </div>
             @endforeach
         @endif
         {{-- Keterangan field trip: tarif diisi Bendahara di menu Tarif > Layanan tambahan --}}
