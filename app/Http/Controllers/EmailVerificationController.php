@@ -73,6 +73,7 @@ class EmailVerificationController extends Controller
         return [
             'verify_status' => $alreadyVerified ? 'already' : 'verified', 'registered_email' => $user->email,
             'seminar_type' => $registration?->participation_type, 'seminar_failed' => $hadChoice && ! $registration,
+            'seminar_free' => $registration && (float) ($registration->invoice()->value('total_tagihan') ?? 1) <= 0,
         ];
     }
 

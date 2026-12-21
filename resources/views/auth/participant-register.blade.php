@@ -90,7 +90,7 @@
                         <div class="grid grid-cols-3 gap-2 px-2 py-1" x-jelly="type" data-swell="0.05" data-barge="2">
                             @foreach (['Oral Presenter' => 'record_voice_over', 'Poster Presenter' => 'image', 'Listener' => 'hearing'] as $value => $icon)
                                 <label class="asic-choice relative flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 px-1 py-3 text-center text-[13px] font-semibold leading-tight" :class="type === @js($value) ? 'is-on' : ''">
-                                    <input type="radio" value="{{ $value }}" x-model="type" class="sr-only"><span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">{{ $icon }}</span>{{ $G['types'][$value]['title'] }}
+                                    <input type="radio" value="{{ $value }}" x-model="type" @change="$nextTick(() => syncSeminar())" class="sr-only"><span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">{{ $icon }}</span>{{ $G['types'][$value]['title'] }}
                                 </label>
                             @endforeach
                         </div>
@@ -126,7 +126,7 @@
 
                     <div class="flex items-baseline justify-between border-t border-surface-container-highest pt-3">
                         <span class="text-sm font-semibold">{{ $G['total'] }}</span>
-                        <span class="text-xl font-bold text-primary" aria-live="polite" x-text="fee ? money(totalFee) : i18n.no_fee" data-wizard-total></span>
+                        <span class="text-xl font-bold text-primary" aria-live="polite" x-text="fee ? (isFree ? i18n.free : money(totalFee)) : i18n.no_fee" data-wizard-total></span>
                     </div>
                 </div>
                 {{ $err('seminar') }}
@@ -139,7 +139,7 @@
                     <div>
                         <label for="reg-password" class="block text-sm font-semibold">{{ __('asic-auth.password_label') }}</label>
                         <span class="relative mt-1 block">
-                            <input id="reg-password" name="password" type="password" :type="showPassword ? 'text' : 'password'" required autocomplete="new-password" class="w-full !pr-12" x-model="password">
+                            <input id="reg-password" data-no-eye name="password" type="password" :type="showPassword ? 'text' : 'password'" required autocomplete="new-password" class="w-full !pr-12" x-model="password">
                             <button type="button" @click="showPassword = !showPassword" :aria-pressed="showPassword" aria-label="{{ $W['show_password'] }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[20px]" x-text="showPassword ? 'visibility_off' : 'visibility'">visibility</span></button>
                         </span>
                         <ul class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
@@ -150,7 +150,10 @@
                         {{ $err('password') }}
                     </div>
                     <label class="block text-sm font-semibold">{{ $R['password_confirm'] }}
-                        <input name="password_confirmation" type="password" :type="showPassword ? 'text' : 'password'" required autocomplete="new-password" class="mt-1 w-full">
+                        <span class="relative mt-1 block">
+                            <input name="password_confirmation" data-no-eye type="password" :type="showPassword ? 'text' : 'password'" required autocomplete="new-password" class="w-full !pr-12">
+                            <button type="button" @click="showPassword = !showPassword" :aria-pressed="showPassword" aria-label="{{ $W['show_password'] }}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[20px]" x-text="showPassword ? 'visibility_off' : 'visibility'">visibility</span></button>
+                        </span>
                         {{ $err('password_confirmation') }}
                     </label>
                     <div>
@@ -178,7 +181,7 @@
                 <div x-show="!needsVerification">
                     <svg viewBox="0 0 72 72" class="asic-check mx-auto h-20 w-20" :class="step === 5 ? 'is-drawn' : ''" aria-hidden="true"><circle cx="36" cy="36" r="33"/><path d="M22 37.5 32 47l19-21"/></svg>
                     <h1 class="mt-5 {{ $h1 }}">{{ $W['done_ready'] }}</h1>
-                    <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="type === 'Listener' ? i18n.after_listener : i18n.after_presenter"></p>
+                    <p class="mt-3 text-sm text-on-surface-variant" x-show="withSeminar" x-text="type === 'Listener' ? (isFree ? i18n.after_listener_free : i18n.after_listener) : i18n.after_presenter"></p>
                     <a href="{{ route('auth.participant.login') }}" class="{{ $primaryBtn }} mt-6 w-full">{{ __('asic-auth.sign_in_btn') }}</a>
                 </div>
             </section>

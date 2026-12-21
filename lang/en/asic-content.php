@@ -36,6 +36,7 @@ return [
         'exhibition_intro' => 'Exhibition introduction',
         'about' => 'About the conference (landing)',
         'publication' => 'Publication outlets (landing)',
+        'past_publication' => 'Past ASIC publications (landing; title "3rd ASIC 2024: journal name")',
         'facilities' => 'Participant facilities (landing)',
         'committee' => 'Committee (landing)',
         'venue_info' => 'Venue information (landing)',

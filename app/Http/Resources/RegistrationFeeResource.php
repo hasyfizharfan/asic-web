@@ -21,6 +21,7 @@ class RegistrationFeeResource extends JsonResource
             'id_event' => $this->id_event,
             'id_period' => $this->id_period,
             'registration_type' => $this->registration_type,
+            'jenis_peserta' => $this->jenis_peserta ?? 'Semua',
             'attendance_mode' => $this->attendance_mode,
             'tujuan_publikasi' => $this->tujuan_publikasi,
             'amount' => (string) $this->amount,

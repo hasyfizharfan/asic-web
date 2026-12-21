@@ -31,6 +31,8 @@ return [
     'info' => 'Information',
     'demo_notice' => 'Frontend Prototype Simulation Mode',
     'js' => [
+        'show_password' => 'Show password',
+        'hide_password' => 'Hide password',
         'forbidden' => 'You do not have access to this page.',
         'session_expired' => 'Your security session has expired. Please reload the page.',
         'request_failed' => 'The request failed (HTTP :status).',

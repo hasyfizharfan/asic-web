@@ -75,11 +75,11 @@ class SeminarRegistrar
             && (int) $period->id_event === (int) ($data['id_event'] ?? 0)
             && $period->event?->status_event === 'Aktif'
             && $this->periodIsOpen($period)
-            && RegistrationFee::where([
+            && RegistrationFee::match([
                 'id_event' => $data['id_event'], 'id_period' => $data['id_period'],
                 'registration_type' => $data['registration_type'] ?? null, 'attendance_mode' => $data['attendance_mode'] ?? null,
                 'tujuan_publikasi' => $data['publication_option'] ?? 'Tidak', 'mata_uang' => $currency,
-            ])->exists();
+            ], $data['participation_type'] ?? null) !== null;
     }
 
     public function periodIsOpen(RegistrationPeriod $period): bool

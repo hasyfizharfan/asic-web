@@ -22,10 +22,10 @@
     table.grid th, table.grid td { border: 1px solid #555; padding: 4px 6px; vertical-align: top; }
     table.grid th { background: #e8f3ec; }
     .right { text-align: right; }
-    .sign { width: 260px; margin-left: auto; margin-top: 18px; }
-    .sign .box { position: relative; height: 80px; }
-    .sign .ttd { position: absolute; left: 10px; top: 0; max-height: 75px; max-width: 170px; }
-    .sign .stempel { position: absolute; left: 0; top: 0; max-height: 80px; max-width: 80px; opacity: 0.85; }
+    .sign { width: 300px; margin-left: auto; margin-top: 18px; }
+    .sign .box { position: relative; height: 92px; }
+    .sign .ttd { position: absolute; left: 74px; top: 0; max-height: 96px; max-width: 170px; }
+    .sign .stempel { position: absolute; left: 0; top: 4px; max-height: 84px; max-width: 96px; opacity: 0.85; }
     .sign .name { font-weight: bold; text-decoration: underline; }
     .note { font-size: 10pt; }
     .sample-note { position: fixed; bottom: -0.9cm; left: 0; right: 0; text-align: center; font-size: 7.5pt; color: #8a8a8a; font-family: 'DejaVu Sans', sans-serif; }

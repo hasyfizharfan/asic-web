@@ -36,6 +36,7 @@ return [
         'exhibition_intro' => 'Pengantar exhibition',
         'about' => 'Tentang konferensi (landing)',
         'publication' => 'Luaran publikasi (landing)',
+        'past_publication' => 'Publikasi ASIC sebelumnya (landing; judul "3rd ASIC 2024: nama jurnal")',
         'facilities' => 'Fasilitas peserta (landing)',
         'committee' => 'Panitia (landing)',
         'venue_info' => 'Info lokasi (landing)',

@@ -40,6 +40,7 @@ class AuthPageController extends Controller
         return view('auth.email-verified', [
             'status' => $status, 'email' => session('registered_email'),
             'seminarType' => session('seminar_type'), 'seminarFailed' => (bool) session('seminar_failed'),
+            'seminarFree' => (bool) session('seminar_free'),
         ]);
     }
 
@@ -88,8 +89,8 @@ class AuthPageController extends Controller
         return [
             'email' => config('mail.from.address', 'asic@agr.unand.ac.id'),
             'short_title' => 'Agrifood System International Conference',
-            'dates' => 'August 12–13, 2027',
-            'venue' => 'Universitas Andalas, Padang',
+            'dates' => '3–4 August 2027',
+            'venue' => 'Hotel Santika Premiere Padang',
             'organizer' => 'Faculty of Agriculture, Universitas Andalas',
         ];
     }

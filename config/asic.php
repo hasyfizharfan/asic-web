@@ -62,11 +62,21 @@ return [
     ],
     'city' => env('ASIC_DOCUMENT_CITY', 'Padang'),
 
+    // Jumlah pembicara yang direncanakan (TOR). Bila yang tampil masih kurang, beranda menulis "menyusul".
+    'planned_speakers' => (int) env('ASIC_PLANNED_SPEAKERS', 12),
+
+    // ASIC sebelumnya (flyer dan dokumentasi panitia). Tautan publikasinya diisi di Konten > Publikasi ASIC sebelumnya.
+    'editions' => [
+        ['name' => '3rd ASIC 2024', 'start' => '2024-09-05', 'end' => '2024-09-06', 'place' => 'Santika Premiere Hotel, Padang', 'theme' => 'Cultivating Resilience: Harnessing the Power of Regenerative Agriculture for a Sustainable Future', 'photo' => '2024.jpg'],
+        ['name' => '2nd ASIC 2022', 'start' => '2022-11-08', 'end' => '2022-11-09', 'place' => 'Online', 'theme' => 'Research Advancement and Innovations in Agroecology and Smart Agrifood System', 'photo' => '2022.jpg'],
+        ['name' => '1st ASIC 2018', 'start' => '2018-09-04', 'end' => '2018-09-06', 'place' => 'Kyriad Hotel Bumi Minang, Padang', 'theme' => 'Agrifood System towards Agriculture 4.0 and Delivery of Sustainable Development Goals (SDGs)', 'photo' => '2018.jpg'],
+    ],
+
     // Penanda tangan: LoA & surat penolakan oleh Ketua (peran Admin),
     // invoice & receipt oleh Bendahara. Gambar ttd/stempel diambil dari modul Tanda Tangan Digital.
     'signers' => [
-        'chair' => ['name' => env('ASIC_CHAIR_NAME', 'Chair of the Organizing Committee'), 'title' => 'Chair Person'],
-        'treasurer' => ['name' => env('ASIC_TREASURER_NAME', 'Treasurer'), 'title' => 'Treasurer'],
+        'chair' => ['name' => env('ASIC_CHAIR_NAME', 'Dr. My Syahrawati, S.P., M.Si.'), 'title' => 'Chair Person'],
+        'treasurer' => ['name' => env('ASIC_TREASURER_NAME', 'Dr. Nurwanita Ekasari Putri, S.P., M.Si.'), 'title' => 'Treasurer'],
     ],
 
     // Informasi pembayaran yang dicetak di LoA dan invoice. Kosong = baris tidak ditampilkan.

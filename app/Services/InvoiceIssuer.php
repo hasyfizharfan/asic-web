@@ -37,14 +37,14 @@ class InvoiceIssuer
                 return $this->skipped('Registrasi tidak berstatus Terdaftar.');
             }
             $currency = Currency::forRegistration($reg);
-            $fee = RegistrationFee::where([
+            $fee = RegistrationFee::match([
                 'id_event' => $reg->id_event,
                 'id_period' => $reg->id_period,
                 'registration_type' => $reg->registration_type,
                 'attendance_mode' => $reg->attendance_mode,
                 'tujuan_publikasi' => $reg->publication_option,
                 'mata_uang' => $currency,
-            ])->first();
+            ], $reg->participation_type);
             if (! $fee) {
                 return $this->skipped("Tarif {$currency} untuk kombinasi event/periode/kategori/mode/publikasi belum dikonfigurasi.");
             }
@@ -57,25 +57,30 @@ class InvoiceIssuer
             $nomor = $this->documents->nextNumber($template, 'Invoice', $reg);
             $due = now()->addDays((int) config('asic.invoice_due_days', 7))->toDateString();
 
+            // Tarif Rp0 (mis. non-presenter daring): langsung lunas, tanpa PDF invoice dan tanpa permintaan membayar.
+            $free = $total <= 0;
+
             $invoice = Invoice::create([
                 'id_registration' => $reg->id_registration,
                 'id_fee' => $fee->id_fee,
                 'nomor_invoice' => $nomor,
                 'tanggal_invoice' => now(),
-                'tanggal_jatuh_tempo' => $due,
+                'tanggal_jatuh_tempo' => $free ? now()->toDateString() : $due,
                 'total_tagihan' => $total,
                 'mata_uang' => $currency,
-                'payment_qr_info' => PaymentSettings::current()['qr_info'],
-                'status_pembayaran' => 'Menunggu Pembayaran',
+                'payment_qr_info' => $free ? null : PaymentSettings::current()['qr_info'],
+                'status_pembayaran' => $free ? 'Terverifikasi' : 'Menunggu Pembayaran',
             ]);
             foreach ($items as $item) {
                 InvoiceDetail::create(['id_invoice' => $invoice->id_invoice] + $item);
             }
 
-            $this->documents->issue($reg, 'Invoice', [
-                'items' => $items, 'total' => $total, 'invoice_due' => $due, 'currency' => $currency,
-                'payment_qr_info' => $invoice->payment_qr_info,
-            ], $nomor);
+            if (! $free) {
+                $this->documents->issue($reg, 'Invoice', [
+                    'items' => $items, 'total' => $total, 'invoice_due' => $due, 'currency' => $currency,
+                    'payment_qr_info' => $invoice->payment_qr_info,
+                ], $nomor);
+            }
 
             return ['status' => 'issued', 'invoice' => $invoice, 'reason' => null];
         });

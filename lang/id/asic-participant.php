@@ -204,6 +204,7 @@ return [
             'upload' => 'Unggah berkas', 'uploading' => 'Mengunggah…', 'uploaded_files' => 'Berkas terunggah', 'empty' => 'Belum ada berkas.', 'download' => 'Unduh',
         ],
         'checkout' => [
+            'free' => 'Gratis', 'free_note' => 'Kehadiran Anda gratis. Tidak ada yang perlu dibayar.',
             'title' => 'Pembayaran', 'heading' => 'Pembayaran registrasi', 'subtitle' => 'Transfer, unggah bukti, lalu tunggu bendahara memeriksa.',
             'loading' => 'Memuat invoice…', 'load_failed' => 'Data pendaftaran gagal dimuat.', 'no_registration' => 'Belum ada pendaftaran untuk ditagihkan.', 'invoice_failed' => 'Invoice gagal dimuat.',
             'upload_failed' => 'Bukti transfer gagal diunggah.', 'uploaded' => 'Bukti transfer berhasil dikirim.', 'invoice_no' => 'Nomor invoice', 'status' => 'Status', 'due' => 'Jatuh tempo',
@@ -225,6 +226,7 @@ return [
             'waiting' => 'Bukti sudah dikirim. Menunggu verifikasi bendahara.', 'verified' => 'Pembayaran terverifikasi. QR kehadiran (peserta luring) tersedia di halaman Kehadiran.',
         ],
         'reg' => [
+            'free' => 'Gratis',
             'title' => 'Registrasi Seminar', 'eyebrow' => 'Portal peserta', 'subtitle' => 'Pilih cara Anda mengikuti seminar.',
             'currency_note' => 'Tagihan dalam :currency', 'edit_profile' => 'Ubah profil',
             'loading' => 'Memuat event dan tarif…', 'load_failed' => 'Data pendaftaran gagal dimuat.',
@@ -241,7 +243,7 @@ return [
                 'Listener' => ['Tidak perlu mengirim abstrak.', 'Ikuti sesi pleno dan paralel.', 'LoA dan invoice langsung terbit.', 'Sertifikat terbit setelah absen.'],
             ],
             'trip' => [
-                'title' => 'Field trip', 'desc' => 'Kunjungan lapangan sehari setelah konferensi. Opsional, khusus peserta luring.',
+                'title' => 'Field trip', 'desc' => 'Kunjungan lapangan opsional, khusus peserta luring.',
                 'join' => 'Ikut', 'skip' => 'Tidak ikut', 'soon' => 'Tujuan dan biaya akan diumumkan panitia.', 'online' => 'Ikut semua sesi secara daring. Field trip hanya untuk peserta luring.',
             ],
             'extras' => 'Layanan tambahan (opsional)',

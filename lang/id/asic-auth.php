@@ -100,6 +100,7 @@ return [
         'sending' => 'Mengirim…',
         'show_password' => 'Tampilkan kata sandi',
         'billed_in' => 'Tagihan dalam :currency',
+        'free' => 'Gratis',
         'no_fee' => 'Tarif belum tersedia',
         'seminar_closed' => 'Registrasi seminar belum dibuka. Lanjutkan membuat akun, lalu isi nanti di portal.',
         'seminar_unavailable' => 'Pilihan seminar ini sudah tidak tersedia. Pilih ulang atau tekan "Isi nanti".',
@@ -122,6 +123,7 @@ return [
         'done_seminar' => 'Registrasi seminar Anda diproses otomatis setelah email diverifikasi.',
         'after_presenter' => 'Registrasi seminar tersimpan. Berikutnya: masuk dan kirim abstrak. Invoice terbit setelah abstrak diterima.',
         'after_listener' => 'Registrasi seminar tersimpan. LoA dan invoice Anda terbit; berikutnya masuk dan bayar.',
+        'after_listener_free' => 'Registrasi seminar tersimpan dan LoA Anda sudah terbit. Tidak ada biaya yang perlu dibayar.',
         'failed_note' => 'Pilihan seminar Anda tidak bisa diproses (periode atau tarifnya berubah). Silakan isi Registrasi Seminar di portal.',
     ],
 ];

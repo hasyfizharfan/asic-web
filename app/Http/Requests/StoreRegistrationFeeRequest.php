@@ -24,6 +24,7 @@ class StoreRegistrationFeeRequest extends FormRequest
             'id_event' => ['required', 'integer', 'exists:event,id_event'],
             'id_period' => ['required', 'integer', 'exists:registration_period,id_period'],
             'registration_type' => ['required', Rule::in(RegistrationFee::REGISTRATION_TYPES)],
+            'jenis_peserta' => ['nullable', Rule::in(RegistrationFee::PARTICIPANT_GROUPS)],
             'attendance_mode' => ['required', Rule::in(RegistrationFee::ATTENDANCE_MODES)],
             'tujuan_publikasi' => ['required', Rule::in(RegistrationFee::PUBLICATION_TARGETS)],
             'amount' => ['required', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
@@ -41,6 +42,7 @@ class StoreRegistrationFeeRequest extends FormRequest
             'id_period.exists' => 'Periode pendaftaran tidak ditemukan.',
             'registration_type.required' => 'Kategori peserta wajib diisi.',
             'registration_type.in' => 'Kategori peserta harus salah satu dari: Student, Regular, Committee.',
+            'jenis_peserta.in' => 'Jenis peserta harus salah satu dari: Semua, Presenter, Listener.',
             'attendance_mode.required' => 'Mode kehadiran wajib diisi.',
             'attendance_mode.in' => 'Mode kehadiran harus salah satu dari: Daring, Luring.',
             'tujuan_publikasi.required' => 'Tujuan publikasi wajib diisi.',
@@ -72,6 +74,7 @@ class StoreRegistrationFeeRequest extends FormRequest
                     'id_event' => (int) $data['id_event'],
                     'id_period' => (int) $data['id_period'],
                     'registration_type' => $data['registration_type'],
+                    'jenis_peserta' => $data['jenis_peserta'] ?? 'Semua',
                     'attendance_mode' => $data['attendance_mode'],
                     'tujuan_publikasi' => $data['tujuan_publikasi'],
                     'mata_uang' => $data['mata_uang'] ?? 'IDR',
@@ -89,6 +92,7 @@ class StoreRegistrationFeeRequest extends FormRequest
     {
         $validated = $this->validated();
         $validated['discount'] = $validated['discount'] ?? 0;
+        $validated['jenis_peserta'] = $validated['jenis_peserta'] ?? 'Semua';
 
         return $validated;
     }
@@ -123,7 +127,7 @@ class StoreRegistrationFeeRequest extends FormRequest
             ->exists();
 
         if ($exists) {
-            $validator->errors()->add('registration_type', 'Tarif dengan kombinasi event, periode, kategori peserta, mode kehadiran, tujuan publikasi, dan mata uang yang sama sudah ada.');
+            $validator->errors()->add('registration_type', 'Tarif dengan kombinasi event, periode, kategori, jenis peserta, mode kehadiran, tujuan publikasi, dan mata uang yang sama sudah ada.');
         }
     }
 }
