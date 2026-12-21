@@ -61,7 +61,7 @@
                         @if(config('asic.contact_email'))
                             <a href="mailto:{{ config('asic.contact_email') }}" class="mt-4 inline-flex items-center gap-2 text-sm text-[#C6D9CC] hover:underline"><span class="material-symbols-outlined text-[18px]">mail</span>{{ config('asic.contact_email') }}</a>
                         @endif
-                        <a href="{{ route('auth.participant.register') }}" data-expand class="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#E9B41A] px-5 py-2.5 text-sm font-bold text-[#06291A] hover:bg-[#F4C63C]">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
+                        <a href="{{ route('auth.participant.register') }}" data-expand class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#E9B41A] px-5 py-2.5 text-sm font-bold text-[#06291A] hover:bg-[#F4C63C]">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
                     </div>
                 </div>
                 <div class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">

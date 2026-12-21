@@ -23,7 +23,8 @@
     --text-base: 1.0625rem;
     --font-poppins: Calibri, 'Carlito', sans-serif;
 
-    /* Semua sudut lancip (permintaan Bang, Des 2026). Untuk kembali membulat, cukup isi nilai di sini. */
+    /* Sudut lancip (permintaan Bang, Des 2026), kecuali navbar, tombol, pembicara, dan biaya di beranda yang memakai rounded-full / rounded-[..px].
+       Untuk membulatkan semuanya lagi, isi nilai di sini. */
     --radius: 0px;
     --radius-xs: 0px;
     --radius-sm: 0px;
@@ -528,7 +529,7 @@ body {
 .asic-nav { padding-top: 0; transition: padding-top .6s cubic-bezier(.6, 0, .3, 1); }
 .asic-nav.is-scrolled { padding-top: 12px; }
 .asic-nav__bar { position: relative; max-width: 100%; height: 96px; padding-inline: 24px; transition: max-width .6s cubic-bezier(.6, 0, .3, 1), height .6s cubic-bezier(.6, 0, .3, 1), padding-inline .6s cubic-bezier(.6, 0, .3, 1); }
-.asic-nav__bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #06291A; box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .5s ease; }
+.asic-nav__bar::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #06291A; border-radius: 9999px; box-shadow: 0 14px 40px -14px rgba(0, 0, 0, .55); opacity: 0; transition: opacity .5s ease; }
 .is-scrolled .asic-nav__bar { max-width: min(1360px, calc(100% - 24px)); height: 66px; padding-inline: 20px; }
 .is-scrolled .asic-nav__bar::before { opacity: 1; }
 .asic-nav__wide { max-width: 170px; overflow: hidden; padding-inline: 12px; transition: max-width .6s cubic-bezier(.6, 0, .3, 1), padding-inline .6s cubic-bezier(.6, 0, .3, 1), opacity .3s ease, visibility .7s, color .15s; }
@@ -557,17 +558,17 @@ body {
 /* Linimasa tanggal penting: mendatar di laptop, tegak di HP. --fill = bagian ruas yang sudah dilewati. */
 .asic-line { display: grid; }
 .asic-line__item { position: relative; min-height: 104px; padding: 0 0 34px 40px; }
-.asic-line__track { position: absolute; top: 6px; bottom: -6px; left: 8px; width: 4px; background: rgb(255 255 255 / .2); }
-.asic-line__track > span { position: absolute; inset: 0; background: #E9B41A; transform: scaleY(var(--fill)); transform-origin: top; }
+.asic-line__track { position: absolute; top: 6px; bottom: -6px; left: 8px; width: 4px; background: #cbd7ce; }
+.asic-line__track > span { position: absolute; inset: 0; background: #0A4527; transform: scaleY(var(--fill)); transform-origin: top; }
 .asic-line__item:last-child .asic-line__track { bottom: 34px; }
-.asic-line__node { position: absolute; top: 3px; left: 1px; width: 18px; height: 18px; background: #06291A; border: 4px solid rgb(255 255 255 / .55); }
-.is-past .asic-line__node, .is-current .asic-line__node { background: #E9B41A; border-color: #E9B41A; }
-.is-past .asic-line__body { color: rgb(255 255 255 / .62); }
-.is-current .asic-line__body { color: #E9B41A; }
+.asic-line__node { position: absolute; top: 3px; left: 1px; width: 18px; height: 18px; background: #F7FAF8; border: 4px solid #9aaa9e; }
+.is-past .asic-line__node, .is-current .asic-line__node { background: #0A4527; border-color: #0A4527; }
+.is-past .asic-line__body { color: #5c6b62; }
+.is-current .asic-line__body { color: #0A4527; }
 /* Di HP penanda ditahan di bawah teks agendanya agar tidak menutupi tanggal. */
 .asic-line__item:has(.asic-line__today) .asic-line__track > span { transform: scaleY(clamp(.52, var(--fill), .86)); }
-.asic-line__today { position: absolute; z-index: 2; left: 0; top: calc(6px + clamp(.52, var(--fill), .86) * 100%); width: 20px; height: 4px; background: #fff; }
-.asic-line__flag { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); display: flex; gap: 10px; white-space: nowrap; background: #fff; color: #041C12; padding: 5px 10px; font-size: 16px; line-height: 1.2; }
+.asic-line__today { position: absolute; z-index: 2; left: 0; top: calc(6px + clamp(.52, var(--fill), .86) * 100%); width: 20px; height: 4px; background: #0A4527; }
+.asic-line__flag { position: absolute; left: 34px; top: 50%; transform: translateY(-50%); display: flex; gap: 10px; white-space: nowrap; background: #0A4527; color: #fff; padding: 5px 10px; font-size: 16px; line-height: 1.2; }
 .asic-line__item:has(.asic-line__today) { min-height: 190px; }
 @media (min-width: 1024px) {
     .asic-line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
@@ -583,16 +584,11 @@ body {
     .js .asic-line .asic-line__today { transition: opacity .5s ease 1s; }
     .js .asic-line:not(.is-in) .asic-line__today { opacity: 0; }
     .js .asic-line:not(.is-in) .asic-line__item .asic-line__track > span { transform: scaleY(0) !important; }
-    .asic-line.is-in .asic-line__today::before { content: ''; position: absolute; inset: 0; background: #fff; animation: asic-ping 2s ease-out 1.4s infinite; }
-    .asic-agenda > li { animation: asic-agenda .5s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 45ms) backwards; }
+    .asic-line.is-in .asic-line__today::before { content: ''; position: absolute; inset: 0; background: #0A4527; animation: asic-ping 2s ease-out 1.4s infinite; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) { .js .asic-line:not(.is-in) .asic-line__item .asic-line__track > span { transform: scaleX(0) !important; } }
-@keyframes asic-ping { from { box-shadow: 0 0 0 0 rgb(255 255 255 / .55); } to { box-shadow: 0 0 0 16px rgb(255 255 255 / 0); } }
-@keyframes asic-agenda { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes asic-ping { from { box-shadow: 0 0 0 0 rgb(10 69 39 / .4); } to { box-shadow: 0 0 0 16px rgb(10 69 39 / 0); } }
 
-.asic-day { background: rgb(255 255 255 / .08); color: rgb(255 255 255 / .85); transition: background-color .3s ease, color .3s ease; }
-.asic-day:hover { background: rgb(255 255 255 / .16); }
-.asic-day.is-on { background: #E9B41A; color: #041C12; }
 
 /* Pindah ke halaman masuk/daftar: panel tumbuh dari tombol sampai penuh, lalu menyusut menjadi panel foto (resources/js/motion.js). */
 .asic-curtain { position: fixed; inset: 0; z-index: 100; overflow: hidden; background: #041C12; will-change: clip-path; }

@@ -90,7 +90,7 @@ return [
     ],
     'dates' => [
         'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_go' => 'hari lagi',
-        'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini', 'until' => 's.d. :time',
+        'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini',
     ],
     'footer' => [
         'about' => 'Konferensi ilmiah internasional Fakultas Pertanian Universitas Andalas yang mempertemukan peneliti, praktisi, dan pembuat kebijakan untuk sistem pangan berkelanjutan.',

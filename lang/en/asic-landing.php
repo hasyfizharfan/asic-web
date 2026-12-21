@@ -90,7 +90,7 @@ return [
     ],
     'dates' => [
         'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_go' => 'days to go',
-        'last_day' => 'Last day', 'you_are_here' => 'We are here', 'until' => 'until :time',
+        'last_day' => 'Last day', 'you_are_here' => 'We are here',
     ],
     'footer' => [
         'about' => 'The international scientific conference of the Faculty of Agriculture, Universitas Andalas, bringing together researchers, practitioners and policymakers for sustainable food systems.',

@@ -35,7 +35,7 @@
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[28px] text-[#E9B41A]" aria-hidden="true">calendar_month</span>{{ $heroDates }}</li>
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[28px] text-[#E9B41A]" aria-hidden="true">location_on</span>Padang, Indonesia</li>
         </ul>
-        <a href="{{ route('auth.participant.register') }}" data-expand class="mt-10 inline-flex w-fit items-center gap-3 bg-[#E9B41A] px-8 py-4 text-[17px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+        <a href="{{ route('auth.participant.register') }}" data-expand class="mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-[#E9B41A] px-8 py-4 text-[17px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
     </div>
 
     <div class="relative z-10 border-t border-white/10 bg-[#06291A]/95" x-data="{
@@ -112,7 +112,7 @@
                 <p class="mt-3 text-[17px] text-[#3b4a40]">{{ $L['cfa_lead'] }}</p>
             </div>
             @if($pages['downloads'] ?? false)
-                <a href="{{ route('public.downloads') }}" class="inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-[15px] font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]">download</span>{{ $L['templates'] }}</a>
+                <a href="{{ route('public.downloads') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]">download</span>{{ $L['templates'] }}</a>
             @endif
         </div>
         {{-- Enam petak tema, masing-masing dengan foto bidangnya --}}
@@ -144,13 +144,13 @@
 
 {{-- PEMBICARA --}}
 @if($speakers->isNotEmpty())
-<section id="speakers" class="scroll-mt-24 bg-white px-6 py-24 text-[#182820] lg:px-16">
+<section id="speakers" class="scroll-mt-24 bg-[#06291A] px-6 py-24 text-white lg:px-16">
     <div class="mx-auto max-w-7xl">
         <h2 class="font-serif text-4xl font-semibold sm:text-5xl">{{ $L['speakers_title'] }}</h2>
         <ul class="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             @foreach($speakers as $speaker)
                 <li>
-                    <div class="aspect-[4/5] overflow-hidden rounded-xl bg-[#0A4527]">
+                    <div class="aspect-[4/5] overflow-hidden rounded-[12px] bg-[#0F6238]/40">
                         @if($speaker->foto)
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($speaker->foto) }}" alt="{{ $speaker->nama_speaker }}" class="h-full w-full object-cover" loading="lazy" decoding="async">
                         @else
@@ -158,8 +158,8 @@
                         @endif
                     </div>
                     <h3 class="mt-3 text-[18px] font-bold leading-tight">{{ $speaker->nama_speaker }}</h3>
-                    <p class="mt-1 text-[15px] leading-snug text-[#3b4a40]">{{ $speaker->institusi }}@if($speaker->negara)<span class="block font-bold text-[#0A4527]">{{ $speaker->negara }}</span>@endif</p>
-                    @if($speaker->deskripsi)<p class="mt-2 border-t border-[#b9c6bd] pt-2 text-[15px] leading-snug text-[#3b4a40]">{{ $speaker->deskripsi }}</p>@endif
+                    <p class="mt-1 text-[15px] leading-snug text-white/85">{{ $speaker->institusi }}@if($speaker->negara)<span class="block font-bold text-[#E9B41A]">{{ $speaker->negara }}</span>@endif</p>
+                    @if($speaker->deskripsi)<p class="mt-2 border-t border-white/20 pt-2 text-[15px] leading-snug text-white/85">{{ $speaker->deskripsi }}</p>@endif
                 </li>
             @endforeach
         </ul>
@@ -187,16 +187,16 @@
             @if($hasFees)
                 <div class="flex flex-wrap gap-3">
                     @if(count($modes) > 1)
-                        <div class="inline-flex rounded-2xl bg-white/10 p-1 ring-1 ring-white/15" role="group" aria-label="{{ $L['fee_mode'] }}">
+                        <div class="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15" role="group" aria-label="{{ $L['fee_mode'] }}">
                             @foreach($modes as $m)
-                                <button type="button" @click="mode = @js($m)" :aria-pressed="(mode === @js($m)).toString()" :class="mode === @js($m) ? 'bg-white text-[#06291A]' : 'text-white/80 hover:text-white'" class="rounded-2xl px-4 py-2 text-sm font-bold transition">{{ $L['mode'][$m] ?? $m }}</button>
+                                <button type="button" @click="mode = @js($m)" :aria-pressed="(mode === @js($m)).toString()" :class="mode === @js($m) ? 'bg-white text-[#06291A]' : 'text-white/80 hover:text-white'" class="rounded-full px-4 py-2 text-sm font-bold transition">{{ $L['mode'][$m] ?? $m }}</button>
                             @endforeach
                         </div>
                     @endif
                     @if(count($currencies) > 1)
-                        <div class="inline-flex rounded-2xl bg-white/10 p-1 ring-1 ring-white/15" role="group" aria-label="{{ $V['currency'] }}">
+                        <div class="inline-flex rounded-full bg-white/10 p-1 ring-1 ring-white/15" role="group" aria-label="{{ $V['currency'] }}">
                             @foreach($currencies as $c)
-                                <button type="button" @click="cur = @js($c)" :aria-pressed="(cur === @js($c)).toString()" :class="cur === @js($c) ? 'bg-[#E9B41A] text-[#06291A]' : 'text-white/80 hover:text-white'" class="rounded-2xl px-4 py-2 text-sm font-bold transition">{{ $c }} <span class="font-normal opacity-80">· {{ $c === 'IDR' ? $V['domestic'] : $V['international'] }}</span></button>
+                                <button type="button" @click="cur = @js($c)" :aria-pressed="(cur === @js($c)).toString()" :class="cur === @js($c) ? 'bg-[#E9B41A] text-[#06291A]' : 'text-white/80 hover:text-white'" class="rounded-full px-4 py-2 text-sm font-bold transition">{{ $c }} <span class="font-normal opacity-80">· {{ $c === 'IDR' ? $V['domestic'] : $V['international'] }}</span></button>
                             @endforeach
                         </div>
                     @endif
@@ -205,20 +205,20 @@
         </div>
 
         @if(! $hasFees)
-            <p class="mt-10 rounded-2xl bg-white/10 p-6 text-white/80">{{ __('asic-public.fees_not_announced') }}</p>
+            <p class="mt-10 rounded-[16px] bg-white/10 p-6 text-white/80">{{ __('asic-public.fees_not_announced') }}</p>
         @else
             <div class="mt-12 grid gap-5 lg:grid-cols-3">
                 @foreach(['Student', 'Regular'] as $type)
                     @foreach($feeCards[$type] ?? [] as $m => $byCurrency)
                         @foreach($byCurrency as $c => $card)
                             <article x-show="mode === @js($m) && cur === @js($c)" @if(! ($m === ($modes[0] ?? '') && $c === $firstCurrency)) style="display: none;" @endif
-                                class="flex flex-col rounded-2xl p-7 {{ $type === 'Regular' ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
+                                class="flex flex-col rounded-[28px] p-7 {{ $type === 'Regular' ? 'bg-[#E9B41A] text-[#06291A]' : 'bg-white text-[#182820]' }}">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <h3 class="text-xl font-bold">{{ $L['type'][$type] }}</h3>
                                         <p class="mt-1 text-sm opacity-75">{{ $V['type_desc'][$type] }}</p>
                                     </div>
-                                    <span class="shrink-0 rounded-2xl px-3 py-1 text-xs font-bold {{ $type === 'Regular' ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['current']['name'] }}</span>
+                                    <span class="shrink-0 rounded-full px-3 py-1 text-xs font-bold {{ $type === 'Regular' ? 'bg-[#06291A] text-white' : 'bg-[#E2ECE5] text-[#0A4527]' }}">{{ $card['current']['name'] }}</span>
                                 </div>
                                 <p class="mt-8 font-serif text-5xl font-semibold tabular-nums tracking-tight">{{ $card['current']['base'] }}</p>
                                 <p class="mt-1 text-sm opacity-75">{{ $V['base_note'] }}@if($card['current']['until']) · {{ $V['until'] }} {{ \App\Support\DateRange::format($card['current']['until']) }}@endif</p>
@@ -229,12 +229,12 @@
                                         <li class="flex justify-between gap-3 opacity-75"><span>{{ $V['period_price'] }} {{ $other['name'] }}</span><span class="tabular-nums">{{ $other['base'] }}</span></li>
                                     @endforeach
                                 </ul>
-                                <a href="{{ route('auth.participant.register') }}" data-expand class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-[15px] font-bold transition {{ $type === 'Regular' ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
+                                <a href="{{ route('auth.participant.register') }}" data-expand class="mt-8 inline-flex h-12 items-center justify-center gap-2 rounded-full text-[15px] font-bold transition {{ $type === 'Regular' ? 'bg-[#06291A] text-white hover:bg-[#0A4527]' : 'bg-[#0A4527] text-white hover:bg-[#0F6238]' }}">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
                             </article>
                         @endforeach
                     @endforeach
                 @endforeach
-                <article class="rounded-2xl bg-white/[0.06] p-7 ring-1 ring-white/10">
+                <article class="rounded-[28px] bg-white/[0.06] p-7 ring-1 ring-white/10">
                     <h3 class="text-xl font-bold">{{ $V['included'] }}</h3>
                     @foreach(['Luring', 'Daring'] as $m)
                         <ul x-show="mode === @js($m)" class="mt-5 space-y-3 text-[15px] text-white/90" @if($m !== ($modes[0] ?? 'Luring')) style="display: none;" @endif>
@@ -246,7 +246,7 @@
             </div>
         @endif
         {{-- Keterangan field trip: tarif diisi Bendahara di menu Tarif > Layanan tambahan --}}
-        <article class="mt-5 flex flex-col overflow-hidden rounded-2xl bg-white text-[#182820] sm:flex-row sm:items-stretch">
+        <article class="mt-5 flex flex-col overflow-hidden rounded-[16px] bg-white text-[#182820] sm:flex-row sm:items-stretch">
             <img src="{{ $photo('jam-gadang') }}" alt="{{ $V['alt_jamgadang'] }}" class="h-48 w-full object-cover object-[center_45%] sm:w-72" loading="lazy" decoding="async">
             <div class="flex flex-1 flex-col gap-4 p-6 md:flex-row md:items-center md:justify-between">
                 <div class="max-w-xl">
@@ -312,9 +312,9 @@
                 <p class="mt-2 text-white/85">{{ $heroDates }}</p>
                 @foreach($venueBlocks as $block)<p class="mt-2 max-w-xl text-sm text-white/80">{{ $block->localized('isi') }}</p>@endforeach
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('asic.venue_map_query') ?: ($event?->lokasi ?: __('asic-landing.hero_info.venue_default'))) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-2.5 text-sm font-bold text-[#06291A] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[18px]">map</span>{{ $L['open_map'] }}</a>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('asic.venue_map_query') ?: ($event?->lokasi ?: __('asic-landing.hero_info.venue_default'))) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#06291A] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[18px]">map</span>{{ $L['open_map'] }}</a>
                     @foreach(['venue', 'travel'] as $page)
-                        @if($pages[$page] ?? false)<a href="{{ route('public.'.$page) }}" class="inline-flex items-center rounded-2xl px-5 py-2.5 text-sm font-bold ring-1 ring-white/50 hover:bg-white/10">{{ __('asic-public.nav.'.$page) }}</a>@endif
+                        @if($pages[$page] ?? false)<a href="{{ route('public.'.$page) }}" class="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-bold ring-1 ring-white/50 hover:bg-white/10">{{ __('asic-public.nav.'.$page) }}</a>@endif
                     @endforeach
                 </div>
             </div>
@@ -355,7 +355,7 @@
         <div>
             <h2 class="font-serif text-4xl font-semibold leading-tight sm:text-5xl">{{ $V['sponsor_title'] }}</h2>
             <p class="mt-4 max-w-lg text-[17px] text-white/85">{{ $L['sponsor_lead'] }}</p>
-            <a href="{{ route('public.sponsorship') }}" class="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#E9B41A] px-6 py-3.5 text-[15px] font-bold text-[#06291A] hover:bg-[#F4C63C]">{{ $L['sponsor_cta'] }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
+            <a href="{{ route('public.sponsorship') }}" class="mt-8 inline-flex items-center gap-2 rounded-full bg-[#E9B41A] px-6 py-3.5 text-[15px] font-bold text-[#06291A] hover:bg-[#F4C63C]">{{ $L['sponsor_cta'] }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
         </div>
         @if($packages->isNotEmpty())
             <div class="grid gap-3">
@@ -398,8 +398,8 @@
                 @endforeach
             </ol>
             <div class="mt-10 flex flex-wrap gap-3">
-                <a href="{{ route('auth.participant.register') }}" data-expand class="inline-flex items-center gap-2 rounded-2xl bg-[#0A4527] px-6 py-3.5 text-[15px] font-bold text-white hover:bg-[#0F6238]">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
-                <a href="{{ route('login') }}" data-expand class="inline-flex items-center rounded-2xl px-6 py-3.5 text-[15px] font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]">{{ __('asic-landing.btn_login') }}</a>
+                <a href="{{ route('auth.participant.register') }}" data-expand class="inline-flex items-center gap-2 rounded-full bg-[#0A4527] px-6 py-3.5 text-[15px] font-bold text-white hover:bg-[#0F6238]">{{ __('asic-landing.btn_register') }} <span class="material-symbols-outlined text-[18px]">arrow_outward</span></a>
+                <a href="{{ route('login') }}" data-expand class="inline-flex items-center rounded-full px-6 py-3.5 text-[15px] font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]">{{ __('asic-landing.btn_login') }}</a>
             </div>
         </div>
         <div class="relative min-h-[320px]">
