@@ -1,148 +1,157 @@
-/** Papan desain sertifikat A4 mendatar (297 x 210 mm). Data disimpan lewat App\Support\CertificateLayout. */
+/**
+ * Papan sertifikat: panitia mengunggah template yang sudah jadi, lalu menaruh isian peserta,
+ * tanda tangan, dan stempel. Data disimpan lewat App\Support\CertificateLayout (posisi dalam mm).
+ */
 import { PT, extend, round, studio } from './core.js';
-import { designs } from './designs.js';
+import { templateImage } from './pdf.js';
 
-const W = 297;
-const H = 210;
 const clone = (v) => JSON.parse(JSON.stringify(v));
+const ruler = document.createElement('canvas').getContext('2d');
 
-export default function certificateStudio({ layout, original, samples, urls, i18n }) {
-    return extend(studio({ width: W, height: H }), {
-        layout, i18n, tab: 'designs', sample: 'presenter', draft: '', saved: JSON.stringify(layout), saving: false, previewing: false, uploading: false, dropping: false,
-        designs: designs(original, i18n.designs), version: Date.now(),
+export default function certificateStudio({ layout, original, samples, signers, urls, i18n }) {
+    return extend(studio(), {
+        layout, i18n, signers, sample: 'presenter', saved: JSON.stringify(layout), saving: false, previewing: false, uploading: false, dropping: false, fonts: 0,
 
-        init() { this.mountStudio('asic-studio-sertifikat'); },
+        init() {
+            this.mountStudio('asic-studio-template-sertifikat');
+            document.fonts?.load('700 20px CarlitoPDF').then(() => document.fonts.ready).then(() => { this.fonts++; });
+            this.$watch('layout', () => this.$nextTick(() => this.measure()));
+        },
+        sheet() { return { w: this.layout.width, h: this.layout.height }; },
         items() { return this.layout.elements; },
         snapshot() { return JSON.stringify(this.layout); },
         restore(json) { this.layout = JSON.parse(json); },
         get dirty() { return JSON.stringify(this.layout) !== this.saved; },
-        get values() { return samples[this.sample]; },
-        presenterValues: samples.presenter,
 
-        // ---------------------------------------------------------- isi teks
-        text(e, values = this.values) {
+        // ---------------------------------------------------------- isi dan tampilan
+        text(e) {
             let missing = false;
-            const out = e.text.replace(/\{([a-z_]+)\}/g, (all, key) => {
-                if (!(key in values)) return all;
-                if (!values[key]) missing = true;
-                return values[key];
-            });
+            const values = samples[this.sample];
+            const out = e.text.replace(/\{([a-z_]+)\}/g, (all, key) => { if (!values[key]) missing = true; return values[key] || ''; });
             return missing ? '' : out;
         },
-        // Penanda {name} tampil sebagai [Nama peserta] saat disunting, lalu dikembalikan saat disimpan.
-        human(text) { return text.replace(/\{([a-z_]+)\}/g, (all, key) => (i18n.tokens[key] ? `[${i18n.tokens[key]}]` : all)); },
-        raw(text) { return Object.entries(i18n.tokens).reduce((out, [key, label]) => out.replaceAll(`[${label}]`, `{${key}}`), text); },
-        automatic(e) { return e.type === 'text' && /\{[a-z_]+\}/.test(e.text); },
-        edit(e) {
-            if (e.type !== 'text') return;
-            this.sel = e.id;
+        name(id) {
+            const [kind, key] = id.split('-');
+            const signer = signers.find((s) => String(s.id) === key);
+            return signer ? `${i18n[kind]} ${signer.name}` : i18n.fields[id] || '';
+        },
+        url(source) { return `${urls.asset}/${source}?v=${signers.find((s) => source.endsWith(`-${s.id}`))?.version || 1}`; },
+        // Sama dengan CertificateLayout::fit(): nama panjang mengecil agar tetap satu baris.
+        fitted(e) {
+            void this.fonts;
+            if (e.locked || e.id === 'paper_title') return e.size;
+            ruler.font = `${e.italic ? 'italic ' : ''}${e.bold ? 700 : 400} 200px CarlitoPDF, Carlito, Calibri, sans-serif`;
+            const width = (ruler.measureText(this.text(e)).width / 200) * e.size * PT * (e.font === 'times' ? 1.1 : 1);
+            return width > e.w * 0.985 ? Math.max(6, Math.round(((e.size * e.w * 0.985) / width) * 10) / 10) : e.size;
+        },
+        box(e) {
+            const s = this.scale;
+            if (!e.visible || (e.type === 'text' && !this.text(e) && e.locked)) return 'display:none';
+            const base = `left:${e.x * s}px;width:${e.w * s}px;`;
+            if (e.type === 'image') return `${base}top:${e.y * s}px;height:${e.h * s}px;opacity:${e.opacity ?? 1};`;
+            const size = this.fitted(e);
+            return `${base}top:${(e.y + (e.size - size) * PT * 0.95) * s}px;font-family:${e.font === 'times' ? "'Times New Roman',Tinos,serif" : 'CarlitoPDF,Carlito,Calibri,sans-serif'};font-size:${size * PT * s}px;line-height:1.2;`
+                + `font-weight:${e.bold ? 700 : 400};font-style:${e.italic ? 'italic' : 'normal'};text-align:${e.align};letter-spacing:${e.spacing * s}px;color:${e.color};min-height:${size * PT * 1.2 * s}px;`;
+        },
+        frame(inset, thick) { return this.layout.template ? 'display:none' : `inset:${inset * this.scale}px;border:${Math.max(1, thick * this.scale)}px solid #0A4527;`; },
+
+        // ---------------------------------------------------------- menaruh isian, tanda tangan, stempel
+        find(id) { return this.items().find((e) => e.id === id); },
+        on(id) { return Boolean(this.find(id)?.visible); },
+        toggle(id) {
+            const e = this.find(id);
+            if (e?.visible) { this.hide(id); return; }
             this.remember();
-            this.draft = this.human(e.text);
-            this.editing = e.id;
-            this.$nextTick(() => { const box = this.$refs.editor; if (!box) return; box.focus(); box.select(); this.grow(box); });
+            if (e) e.visible = true; else this.add(id);
+            this.sel = id;
+            this.$refs.paper.focus({ preventScroll: true });
         },
-        grow(box) { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; },
-        finishEdit() {
-            const e = this.items().find((i) => i.id === this.editing);
-            if (e) {
-                const text = this.raw(this.draft).trim();
-                if (text) e.text = text; else this.layout.elements = this.items().filter((i) => i !== e);
-                if (this.past.length && this.past.at(-1) === this.snapshot()) this.past.pop();
+        hide(id) {
+            if (id === 'name') { this.sel = id; window.asicApi.showToast(i18n.name_required, 'info'); return; }
+            this.remember();
+            this.find(id).visible = false;
+            if (this.sel === id) this.sel = null;
+        },
+        add(id) {
+            const { w: W, h: H } = this.sheet();
+            const [kind, key] = id.split('-');
+            if (!key) {
+                const [y, size, extra] = { name: [0.4, 30, { bold: true }], role: [0.5, 16, {}], paper_title: [0.56, 14, { italic: true }], number: [0.92, 10, {}], issued_date: [0.66, 13, {}] }[id];
+                this.layout.elements.push({ id, type: 'text', text: `{${id}}`, x: round(W * 0.12), y: round(H * y), w: round(W * 0.76), size, align: 'center', bold: false, italic: false, spacing: 0, color: '#17261D', font: 'carlito', visible: true, ...extra });
+                return;
             }
-            this.editing = null;
+            const mate = this.find(`signature-${key}`);
+            if (kind === 'stamp') {
+                const at = mate?.visible ? { x: mate.x - 13, y: mate.y + mate.h / 2 - 14 } : this.spot(28, 28);
+                const e = { id, type: 'image', source: id, x: round(Math.max(0, at.x)), y: round(at.y), w: 28, h: 28, opacity: 0.85, visible: true };
+                const i = mate ? this.items().indexOf(mate) : this.items().length;
+                this.layout.elements.splice(i, 0, e); // stempel di belakang tanda tangannya
+                return;
+            }
+            this.layout.elements.push({ id, type: 'image', source: id, ...this.spot(45, 22), w: 45, h: 22, opacity: 1, visible: true });
         },
-        name(e) { return e.label || (e.type === 'text' ? this.human(e.text).slice(0, 34) : i18n.kinds[e.type]); },
-
-        // ---------------------------------------------------------- tampilan
-        url(source) { return `${urls.asset}/${source}?v=${this.version}`; },
-        box(e, s = this.scale) {
-            if (!e.visible) return 'display:none';
-            const base = `left:${e.x * s}px;top:${e.y * s}px;width:${e.w * s}px;`;
-            if (e.type === 'shape') return `${base}height:${e.h * s}px;opacity:${e.opacity ?? 1};background:${e.color};border-radius:${e.shape === 'circle' ? '50%' : 0};`;
-            if (e.type === 'image') return `${base}height:${e.h * s}px;opacity:${e.opacity ?? 1};`;
-            return `${base}font-family:${e.font === 'times' ? "'Times New Roman',Tinos,serif" : 'CarlitoPDF,Carlito,Calibri,sans-serif'};font-size:${e.size * PT * s}px;line-height:1.2;`
-                + `font-weight:${e.bold ? 700 : 400};font-style:${e.italic ? 'italic' : 'normal'};text-align:${e.align};letter-spacing:${e.spacing * s}px;color:${e.color};min-height:${e.size * PT * 1.2 * s}px;`;
-        },
-        frame(gap, thick, layout = this.layout, s = this.scale) {
-            if (layout.frame.style === 'none' || (gap && layout.frame.style !== 'double')) return 'display:none';
-            return `inset:${(layout.frame.inset + gap) * s}px;border:${Math.max(s < 1 ? 0.6 : 1, thick * s)}px solid ${layout.frame.color};`;
-        },
-
-        // ---------------------------------------------------------- menambah
-        newId() { return Math.random().toString(36).slice(2, 10); },
-        push(e) { this.remember(); this.layout.elements.push(e); this.sel = e.id; this.$refs.paper.focus({ preventScroll: true }); return e; },
-        // Letakkan di tempat yang masih kosong supaya tidak menutupi tulisan lain.
+        // Tempat kosong di bagian bawah lembar, dari tengah ke samping.
         spot(w, h) {
-            const taken = this.items().filter((e) => e.visible && !(e.type === 'shape' && e.w * e.h > W * H * 0.6)).map((e) => ({ x: e.x, y: e.y, r: e.x + e.w, b: e.y + this.heightOf(e) }));
-            for (let y = 18; y < H - h - 12; y += 4) {
-                for (const x of [(W - w) / 2, 18, W - w - 18]) {
-                    if (!taken.some((t) => x < t.r && x + w > t.x && y < t.b && y + h > t.y)) return { x: round(x), y: round(y) };
+            const { w: W, h: H } = this.sheet();
+            const taken = this.items().filter((e) => e.type === 'image' && e.visible && !e.locked);
+            for (const y of [0.72, 0.58, 0.84]) {
+                for (const x of [0.5, 0.22, 0.78, 0.36, 0.64]) {
+                    const at = { x: round(W * x - w / 2), y: round(Math.min(H - h - 4, H * y)) };
+                    if (!taken.some((e) => at.x < e.x + e.w && at.x + w > e.x && at.y < e.y + e.h && at.y + h > e.y)) return at;
                 }
             }
-            return { x: round((W - w) / 2), y: 95 };
+            return { x: round(W / 2 - w / 2), y: round(H * 0.72) };
         },
-        addText(kind = 'body', text = null) {
-            const style = { heading: { size: 30, bold: true }, subheading: { size: 18, bold: true }, body: { size: 13, bold: false } }[kind];
-            const w = kind === 'heading' ? 180 : 120;
-            const e = this.push({ id: this.newId(), type: 'text', label: '', text: text || i18n.sample_text[kind], ...this.spot(w, style.size * 0.45), w, align: 'center', italic: false, spacing: 0, color: '#17261D', font: 'carlito', visible: true, ...style });
-            if (!text) this.$nextTick(() => this.edit(e));
-        },
-        addToken(token) { this.addText('body', `{${token}}`); },
-        addBuiltIn(source) {
-            const hidden = this.items().find((e) => e.source === source);
-            if (hidden) { this.remember(); hidden.visible = true; this.sel = hidden.id; return; }
-            this.push({ id: this.newId(), type: 'image', label: i18n.sources[source], source, ...this.spot(40, 28), w: 40, h: 28, opacity: 1, visible: true });
-        },
-        addShape(shape) {
-            const size = { rect: [70, 24], line: [90, 0.8], circle: [30, 30] }[shape];
-            this.push({ id: this.newId(), type: 'shape', shape: shape === 'circle' ? 'circle' : 'rect', label: i18n.shapes[shape], ...this.spot(size[0], size[1]), w: size[0], h: size[1], color: '#0A4527', opacity: 1, visible: true });
-            this.order(-99); // bentuk di belakang tulisan
-        },
-        async upload(file, target = 'image') {
-            if (!file) return;
-            const cropped = target === 'background'
-                ? await window.asicCrop(file, { aspect: W / H, width: 2400, title: i18n.background })
-                : await window.asicCrop(file, { free: true, width: 1600, title: i18n.add_image });
-            if (!cropped) return;
-            this.uploading = true;
-            const data = new FormData();
-            data.append('image', cropped);
-            const r = await window.asicApi.upload(urls.upload, data);
-            this.uploading = false;
-            if (!r.ok) { window.asicApi.showToast(r.errors?.image?.[0] || r.error || i18n.upload_failed, 'error'); return; }
-            const { source, ratio } = r.data.data;
-            if (target === 'background') { this.remember(); this.layout.background = source; return; }
-            const w = Math.min(70, 42 * ratio);
-            this.push({ id: this.newId(), type: 'image', label: file.name.replace(/\.[^.]+$/, '').slice(0, 40), source, ...this.spot(w, w / ratio), w: round(w), h: round(w / ratio), opacity: 1, visible: true });
-        },
-        drop(event) { this.dropping = false; const file = [...event.dataTransfer.files].find((f) => /^image\//.test(f.type)); if (file) this.upload(file); },
-
-        // ---------------------------------------------------------- mengubah
-        order(delta) {
-            const list = this.layout.elements;
-            const i = list.findIndex((e) => e.id === this.sel);
-            const j = Math.max(0, Math.min(list.length - 1, i + delta));
-            if (i < 0 || i === j) return;
-            if (Math.abs(delta) < 90) this.remember();
-            list.splice(j, 0, ...list.splice(i, 1));
-        },
-        resize(step) { const e = this.current; if (e) this.set('size', Math.max(6, Math.min(90, e.size + step))); },
-        cycleAlign() { const list = ['left', 'center', 'right']; this.set('align', list[(list.indexOf(this.current.align) + 1) % 3]); },
-        duplicate() {
-            if (!this.current) return;
-            this.push({ ...clone(this.current), id: this.newId(), x: round(this.current.x + 5), y: round(this.current.y + 5) });
-        },
-        remove() {
-            if (!this.current) return;
+        remove() { if (this.current) this.hide(this.sel); },
+        grow(step) {
+            const e = this.current;
+            if (!e) return;
+            if (e.type === 'text') { this.set('size', Math.max(6, Math.min(90, e.size + step))); return; }
             this.remember();
-            this.layout.elements = this.items().filter((e) => e.id !== this.sel);
-            this.sel = null;
+            const k = Math.max(6, e.w * (step > 0 ? 1.1 : 1 / 1.1)) / e.w;
+            Object.assign(e, { x: round(e.x - (e.w * k - e.w) / 2), y: round(e.y - (e.h * k - e.h) / 2), w: round(e.w * k), h: round(e.h * k) });
         },
-        applyDesign(design) { this.remember(); this.layout = clone(design.layout); this.sel = null; this.editing = null; },
+        cycleAlign() { const list = ['left', 'center', 'right']; this.set('align', list[(list.indexOf(this.current.align) + 1) % 3]); },
+        front() {
+            const list = this.layout.elements;
+            const i = list.indexOf(this.current);
+            if (i < 0) return;
+            this.remember();
+            const [e] = list.splice(i, 1);
+            if (i === list.length) list.splice(list.filter((x) => x.locked).length, 0, e); else list.push(e);
+        },
+
+        // ---------------------------------------------------------- template
+        async upload(file) {
+            if (!file) return;
+            if (!['application/pdf', 'image/png', 'image/jpeg'].includes(file.type)) { window.asicApi.showToast(i18n.wrong_type, 'error'); return; }
+            this.uploading = true;
+            try {
+                const data = new FormData();
+                data.append('template', await templateImage(file));
+                const r = await window.asicApi.upload(urls.upload, data);
+                if (r.ok) this.useTemplate(r.data.data); else window.asicApi.showToast(r.errors?.template?.[0] || r.error || i18n.upload_failed, 'error');
+            } catch { window.asicApi.showToast(i18n.upload_failed, 'error'); }
+            this.uploading = false;
+        },
+        // Letak isian ikut menyesuaikan bila ukuran lembar berubah. Dari desain bawaan hanya nama, tanda tangan, dan stempel yang dibawa.
+        useTemplate({ template, width, height }) {
+            this.remember();
+            const fresh = !this.layout.template;
+            const [kx, ky] = [width / this.layout.width, height / this.layout.height];
+            const elements = clone(this.items()).filter((e) => !e.locked && (!fresh || e.id === 'name' || e.type === 'image')).map((e) => {
+                const at = { x: round(e.x * kx), y: round(e.y * ky) };
+                return e.type === 'text' ? { ...e, ...at, w: round(e.w * kx), text: `{${e.id}}` } : { ...e, ...at };
+            });
+            this.layout = { ...this.layout, template, width, height, elements };
+            this.sel = 'name';
+            window.asicApi.showToast(i18n.template_ready, 'success');
+        },
+        useBuiltIn() { this.remember(); this.layout = clone(original); this.sel = null; },
+        drop(event) { this.dropping = false; this.upload(event.dataTransfer.files[0]); },
 
         // ---------------------------------------------------------- simpan dan lihat
         async save() {
-            if (this.editing) this.finishEdit();
             if (this.saving || !this.dirty) return;
             this.saving = true;
             const r = await window.asicApi.put(urls.save, { layout: this.layout });
@@ -153,7 +162,6 @@ export default function certificateStudio({ layout, original, samples, urls, i18
             window.asicApi.showToast(r.data.message, 'success');
         },
         async preview() {
-            if (this.editing) this.finishEdit();
             this.previewing = true;
             const r = await window.asicApi.post(urls.draft, { layout: this.layout, listener: this.sample === 'listener' });
             this.previewing = false;

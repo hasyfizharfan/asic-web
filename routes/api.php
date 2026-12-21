@@ -382,6 +382,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/digital-signatures', [DigitalSignatureController::class, 'store'])
         ->middleware('permission:manage_digital_signatures')
         ->name('api.digital-signatures.store');
+    Route::get('/digital-signatures/{id}/files/{file_type}', [DigitalSignatureController::class, 'signerFile'])->whereNumber('id')->whereIn('file_type', ['ttd', 'stempel'])
+        ->middleware('permission:manage_digital_signatures,view_only')->name('api.digital-signatures.signer-files');
+    Route::post('/digital-signatures/signers/{id?}', [DigitalSignatureController::class, 'saveSigner'])->whereNumber('id')
+        ->middleware('permission:manage_digital_signatures')->name('api.digital-signatures.save-signer');
+    Route::delete('/digital-signatures/{id}', [DigitalSignatureController::class, 'destroy'])->whereNumber('id')
+        ->middleware('permission:manage_digital_signatures')->name('api.digital-signatures.destroy');
 
     // -----------------------------------------------------------------
     // REVISI 7: HAK AKSES EKSKLUSIF TIM ABSTRAK (SELEKSI & REVIEW)

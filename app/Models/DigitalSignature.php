@@ -53,6 +53,8 @@ class DigitalSignature extends Model
      */
     protected $fillable = [
         'id_role',
+        'nama',
+        'jabatan',
         'file_ttd',
         'file_stempel',
         'tanggal_upload',
@@ -78,6 +80,22 @@ class DigitalSignature extends Model
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'id_role', 'id_role');
+    }
+
+    /** Nama penanda tangan: yang diisi sendiri, nama pejabat di config, atau nama perannya. */
+    public function getSignerNameAttribute(): string
+    {
+        return $this->nama ?: (config('asic.signers.'.$this->signerKey().'.name') ?: (string) $this->role?->nama_role);
+    }
+
+    public function getSignerTitleAttribute(): string
+    {
+        return $this->jabatan ?: (config('asic.signers.'.$this->signerKey().'.title') ?: '');
+    }
+
+    private function signerKey(): string
+    {
+        return [Role::ROLE_ADMIN => 'chair', Role::ROLE_BENDAHARA => 'treasurer'][$this->role?->nama_role] ?? 'none';
     }
 
     /**

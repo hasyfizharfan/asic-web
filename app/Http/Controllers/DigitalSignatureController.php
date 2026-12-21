@@ -5,13 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreDigitalSignatureRequest;
 use App\Models\DigitalSignature;
 use App\Models\Role;
+use App\Support\Audit;
+use App\Support\CertificateLayout;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
 class DigitalSignatureController extends Controller
 {
+    /** Peran yang tanda tangannya tercetak di surat resmi. */
+    private const LETTER_ROLES = ['chair' => Role::ROLE_ADMIN, 'treasurer' => Role::ROLE_BENDAHARA];
+
     /**
      * Menampilkan daftar tanda tangan dan stempel digital per peran.
      */
@@ -45,6 +51,7 @@ class DigitalSignatureController extends Controller
         return response()->json([
             'success' => true,
             'data' => $signatures,
+            'cards' => self::cards(),
         ], Response::HTTP_OK);
     }
 
@@ -205,20 +212,8 @@ class DigitalSignatureController extends Controller
         }
 
         $existing = DigitalSignature::where('id_role', $targetRoleId)->first();
-        if ($existing) {
-            if ($existing->file_ttd) {
-                $existing->privateFilePath('file_ttd');
-                Storage::disk('public')->delete($existing->file_ttd);
-                Storage::disk('local')->delete($existing->file_ttd);
-            }
-            if ($existing->file_stempel) {
-                $existing->privateFilePath('file_stempel');
-            }
-            if ($existing->file_stempel && $stempelPath) {
-                Storage::disk('public')->delete($existing->file_stempel);
-                Storage::disk('local')->delete($existing->file_stempel);
-            }
-        }
+        $old = $existing ? [$existing->file_ttd, $stempelPath ? $existing->file_stempel : null] : [];
+        $existing?->privateFilePath('file_stempel');
 
         $signature = DigitalSignature::updateOrCreate(
             ['id_role' => $targetRoleId],
@@ -228,6 +223,7 @@ class DigitalSignatureController extends Controller
                 'tanggal_upload' => now(),
             ]
         );
+        $this->deleteUnused($old);
 
         return response()->json([
             'success' => true,
@@ -236,5 +232,93 @@ class DigitalSignatureController extends Controller
             'ttd_url' => $signature->ttd_url,
             'stempel_url' => $signature->stempel_url,
         ], Response::HTTP_OK);
+    }
+
+    /** Gambar berdasarkan baris tanda tangan (juga untuk penanda tangan tanpa peran). */
+    public function signerFile(int $id, string $file_type): Response
+    {
+        $path = DigitalSignature::findOrFail($id)->privateFilePath($file_type === 'ttd' ? 'file_ttd' : 'file_stempel');
+        abort_unless($path, Response::HTTP_NOT_FOUND);
+        $disk = Storage::disk('local');
+
+        return $disk->response($path, basename($path), ['Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'"]);
+    }
+
+    /** Tambah ($id kosong) atau ubah penanda tangan. Khusus Admin; peran lain hanya boleh mengubah miliknya. */
+    public function saveSigner(Request $request, ?int $id = null): JsonResponse
+    {
+        $signature = $id ? DigitalSignature::findOrFail($id) : new DigitalSignature;
+        $actor = $request->user();
+        abort_unless($actor?->role?->nama_role === Role::ROLE_ADMIN || ($signature->id_role && $actor?->id_role === $signature->id_role), Response::HTTP_FORBIDDEN);
+        $data = $request->validate([
+            'nama' => [$signature->id_role ? 'nullable' : 'required', 'string', 'max:150'], 'jabatan' => ['nullable', 'string', 'max:150'],
+            'file_ttd' => [$id ? 'nullable' : 'required', 'file', 'mimes:png,jpg,jpeg', 'max:2048'], 'file_stempel' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],
+        ], [], ['nama' => __('asic-admin.signatures_page.name'), 'file_ttd' => __('asic-admin.signatures_page.signature'), 'file_stempel' => __('asic-admin.signatures_page.stamp')]);
+
+        $old = [];
+        foreach (['file_ttd' => 'signatures/ttd', 'file_stempel' => 'signatures/stempel'] as $field => $folder) {
+            if ($request->hasFile($field)) {
+                $old[] = $signature->{$field};
+                $signature->{$field} = $request->file($field)->store($folder, 'local');
+            }
+        }
+        if (! $signature->id_role) {
+            $signature->fill(['nama' => strip_tags($data['nama']), 'jabatan' => strip_tags((string) ($data['jabatan'] ?? '')) ?: null]);
+        }
+        $signature->tanggal_upload = now();
+        $signature->save();
+        $this->deleteUnused($old);
+        Audit::log('digital_signature.saved', 'digital_signature', $signature->id_signature);
+
+        return response()->json(['success' => true, 'message' => __('asic-admin.signatures_page.saved'), 'cards' => self::cards()], $id ? Response::HTTP_OK : Response::HTTP_CREATED);
+    }
+
+    /** Hapus penanda tangan tambahan. Milik Ketua dan Bendahara dipakai di surat resmi, jadi hanya bisa diganti. */
+    public function destroy(Request $request, int $id): JsonResponse
+    {
+        abort_unless($request->user()?->role?->nama_role === Role::ROLE_ADMIN, Response::HTTP_FORBIDDEN);
+        $signature = DigitalSignature::with('role')->findOrFail($id);
+        if (in_array($signature->role?->nama_role, self::LETTER_ROLES, true) || CertificateLayout::uses($id)) {
+            return response()->json(['success' => false, 'message' => __('asic-admin.signatures_page.in_use')], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $files = [$signature->file_ttd, $signature->file_stempel];
+        $signature->delete();
+        $this->deleteUnused($files);
+        Audit::log('digital_signature.deleted', 'digital_signature', $id);
+
+        return response()->json(['success' => true, 'message' => __('asic-admin.signatures_page.deleted'), 'cards' => self::cards()]);
+    }
+
+    /**
+     * Daftar untuk halaman Tanda tangan digital: Ketua dan Bendahara selalu ada, lalu penanda tangan lain.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function cards(): array
+    {
+        $rows = DigitalSignature::with('role')->orderBy('id_signature')->get();
+        $file = fn (?DigitalSignature $s, string $type) => $s?->{$type === 'ttd' ? 'file_ttd' : 'file_stempel'} ? route('api.digital-signatures.signer-files', ['id' => $s->id_signature, 'file_type' => $type]).'?v='.$s->tanggal_upload?->timestamp : null;
+        $card = fn (?DigitalSignature $s, ?Role $role) => [
+            'key' => $s ? 's'.$s->id_signature : 'r'.$role?->id_role, 'id' => $s?->id_signature, 'id_role' => $role?->id_role,
+            'name' => ($s ?? (new DigitalSignature)->setRelation('role', $role))->signer_name, 'title' => ($s ?? (new DigitalSignature)->setRelation('role', $role))->signer_title,
+            'letters' => array_search($role?->nama_role, self::LETTER_ROLES, true) ?: null, 'signature' => $file($s, 'ttd'), 'stamp' => $file($s, 'stempel'),
+        ];
+        $letters = Role::whereIn('nama_role', self::LETTER_ROLES)->get()->sortBy(fn (Role $r) => array_search($r->nama_role, array_values(self::LETTER_ROLES), true));
+
+        return [
+            ...$letters->map(fn (Role $role) => $card($rows->firstWhere('id_role', $role->id_role), $role))->values()->all(),
+            ...$rows->reject(fn (DigitalSignature $s) => $s->id_role && $letters->contains('id_role', $s->id_role))->map(fn (DigitalSignature $s) => $card($s, $s->role))->values()->all(),
+        ];
+    }
+
+    /** Berkas lama dihapus hanya bila tidak dipakai baris lain (Ketua dan Bendahara bisa memakai stempel yang sama). */
+    private function deleteUnused(array $paths): void
+    {
+        foreach (array_filter($paths) as $path) {
+            if (! DigitalSignature::where('file_ttd', $path)->orWhere('file_stempel', $path)->exists()) {
+                Storage::disk('local')->delete($path);
+                Storage::disk('public')->delete($path);
+            }
+        }
     }
 }

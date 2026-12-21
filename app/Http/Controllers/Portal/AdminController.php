@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DigitalSignatureController;
 use App\Http\Controllers\DocumentTemplateController;
 use App\Models\AbstractReview;
 use App\Models\Registration;
@@ -76,7 +77,7 @@ class AdminController extends Controller
     {
         return view('admin.signatures', [
             'canManageSignatures' => app(PermissionMatrix::class)->allows($request->user(), 'manage_digital_signatures'),
-            'signatureRoles' => Role::query()->orderBy('id_role')->get(['id_role', 'nama_role']),
+            'signers' => DigitalSignatureController::cards(),
         ]);
     }
 
@@ -89,6 +90,7 @@ class AdminController extends Controller
             'layout' => CertificateLayout::current(),
             'original' => CertificateLayout::default(),
             'samples' => ['presenter' => CertificateLayout::values($context), 'listener' => CertificateLayout::values(['participation_type' => 'Listener', 'is_presenter' => false] + $context)],
+            'signers' => CertificateLayout::signers(),
             'urls' => ['save' => '/api/certificate-layout', 'draft' => '/api/certificate-layout/draft', 'upload' => '/api/certificate-layout/assets', 'asset' => '/api/certificate-layout/assets'],
         ]);
     }
