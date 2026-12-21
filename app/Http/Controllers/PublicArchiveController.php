@@ -4,8 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Event;
 use App\Services\ArchiveService;
+use App\Services\PublicContent;
+use App\Support\InfoContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,7 +18,14 @@ use Symfony\Component\HttpFoundation\Response;
 /** KF-29: arsip publik edisi seminar berstatus Arsip (tanpa data pribadi). */
 class PublicArchiveController extends Controller
 {
-    public function __construct(private readonly ArchiveService $archive) {}
+    public function __construct(private readonly ArchiveService $archive, private readonly PublicContent $content) {}
+
+    /** Publikasi edisi sebelumnya (Konten > Publikasi ASIC sebelumnya), dikelompokkan per nama edisi. */
+    private function publications(): Collection
+    {
+        return $this->content->blocks($this->content->activeEvent(), ['past_publication'])->toBase()
+            ->groupBy(fn ($b) => trim(Str::before((string) $b->judul_id, ':')));
+    }
 
     private function filters(Request $request): array
     {
@@ -49,7 +61,10 @@ class PublicArchiveController extends Controller
     {
         [$q, $year] = $this->filters($request);
 
-        return view('public.archive', ['events' => $this->archive->paginate($q, $year), 'years' => $this->archive->years(), 'q' => $q, 'year' => $year, 'archive' => $this->archive]);
+        $events = $this->archive->paginate($q, $year);
+        $covers = collect($events->items())->mapWithKeys(fn (Event $e) => [$e->nama_event => ($p = $this->content->photos($e)->first()) ? Storage::disk('public')->url($p->file_path) : null])->filter()->all();
+
+        return view('public.info.archive', ['events' => $events, 'years' => $this->archive->years(), 'q' => $q, 'year' => $year, 'covers' => $covers, 'publications' => $this->publications()]);
     }
 
     public function detailPage(int $id_event): View
@@ -57,6 +72,10 @@ class PublicArchiveController extends Controller
         $event = Event::where('status_event', 'Arsip')->find($id_event);
         abort_unless($event, Response::HTTP_NOT_FOUND);
 
-        return view('public.archive-detail', ['detail' => $this->archive->detail($event)]);
+        return view('public.info.archive-detail', [
+            'detail' => $this->archive->detail($event),
+            'publications' => $this->publications()->get($event->nama_event, collect()),
+            'curated' => isset(InfoContent::PAST_SPEAKERS[$event->nama_event]),
+        ]);
     }
 }

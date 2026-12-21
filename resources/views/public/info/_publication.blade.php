@@ -1,0 +1,2 @@
+@php $label = trim(\Illuminate\Support\Str::after((string) $item->localized('judul'), ':')); @endphp
+<li class="flex gap-2.5"><span class="material-symbols-outlined mt-px text-[20px] text-[#0F6238]" aria-hidden="true">menu_book</span>@if($item->tautan)<a href="{{ $item->tautan }}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#0A4527] underline underline-offset-4 hover:no-underline">{{ $label }}</a>@else<span>{{ $label }}</span>@endif</li>

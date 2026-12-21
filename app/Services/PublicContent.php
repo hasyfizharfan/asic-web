@@ -83,6 +83,32 @@ class PublicContent
             ->orderBy('urutan')->orderBy('id_photo')->get() : new Collection;
     }
 
+    /**
+     * Foto galeri per edisi: edisi sebelumnya (Arsip) lebih dulu, lalu foto event aktif yang keterangannya tidak menyebut edisi tersebut.
+     *
+     * @return \Illuminate\Support\Collection<string, \Illuminate\Support\Collection<int, EventPhoto>>
+     */
+    public function photosByEdition(?Event $event): \Illuminate\Support\Collection
+    {
+        $groups = collect();
+        foreach (Event::query()->where('status_event', 'Arsip')->orderByDesc('tanggal_mulai')->get() as $past) {
+            if (($photos = $this->photos($past))->isNotEmpty()) {
+                $groups[$past->nama_event] = $photos->toBase();
+            }
+        }
+        $own = $this->photos($event)->reject(fn (EventPhoto $p) => $groups->keys()->contains(fn ($name) => str_contains((string) $p->caption_id, $name)));
+
+        return $own->isNotEmpty() ? collect([$event->nama_event => $own->values()->toBase()])->merge($groups) : $groups;
+    }
+
+    /** Tanggal penting terdekat yang belum lewat untuk satu tahapan (dicari dari label Indonesia); null bila tidak ada. */
+    public function nextDate(?Event $event, string $label): ?ImportantDate
+    {
+        $match = $this->importantDates($event)->filter(fn (ImportantDate $d) => str_contains(mb_strtolower((string) $d->label_id), mb_strtolower($label)));
+
+        return $match->first(fn (ImportantDate $d) => ($d->tanggal_selesai ?? $d->tanggal_mulai)->endOfDay()->isFuture());
+    }
+
     public function sponsors(?Event $event): Collection
     {
         return $event && Schema::hasTable('event_sponsor') ? EventSponsor::query()->where('id_event', $event->id_event)->where('status', 'Dipublikasikan')
@@ -111,12 +137,12 @@ class PublicContent
 
         return [
             'venue' => $has(['accommodation', 'pickup']) || (bool) $event?->lokasi,
-            'guidelines' => $has(['presentation_oral', 'presentation_poster']),
+            'guidelines' => $has(['presentation_oral', 'presentation_poster', 'guide_detail']),
             'faq' => $this->faqs($event)->isNotEmpty(),
             'contact' => $this->contacts($event)->isNotEmpty() || $this->channels($event)->isNotEmpty(),
             'sponsorship' => $this->packages($event)->isNotEmpty() || $this->sponsors($event)->isNotEmpty() || $has(['sponsorship_intro', 'exhibition_intro']),
             'travel' => $has(['visa', 'travel']),
-            'gallery' => $this->photos($event)->isNotEmpty(),
+            'gallery' => $this->photosByEdition($event)->isNotEmpty(),
         ] + collect(LegalDocument::TYPES)->mapWithKeys(fn ($jenis) => [$jenis => in_array($jenis, $published, true)])->all();
     }
 }

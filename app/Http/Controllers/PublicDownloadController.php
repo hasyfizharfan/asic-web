@@ -54,6 +54,15 @@ class PublicDownloadController extends Controller
         $event = $this->content->activeEvent();
         $items = $event ? $this->query($event->id_event)->get() : collect();
 
-        return view('public.downloads', ['event' => $event, 'groups' => $items->groupBy('jenis_dokumen')]);
+        $order = array_flip(['Abstrak', 'Panduan', 'Presentasi', 'Artikel']);
+
+        return view('public.info.downloads', [
+            'groups' => $items->sortBy(fn ($t) => $order[$t->jenis_dokumen] ?? 9)->groupBy('jenis_dokumen'),
+            'dates' => [
+                'Abstrak' => $this->content->nextDate($event, 'Pengiriman abstrak'),
+                'Presentasi' => $this->content->nextDate($event, 'Batas kirim PPT'),
+                'Artikel' => $this->content->nextDate($event, 'Pengiriman makalah'),
+            ],
+        ]);
     }
 }

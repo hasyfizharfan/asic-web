@@ -44,10 +44,8 @@
                         <h4 class="mb-4 text-xs font-bold uppercase tracking-wider text-white">{{ __('asic-public.nav.information') }}</h4>
                         <ul class="space-y-2.5 text-sm">
                             <li><a href="{{ route('portal.landing') }}" class="hover:text-white">{{ __('asic-public.nav.home') }}</a></li>
-                            <li><a href="{{ route('public.downloads') }}" class="hover:text-white">{{ __('asic-documents.public.title') }}</a></li>
-                            <li><a href="{{ route('public.archive') }}" class="hover:text-white">{{ __('asic-documents.archive.title') }}</a></li>
-                            @foreach(($publicPages ?? []) as $name => $available)
-                                @if($available && ! in_array($name, ['terms', 'privacy', 'ethics'], true))<li><a href="{{ route('public.'.$name) }}" class="hover:text-white">{{ __('asic-public.nav.'.$name) }}</a></li>@endif
+                            @foreach(['downloads', 'guidelines', 'faq', 'venue', 'travel', 'archive', 'gallery', 'sponsorship', 'contact'] as $name)
+                                @if(in_array($name, ['downloads', 'archive'], true) || ($publicPages[$name] ?? false))<li><a href="{{ route('public.'.$name) }}" class="hover:text-white">{{ __('asic-info.nav.'.$name) }}</a></li>@endif
                             @endforeach
                         </ul>
                     </div>
@@ -55,7 +53,7 @@
                         <h4 class="mb-4 text-xs font-bold uppercase tracking-wider text-white">{{ __('asic-public.nav.legal') }}</h4>
                         <ul class="space-y-2.5 text-sm">
                             @foreach(['terms', 'privacy', 'ethics'] as $name)
-                                @if(($publicPages[$name] ?? false))<li><a href="{{ route('public.'.$name) }}" class="hover:text-white">{{ __('asic-public.nav.'.$name) }}</a></li>@endif
+                                @if(($publicPages[$name] ?? false))<li><a href="{{ route('public.'.$name) }}" class="hover:text-white">{{ __('asic-info.nav.'.$name) }}</a></li>@endif
                             @endforeach
                         </ul>
                         @if(config('asic.contact_email'))
