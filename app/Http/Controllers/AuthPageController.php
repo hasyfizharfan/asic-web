@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Role;
+use App\Services\PasswordResetTokens;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -63,11 +64,32 @@ class AuthPageController extends Controller
         return view('auth.participant-register', ['asic' => $this->asicDetails()]);
     }
 
-    public function passwordReset(string $token): View
+    /** Lupa kata sandi. ?portal= menentukan halaman masuk tujuan tombol kembali. */
+    public function passwordForgot(): View
     {
+        $portal = (string) request()->query('portal', 'participant');
+
+        return view('auth.password-forgot', [
+            'email' => (string) request()->string('email')->limit(150, ''),
+            'loginUrl' => route('auth.'.(isset(self::PORTAL_VIEWS[$portal]) ? $portal : 'participant').'.login'),
+        ]);
+    }
+
+    public static function loginUrlForRole(?string $role): string
+    {
+        return route('auth.'.([
+            Role::ROLE_SEKRETARIAT => 'secretariat', Role::ROLE_BENDAHARA => 'treasurer', Role::ROLE_TIM_ABSTRAK => 'reviewer', Role::ROLE_ADMIN => 'admin',
+        ][$role] ?? 'participant').'.login');
+    }
+
+    public function passwordReset(string $token, PasswordResetTokens $tokens): View
+    {
+        $email = (string) request()->string('email');
+
         return view('auth.password-reset', [
             'token' => $token,
-            'email' => request()->query('email', ''),
+            'email' => $email,
+            'valid' => $tokens->valid($email, $token),
             'asic' => $this->asicDetails(),
         ]);
     }

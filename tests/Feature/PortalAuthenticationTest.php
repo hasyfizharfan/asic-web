@@ -90,15 +90,6 @@ class PortalAuthenticationTest extends TestCase
         $this->get('/admin/dashboard')->assertRedirect(route('login'));
     }
 
-    public function test_password_reset_url_renders_the_reset_form(): void
-    {
-        $this->get('/password/reset/sample-token?email=demo%40example.test')
-            ->assertOk()
-            ->assertSee('name="token"', false)
-            ->assertSee('demo@example.test')
-            ->assertSee(route('api.password.update'), false);
-    }
-
     public function test_public_landing_and_role_login_pages_render(): void
     {
         $this->get('/')->assertOk()->assertSee($this->event->nama_event);

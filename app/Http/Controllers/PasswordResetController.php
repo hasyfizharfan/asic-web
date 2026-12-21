@@ -4,26 +4,24 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ForgotPasswordRequest;
 use App\Http\Requests\ResetPasswordRequest;
-use App\Mail\ResetPasswordMail;
 use App\Models\UserAccount;
+use App\Notifications\PasswordResetLink;
+use App\Services\PasswordResetTokens;
 use App\Services\SeminarRegistrar;
-use Carbon\Carbon;
+use App\Support\MailGuard;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 class PasswordResetController extends Controller
 {
-    /**
-     * Masa berlaku token reset kata sandi dalam menit (60 menit sesuai UI Card).
-     */
-    protected int $tokenExpiresMinutes = 60;
+    public function __construct(private readonly PasswordResetTokens $tokens) {}
 
     /**
      * Kontak bantuan sekretariat seminar sesuai petunjuk di UI.
@@ -85,50 +83,22 @@ class PasswordResetController extends Controller
     {
         $email = strtolower(trim($request->validated('email')));
 
-        // Pastikan akun terdaftar di tabel user_account
-        $user = UserAccount::where('email', $email)->first();
-        if (! $user) {
-            return response()->json([
-                'success' => true,
-                'message' => __('asic-api.messages.jika_alamat_email_terdaftar_instruksi_reset_kata_s'),
-            ], Response::HTTP_OK);
+        $user = UserAccount::where('email', $email)->where('status_akun', 'Aktif')->first();
+        if ($user) {
+            $link = new PasswordResetLink($this->tokens->create($user));
+            // Dikirim setelah respons: jawaban sama cepat untuk email terdaftar maupun tidak, dan gangguan server email tidak menjadi error 500.
+            dispatch(function () use ($user, $link): void {
+                try {
+                    $user->notifyNow($link->locale(MailGuard::localeForCountry($user->participant?->country)));
+                } catch (Throwable $e) {
+                    Log::error('password_reset.mail_failed', ['id_user' => $user->id_user, 'error' => $e->getMessage()]);
+                }
+            })->afterResponse();
         }
 
-        // Cek status keaktifan akun
-        if ($user->status_akun !== 'Aktif') {
-            return response()->json([
-                'success' => true,
-                'message' => __('asic-api.messages.jika_alamat_email_terdaftar_instruksi_reset_kata_s'),
-            ], Response::HTTP_OK);
-        }
+        $message = __('asic-api.messages.jika_alamat_email_terdaftar_instruksi_reset_kata_s');
 
-        // Buat token unik aman
-        $rawToken = Str::random(64);
-
-        // Simpan token yang di-hash ke tabel password_reset_tokens
-        DB::table('password_reset_tokens')->updateOrInsert(
-            ['email' => $email],
-            [
-                'token' => Hash::make($rawToken),
-                'created_at' => now(),
-            ]
-        );
-
-        $appUrl = rtrim((string) config('app.url'), '/');
-        $resetUrl = $appUrl.'/password/reset/'.urlencode($rawToken).'?email='.urlencode($email);
-        Mail::to($user->email)->send(new ResetPasswordMail($resetUrl, $this->tokenExpiresMinutes));
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => __('asic-api.messages.jika_alamat_email_terdaftar_instruksi_reset_kata_s'),
-            ], Response::HTTP_OK);
-        }
-
-        return back()->with(
-            'status',
-            'Jika alamat email terdaftar, instruksi reset kata sandi akan dikirimkan.'
-        );
+        return $request->expectsJson() ? response()->json(['success' => true, 'message' => $message]) : back()->with('status', $message);
     }
 
     /**
@@ -170,38 +140,10 @@ class PasswordResetController extends Controller
     {
         $validated = $request->validated();
         $email = strtolower(trim($validated['email']));
-        $token = $validated['token'];
 
-        // Ambil data token dari tabel password_reset_tokens
-        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
-
-        if (! $record) {
-            return $this->responseError(
-                $request,
-                'Permintaan reset kata sandi tidak valid atau telah kedaluwarsa.'
-            );
-        }
-
-        // Cek kedaluwarsa token (60 menit)
-        $tokenCreatedAt = Carbon::parse($record->created_at);
-        if ($tokenCreatedAt->addMinutes($this->tokenExpiresMinutes)->isPast()) {
-            DB::table('password_reset_tokens')->where('email', $email)->delete();
-
-            return $this->responseError(
-                $request,
-                'Tautan reset kata sandi telah kedaluwarsa (lebih dari 60 menit). Silakan ajukan permohonan baru.'
-            );
-        }
-
-        // Cek kecocokan token
-        if (! Hash::check($token, $record->token)) {
-            return $this->responseError($request, 'Token reset kata sandi tidak valid.');
-        }
-
-        // Cari user account
-        $user = UserAccount::where('email', $email)->first();
-        if (! $user) {
-            return $this->responseError($request, 'Pengguna tidak ditemukan.', Response::HTTP_NOT_FOUND);
+        $user = UserAccount::where('email', $email)->with('role')->first();
+        if (! $user || ! $this->tokens->valid($email, $validated['token'])) {
+            return $this->responseError($request, __('asic-auth.forgot.invalid_body'));
         }
 
         // Update kata sandi baru pada tabel user_account
@@ -215,16 +157,21 @@ class PasswordResetController extends Controller
         }
 
         // Hapus token yang telah berhasil digunakan
-        DB::table('password_reset_tokens')->where('email', $email)->delete();
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => __('asic-api.messages.kata_sandi_berhasil_diperbarui_silakan_masuk_mengg'),
-            ], Response::HTTP_OK);
+        $this->tokens->forget($email);
+        // Keluarkan akun dari semua perangkat lain.
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->id_user)->delete();
         }
 
-        return redirect()->route('login')->with('success', 'Kata sandi Anda berhasil diperbarui. Silakan login.');
+        $message = __('asic-api.messages.kata_sandi_berhasil_diperbarui_silakan_masuk_mengg');
+        $login = AuthPageController::loginUrlForRole($user->role?->nama_role);
+        if ($request->hasSession()) {
+            $request->session()->flash('password_reset_email', $email);
+        }
+
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $message, 'data' => ['redirect_url' => $login]])
+            : redirect()->to($login);
     }
 
     /**

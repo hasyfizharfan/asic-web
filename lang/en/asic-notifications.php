@@ -36,6 +36,13 @@ return [
         'contact' => 'Any questions? Reach the committee on WhatsApp:',
         'not_you' => 'If you did not register, please ignore this email or contact the committee.',
     ],
+    'password_reset' => [
+        'subject' => 'Reset your password - :event',
+        'intro' => 'We received a request to create a new password for the :event account registered to :email.',
+        'button' => 'Create a new password',
+        'expiry' => 'This link is valid for :minutes minutes and can be used only once.',
+        'not_you' => 'If you did not request this, you can ignore this email. Your password has not been changed.',
+    ],
     'mail' => [
         'subcopy' => 'If the ":actionText" button does not work, copy and paste the following address into your browser:',
         'copyright' => ':event Committee · Faculty of Agriculture, Universitas Andalas',

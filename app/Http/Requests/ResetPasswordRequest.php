@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class ResetPasswordRequest extends FormRequest
 {
@@ -24,8 +25,8 @@ class ResetPasswordRequest extends FormRequest
     {
         return [
             'token' => ['required', 'string'],
-            'email' => ['required', 'string', 'email', 'exists:user_account,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'email' => ['required', 'string', 'email', 'max:150'],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
         ];
     }
 
@@ -37,13 +38,14 @@ class ResetPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'token.required' => 'Token reset kata sandi tidak valid atau tidak ditemukan.',
-            'email.required' => 'Alamat email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'email.exists' => 'Alamat email tidak ditemukan dalam sistem.',
-            'password.required' => 'Kata sandi baru wajib diisi.',
-            'password.min' => 'Kata sandi minimal harus terdiri dari 8 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'token.required' => __('asic-auth.forgot.invalid_body'),
+            'password.required' => __('asic-auth.forgot.weak'),
+            'password.min' => __('asic-auth.forgot.weak'),
+            'password.mixed' => __('asic-auth.forgot.weak'),
+            'password.letters' => __('asic-auth.forgot.weak'),
+            'password.numbers' => __('asic-auth.forgot.weak'),
+            'password.symbols' => __('asic-auth.forgot.weak'),
+            'password.confirmed' => __('asic-auth.forgot.mismatch'),
         ];
     }
 }

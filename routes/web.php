@@ -47,6 +47,7 @@ Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 've
     ->whereNumber('id')->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
 Route::get('/email/code', [AuthPageController::class, 'emailCode'])->name('auth.email.code');
 Route::get('/email/verified', [AuthPageController::class, 'emailVerified'])->name('auth.email.verified');
+Route::get('/password/forgot', [AuthPageController::class, 'passwordForgot'])->name('password.request');
 Route::get('/password/reset/{token}', [AuthPageController::class, 'passwordReset'])->name('password.reset');
 
 Route::middleware('auth:sanctum')->group(function (): void {

@@ -36,6 +36,13 @@ return [
         'contact' => 'Ada pertanyaan? Hubungi panitia lewat WhatsApp:',
         'not_you' => 'Bila Anda tidak merasa mendaftar, abaikan email ini atau hubungi panitia.',
     ],
+    'password_reset' => [
+        'subject' => 'Atur ulang kata sandi - :event',
+        'intro' => 'Kami menerima permintaan untuk membuat kata sandi baru bagi akun :event dengan email :email.',
+        'button' => 'Buat kata sandi baru',
+        'expiry' => 'Tautan berlaku :minutes menit dan hanya bisa dipakai satu kali.',
+        'not_you' => 'Bila Anda tidak memintanya, abaikan email ini. Kata sandi Anda tidak berubah.',
+    ],
     'mail' => [
         'subcopy' => 'Jika tombol ":actionText" tidak dapat diklik, salin dan tempel alamat berikut ke browser Anda:',
         'copyright' => 'Panitia :event · Fakultas Pertanian, Universitas Andalas',
