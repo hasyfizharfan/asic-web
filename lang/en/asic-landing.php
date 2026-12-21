@@ -5,7 +5,7 @@ return [
     'hero_title' => 'Agrifood System International Conference',
     'hero_info' => ['dates' => 'Conference dates', 'dates_default' => '3–4 August 2027', 'field_trip' => 'Field trip', 'tba' => 'To be announced', 'venue_default' => 'Hotel Santika Premiere Padang'],
     'hero_lead' => 'Connecting research, people and possibilities for sustainable agrifood systems.',
-    'btn_register' => 'Create Account',
+    'btn_register' => 'Get Started',
     'btn_login' => 'Login',
 
     // Nav
@@ -66,7 +66,6 @@ return [
         'passed' => 'Passed',
         'program_title' => 'Program', 'day' => 'Day',
         'fee_category' => 'Category', 'fee_mode' => 'Attendance', 'fee_active' => 'Current',
-        'fee_note' => 'IDR for participants from Indonesia, USD for international participants. Proceedings publication and the field trip are optional.',
         'mode' => ['Luring' => 'Onsite', 'Daring' => 'Online'],
         'publication_title' => 'Publication outlets', 'facilities_title' => 'Participant facilities',
         'open_map' => 'Open map', 'host' => 'Host',
@@ -80,7 +79,7 @@ return [
     ],
     'dates' => [
         'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_open' => 'days until it opens', 'days_to_go' => 'days to go',
-        'last_day' => 'Last day', 'you_are_here' => 'We are here',
+        'show_all' => 'See all dates', 'show_less' => 'Show less', 'last_day' => 'Last day', 'you_are_here' => 'We are here',
     ],
     'footer' => [
         'about' => 'The international scientific conference of the Faculty of Agriculture, Universitas Andalas, bringing together researchers, practitioners and policymakers for sustainable food systems.',
@@ -95,19 +94,19 @@ return [
         'cfa_card_title' => 'Share your research at an international forum.',
         'fees_lead' => 'Choose your attendance mode and currency. Prices follow the period currently in effect.',
         'currency' => 'Currency', 'domestic' => 'Indonesia', 'international' => 'International',
-        'base_note' => 'Without publication', 'until' => 'valid until', 'with_proceedings' => 'With proceedings', 'with_journal' => 'With journal', 'period_price' => 'Price',
+        'base_note' => 'Without publication', 'until' => 'valid until', 'with_proceedings' => 'With proceedings', 'with_journal' => 'With journal', 'period_price' => ':name price',
         'card' => [
             'general' => ['General presenter', 'Lecturers, researchers and practitioners (oral or poster)'],
             'student' => ['Student presenter', 'Active undergraduate and postgraduate students (oral or poster)'],
             'presenter' => ['Presenter', 'General and student (oral or poster)'],
             'listener' => ['Non-presenter', 'Attend as a listener'],
         ],
-        'free' => 'Free', 'flat' => 'Flat rate', 'pub_extra' => 'Proceedings publication (optional)', 'journal_extra' => 'Journal publication (optional)',
+        'free' => 'Free', 'flat' => 'Flat rate', 'pub_extra' => 'Proceedings publication', 'journal_extra' => 'Journal publication',
         'past_title' => 'Previous ASIC conferences', 'past_lead' => 'Papers from the three previous conferences were published in Scopus-indexed proceedings and journals.',
         'speakers_more' => ':n more speakers to be announced.', 'alt_past' => ':name documentation', 'alt_venue' => '3rd ASIC 2024 participants at Hotel Santika Premiere Padang',
         'included' => 'What you get',
         'includes' => [
-            'Luring' => ['Participant or presenter certificate', 'Seminar kit, speaker materials and conference book', 'Two lunches and four coffee breaks', 'Full access to plenary and parallel sessions'],
+            'Luring' => ['Participant or presenter certificate', 'Seminar kit and conference book', '2 lunches, 4 coffee breaks', 'All plenary and parallel sessions'],
             'Daring' => ['E-certificate', 'E-conference book', 'Online access to plenary and parallel sessions'],
         ],
         'fieldtrip_title' => 'Explore West Sumatra', 'fieldtrip_desc' => 'An optional field visit for onsite participants. The schedule and destination will be announced.',

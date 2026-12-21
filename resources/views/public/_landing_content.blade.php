@@ -1,6 +1,6 @@
 {{-- Bagian bawah landing berbasis konten panitia: setiap bagian hanya muncul bila ada data terpublikasi. --}}
 @if($faqs->isNotEmpty() || $contacts->isNotEmpty() || $channels->isNotEmpty())
-<section id="faq" class="bg-white px-6 py-20 text-[#182820] lg:px-16">
+<section id="faq" class="bg-white px-6 py-14 text-[#182820] lg:px-16">
     <div class="mx-auto grid max-w-6xl gap-10 md:grid-cols-2">
         @if($faqs->isNotEmpty())
             <div>
@@ -33,7 +33,7 @@
 @endif
 
 @if($photos->isNotEmpty())
-<section class="bg-[#F7FAF8] px-6 py-20 lg:px-16">
+<section class="bg-[#F7FAF8] px-6 py-14 lg:px-16">
     <div class="mx-auto max-w-6xl">
         <h2 class="font-poppins text-3xl font-semibold text-[#182820]">{{ __('asic-public.gallery') }}</h2>
         <div class="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3">

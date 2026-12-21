@@ -5,7 +5,7 @@ return [
     'hero_title' => 'Agrifood System International Conference',
     'hero_info' => ['dates' => 'Tanggal konferensi', 'dates_default' => '3–4 Agustus 2027', 'field_trip' => 'Field trip', 'tba' => 'Akan diumumkan', 'venue_default' => 'Hotel Santika Premiere Padang'],
     'hero_lead' => 'Menghubungkan riset, manusia, dan peluang untuk sistem agrifood yang berkelanjutan.',
-    'btn_register' => 'Buat Akun',
+    'btn_register' => 'Daftar Sekarang',
     'btn_login' => 'Masuk',
 
     // Nav
@@ -66,7 +66,6 @@ return [
         'passed' => 'Sudah lewat',
         'program_title' => 'Susunan acara', 'day' => 'Hari',
         'fee_category' => 'Kategori', 'fee_mode' => 'Kehadiran', 'fee_active' => 'Berlaku',
-        'fee_note' => 'IDR untuk peserta Indonesia, USD untuk peserta internasional. Publikasi prosiding dan field trip bersifat opsional.',
         'mode' => ['Luring' => 'Luring (onsite)', 'Daring' => 'Daring (online)'],
         'publication_title' => 'Luaran publikasi', 'facilities_title' => 'Fasilitas peserta',
         'open_map' => 'Buka peta', 'host' => 'Tuan rumah',
@@ -80,7 +79,7 @@ return [
     ],
     'dates' => [
         'now_open' => 'Sedang berlangsung', 'up_next' => 'Berikutnya', 'days_left' => 'hari lagi ditutup', 'days_to_open' => 'hari lagi dibuka', 'days_to_go' => 'hari lagi',
-        'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini',
+        'show_all' => 'Lihat semua tanggal', 'show_less' => 'Ringkas', 'last_day' => 'Hari terakhir', 'you_are_here' => 'Kita di sini',
     ],
     'footer' => [
         'about' => 'Konferensi ilmiah internasional Fakultas Pertanian Universitas Andalas yang mempertemukan peneliti, praktisi, dan pembuat kebijakan untuk sistem pangan berkelanjutan.',
@@ -95,19 +94,19 @@ return [
         'cfa_card_title' => 'Bagikan riset Anda di forum internasional.',
         'fees_lead' => 'Pilih mode kehadiran dan mata uang. Harga tampil sesuai periode yang sedang berlaku.',
         'currency' => 'Mata uang', 'domestic' => 'Indonesia', 'international' => 'Internasional',
-        'base_note' => 'Tanpa publikasi', 'until' => 'berlaku s.d.', 'with_proceedings' => 'Dengan prosiding', 'with_journal' => 'Dengan jurnal', 'period_price' => 'Harga',
+        'base_note' => 'Tanpa publikasi', 'until' => 'berlaku s.d.', 'with_proceedings' => 'Dengan prosiding', 'with_journal' => 'Dengan jurnal', 'period_price' => 'Harga :name',
         'card' => [
             'general' => ['Presenter umum', 'Dosen, peneliti, dan praktisi (oral atau poster)'],
             'student' => ['Presenter mahasiswa', 'Mahasiswa S1, S2, dan S3 aktif (oral atau poster)'],
             'presenter' => ['Presenter', 'Umum dan mahasiswa (oral atau poster)'],
             'listener' => ['Non-presenter', 'Hadir sebagai pendengar'],
         ],
-        'free' => 'Gratis', 'flat' => 'Tarif tetap', 'pub_extra' => 'Publikasi prosiding (opsional)', 'journal_extra' => 'Publikasi jurnal (opsional)',
+        'free' => 'Gratis', 'flat' => 'Tarif tetap', 'pub_extra' => 'Publikasi prosiding', 'journal_extra' => 'Publikasi jurnal',
         'past_title' => 'ASIC sebelumnya', 'past_lead' => 'Makalah dari tiga penyelenggaraan sebelumnya terbit di prosiding dan jurnal terindeks Scopus.',
         'speakers_more' => ':n pembicara lagi menyusul.', 'alt_past' => 'Dokumentasi :name', 'alt_venue' => 'Peserta 3rd ASIC 2024 di Hotel Santika Premiere Padang',
         'included' => 'Yang Anda dapatkan',
         'includes' => [
-            'Luring' => ['Sertifikat peserta atau presenter', 'Seminar kit, materi narasumber, dan conference book', 'Dua kali makan siang dan empat kali coffee break', 'Akses penuh sesi pleno dan paralel'],
+            'Luring' => ['Sertifikat peserta atau presenter', 'Seminar kit dan conference book', '2 makan siang, 4 coffee break', 'Semua sesi pleno dan paralel'],
             'Daring' => ['E-sertifikat', 'E-conference book', 'Akses sesi pleno dan paralel secara daring'],
         ],
         'fieldtrip_title' => 'Jelajahi Sumatera Barat', 'fieldtrip_desc' => 'Kunjungan lapangan opsional untuk peserta luring. Jadwal dan tujuannya diumumkan kemudian.',
