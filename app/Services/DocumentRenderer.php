@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DigitalSignature;
 use App\Models\Role;
+use App\Support\CertificateLayout;
 use App\Support\Currency;
 use App\Support\PaymentSettings;
 use App\Support\SignatureLayout;
@@ -45,7 +46,10 @@ class DocumentRenderer
     {
         if ($jenis === 'Sertifikat') {
             // Tinggi baris Carlito di dompdf disamakan dengan browser agar PDF persis seperti papan desain.
-            return Pdf::loadHTML($this->html($jenis, $c))->setOption(['isFontSubsettingEnabled' => true, 'fontHeightRatio' => 0.82])->setPaper('a4', 'landscape')->output();
+            $c['layout'] ??= CertificateLayout::current();
+            $pt = fn (float $mm) => $mm * 72 / 25.4;
+
+            return Pdf::loadHTML($this->html($jenis, $c))->setOption(['isFontSubsettingEnabled' => true, 'fontHeightRatio' => 0.82])->setPaper([0, 0, $pt($c['layout']['width']), $pt($c['layout']['height'])])->output();
         }
 
         // Surat resmi selalu diusahakan satu halaman: huruf dan jarak dirapatkan bertahap hanya bila perlu.

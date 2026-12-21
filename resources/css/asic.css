@@ -696,7 +696,7 @@ input::-ms-reveal { display: none; }
 .st-paper { font-size-adjust: none; }
 /* Lembar mendatar selalu muat seluruhnya di layar pada zum 100%. */
 .st-view { container-type: size; }
-.st-view > div { --st-fit: min(100cqw, 100cqh * 1.4142); }
+.st-view > div { --st-fit: min(100cqw, 100cqh * var(--st-ratio, 1.4142)); }
 @media (max-width: 639px) { .st-view > div { --st-fit: 100cqw; } }
 .st-top, .st-tool, .st-mini { position: relative; display: inline-grid; place-items: center; flex-shrink: 0; height: 40px; width: 40px; border-radius: 10px; }
 .st-top:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
@@ -715,4 +715,3 @@ input::-ms-reveal { display: none; }
 .st-side { position: absolute; top: 50%; width: 12px; height: 26px; transform: translateY(-50%); border: 2px solid #7c3aed; border-radius: 99px; background: #fff; cursor: ew-resize; touch-action: none; }
 .st-corner { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border: 2px solid #7c3aed; border-radius: 50%; background: #fff; cursor: nwse-resize; touch-action: none; }
 .st-side::before, .st-corner::before { content: ''; position: absolute; inset: -10px; }
-.studio .st-editor { min-height: 0; padding: 0 !important; border: 0 !important; border-radius: 0; box-shadow: 0 0 0 2px #7c3aed !important; font: inherit; letter-spacing: inherit; text-align: inherit; color: inherit; line-height: 1.2; }

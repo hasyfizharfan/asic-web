@@ -1,16 +1,15 @@
-{{-- KF-27: sertifikat A4 mendatar. Susunannya diatur panitia di Admin > Desain sertifikat (App\Support\CertificateLayout).
-     Posisi memakai milimeter, sama dengan papan desain. Isi berasal dari data registrasi/event. --}}
+{{-- KF-27: sertifikat. Alasnya template unggahan panitia (atau desain bawaan); letak isian, tanda tangan, dan stempel
+     diatur di Admin > Desain dokumen > Sertifikat (App\Support\CertificateLayout). Posisi memakai milimeter. --}}
 @php
     use App\Support\CertificateLayout as Cert;
     $layout = $layout ?? Cert::current();
     $values = Cert::values(get_defined_vars());
-    $uri = function (string $source) use ($signer): ?array {
-        $data = Cert::image($source, $signer ?? []);
+    $uri = function (string $source): ?array {
+        $data = Cert::image($source);
         if ($data === null) return null;
         $size = @getimagesizefromstring($data);
         return ['src' => 'data:'.($size['mime'] ?? 'image/svg+xml').';base64,'.base64_encode($data), 'ratio' => $size && $size[1] ? $size[0] / $size[1] : null];
     };
-    $frame = $layout['frame'];
     $fontDir = public_path('fonts/carlito');
 @endphp
 <!DOCTYPE html>
@@ -28,19 +27,15 @@
 </style>
 </head>
 <body>
-@if($layout['paper'] !== '#FFFFFF')<div class="bg" style="left: 0; top: 0; width: 297mm; height: 210mm; background: {{ $layout['paper'] }};"></div>@endif
-@if($layout['background'] && ($bg = $uri($layout['background'])))<img class="bg" src="{{ $bg['src'] }}" style="left: 0; top: 0; width: 297mm; height: 210mm;" alt="">@endif
-@if($frame['style'] !== 'none')
-    @foreach($frame['style'] === 'double' ? [[0, 0.9], [2, 0.35]] : [[0, 0.7]] as [$gap, $thick])
-        @php $in = $frame['inset'] + $gap; @endphp
-        <div class="f" style="left: {{ $in }}mm; top: {{ $in }}mm; width: {{ 297 - 2 * $in - 2 * $thick }}mm; height: {{ 210 - 2 * $in - 2 * $thick }}mm; border: {{ $thick }}mm solid {{ $frame['color'] }};"></div>
-    @endforeach
+@if($layout['template'] && ($bg = $uri($layout['template'])))
+    <img class="bg" src="{{ $bg['src'] }}" style="left: 0; top: 0; width: {{ $layout['width'] }}mm; height: {{ $layout['height'] }}mm;" alt="">
+@else
+    <div class="f" style="left: 8mm; top: 8mm; width: 279.2mm; height: 192.2mm; border: 0.9mm solid #0A4527;"></div>
+    <div class="f" style="left: 10mm; top: 10mm; width: 276.3mm; height: 189.3mm; border: 0.35mm solid #0A4527;"></div>
 @endif
 @foreach($layout['elements'] as $e)
     @continue(! $e['visible'])
-    @if($e['type'] === 'shape')
-        <div class="i" style="left: {{ $e['x'] }}mm; top: {{ $e['y'] }}mm; width: {{ $e['w'] }}mm; height: {{ $e['h'] }}mm; background: {{ $e['color'] }}; opacity: {{ $e['opacity'] }};{{ $e['shape'] === 'circle' ? ' border-radius: '.round(max($e['w'], $e['h']) / 2, 2).'mm;' : '' }}"></div>
-    @elseif($e['type'] === 'image')
+    @if($e['type'] === 'image')
         @php
             $img = $uri($e['source']);
             if (! $img) continue;
@@ -52,9 +47,10 @@
     @else
         @php $text = Cert::fill($e['text'], $values); @endphp
         @continue($text === null || trim($text) === '')
-        <div class="t" style="left: {{ $e['x'] }}mm; top: {{ $e['y'] }}mm; width: {{ $e['w'] }}mm; font-family: {!! $e['font'] === 'times' ? "'Times-Roman', serif" : "'Carlito', 'DejaVu Sans', sans-serif" !!}; font-size: {{ $e['size'] }}pt;{{ $e['font'] === 'times' ? ' line-height: 1.61;' : '' }} font-weight: {{ $e['bold'] ? 'bold' : 'normal' }}; font-style: {{ $e['italic'] ? 'italic' : 'normal' }}; text-align: {{ $e['align'] }}; letter-spacing: {{ $e['spacing'] }}mm; color: {{ $e['color'] }};">{!! nl2br(e($text)) !!}</div>
+        @php $size = Cert::fit($e, $text); $top = $e['y'] + ($e['size'] - $size) * 0.352778 * 0.95; @endphp
+        <div class="t" style="left: {{ $e['x'] }}mm; top: {{ round($top, 2) }}mm; width: {{ $e['w'] }}mm; font-family: {!! $e['font'] === 'times' ? "'Times-Roman', serif" : "'Carlito', 'DejaVu Sans', sans-serif" !!}; font-size: {{ $size }}pt;{{ $e['font'] === 'times' ? ' line-height: 1.61;' : '' }} font-weight: {{ $e['bold'] ? 'bold' : 'normal' }}; font-style: {{ $e['italic'] ? 'italic' : 'normal' }}; text-align: {{ $e['align'] }}; letter-spacing: {{ $e['spacing'] }}mm; color: {{ $e['color'] }};">{{ $text }}</div>
     @endif
 @endforeach
-@if(! empty($sample))<div class="t" style="left: 0; top: 204mm; width: 297mm; text-align: center; font-family: 'Carlito', sans-serif; font-size: 8pt; color: #8A8A8A;">Document format preview. The participant data shown here is not real.</div>@endif
+@if(! empty($sample) && ! $layout['template'])<div class="t" style="left: 0; top: 204mm; width: 297mm; text-align: center; font-family: 'Carlito', sans-serif; font-size: 8pt; color: #8A8A8A;">Document format preview. The participant data shown here is not real.</div>@endif
 </body>
 </html>

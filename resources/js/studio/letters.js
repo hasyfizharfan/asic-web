@@ -4,25 +4,11 @@
  * yang ditemukan lewat penanda tersembunyi [[sign]] di PDF itu.
  */
 import { extend, round, studio } from './core.js';
+import { openPdf } from './pdf.js';
 
-const W = 210;
 const H = 297;
-let pdfjs = null;
-
-/** Pustaka PDF hanya diunduh saat papan ini dibuka. */
-async function loadPdf(url) {
-    if (!pdfjs) {
-        const [lib, { default: PdfWorker }] = await Promise.all([import('pdfjs-dist/build/pdf.min.mjs'), import('pdfjs-dist/build/pdf.worker.min.mjs?worker')]);
-        lib.GlobalWorkerOptions.workerPort = new PdfWorker();
-        pdfjs = lib;
-    }
-    const response = await fetch(url, { credentials: 'same-origin' });
-    if (!response.ok) throw new Error(String(response.status));
-    return pdfjs.getDocument({ data: await response.arrayBuffer(), isEvalSupported: false }).promise;
-}
-
 export default function letterStudio({ layouts, urls, i18n, start }) {
-    return extend(studio({ width: W, height: H }), {
+    return extend(studio(), {
         layouts, i18n, doc: start, anchor: { x: 110, y: 200 }, loading: true, failed: false, saved: JSON.stringify(layouts), saving: false, previewing: false, timer: null, run: 0, missing: {},
 
         async init() {
@@ -55,7 +41,9 @@ export default function letterStudio({ layouts, urls, i18n, start }) {
             try {
                 const r = await window.asicApi.post(urls.draft, { jenis: this.doc, layout: this.plain()[this.doc], plain: true });
                 if (!r.ok) throw new Error(r.error);
-                const pdf = await loadPdf(r.data.data.url);
+                const response = await fetch(r.data.data.url, { credentials: 'same-origin' });
+                if (!response.ok) throw new Error(String(response.status));
+                const pdf = await openPdf(await response.arrayBuffer());
                 const page = await pdf.getPage(1);
                 if (run !== this.run) return;
                 const mark = (await page.getTextContent()).items.find((t) => t.str.includes('[[sign]]'));

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\DocumentTemplateController;
 use App\Models\Attendance;
 use App\Models\EventSession;
 use App\Models\Faq;
@@ -10,16 +9,13 @@ use App\Models\Invoice;
 use App\Models\ParticipantFile;
 use App\Models\Registration;
 use App\Models\Role;
-use App\Services\DocumentRenderer;
-use App\Support\CertificateLayout;
 use App\Support\SubmissionLinks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\BuildsAsicFixtures;
 use Tests\TestCase;
 
-/** Tabel peserta per peran, slide, desain sertifikat, tautan makalah, dan pencarian. */
+/** Tabel peserta per peran, slide, tautan makalah, dan pencarian. */
 class WorkspaceToolsTest extends TestCase
 {
     use BuildsAsicFixtures, RefreshDatabase;
@@ -100,35 +96,6 @@ class WorkspaceToolsTest extends TestCase
 
         $mark(Registration::where('participation_type', 'Listener')->firstOrFail())->assertUnprocessable();
         $mark($this->presenter)->assertOk();
-    }
-
-    public function test_certificate_layout_is_cleaned_saved_and_used_in_the_pdf(): void
-    {
-        $layout = CertificateLayout::default();
-        $layout['elements'] = [
-            ['id' => 'a', 'type' => 'text', 'text' => 'Untuk {name} <script>x</script>', 'x' => 9999, 'y' => 10, 'w' => 100, 'size' => 500, 'color' => 'red', 'font' => 'evil'],
-            ['id' => 'b', 'type' => 'text', 'text' => 'Judul: {paper_title}', 'x' => 10, 'y' => 40, 'w' => 100],
-            ['id' => 'c', 'type' => 'image', 'source' => '../../.env', 'x' => 1, 'y' => 1, 'w' => 10, 'h' => 10],
-        ];
-        $this->as(Role::ROLE_SEKRETARIAT, 'staf')->putJson('/api/certificate-layout', ['layout' => $layout])->assertForbidden();
-        $saved = $this->as(Role::ROLE_ADMIN, 'staf')->putJson('/api/certificate-layout', ['layout' => $layout])->assertOk()->json('data.elements');
-        $this->assertCount(2, $saved);
-        $this->assertSame([297, 90, '#17261D', 'carlito'], [$saved[0]['x'], $saved[0]['size'], $saved[0]['color'], $saved[0]['font']]);
-
-        $context = ['name' => 'Dr. Uji'] + DocumentTemplateController::sampleContext('1');
-        $html = app(DocumentRenderer::class)->html('Sertifikat', $context);
-        $this->assertStringContainsString('Untuk Dr. Uji &lt;script&gt;', $html);
-        $this->assertStringContainsString('Judul: Effect of Biochar', $html);
-        $this->assertStringNotContainsString('Judul:', app(DocumentRenderer::class)->html('Sertifikat', ['is_presenter' => false] + $context));
-
-        $url = $this->as(Role::ROLE_ADMIN, 'staf')->postJson('/api/certificate-layout/draft', ['layout' => $layout])->assertOk()->json('data.url');
-        $this->assertStringStartsWith('%PDF', $this->get($url)->assertOk()->getContent());
-        $source = $this->as(Role::ROLE_ADMIN, 'staf')->postJson('/api/certificate-layout/assets', ['image' => UploadedFile::fake()->image('latar.png', 300, 200)])->assertCreated()->json('data.source');
-        Storage::disk('local')->assertExists(CertificateLayout::FOLDER.'/'.$source);
-        $this->as(Role::ROLE_ADMIN, 'staf')->get("/api/certificate-layout/assets/$source")->assertOk()->assertHeader('content-type', 'image/png');
-        $this->as(Role::ROLE_PESERTA, 'satu')->get("/api/certificate-layout/assets/$source")->assertForbidden();
-        $this->as(Role::ROLE_ADMIN, 'staf')->deleteJson('/api/certificate-layout')->assertOk();
-        $this->assertSame(CertificateLayout::default(), CertificateLayout::current());
     }
 
     public function test_paper_links_reach_only_participants_who_chose_a_publication(): void

@@ -8,7 +8,6 @@ use App\Models\IssuedDocument;
 use App\Models\Role;
 use App\Services\DocumentRenderer;
 use App\Services\DocumentService;
-use App\Support\CertificateLayout;
 use App\Support\SignatureLayout;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -122,13 +121,6 @@ class DocumentStudioTest extends TestCase
         $this->assertTrue(app(DocumentService::class)->refresh($document->fresh()));
         $this->assertStringContainsString('the payment deadline for the previous rate has passed', $context['revision_note']);
         $this->assertSame('INV-10', $context['nomor']);
-    }
-
-    public function test_certificate_accepts_shapes_and_paper_colour(): void
-    {
-        $clean = CertificateLayout::clean(['paper' => '#FFF8E1', 'elements' => [['id' => 's', 'type' => 'shape', 'x' => 5, 'y' => 5, 'w' => 50, 'h' => 10, 'color' => '#0A4527']]] + CertificateLayout::default());
-        $this->assertSame(['#FFF8E1', 'shape'], [$clean['paper'], $clean['elements'][0]['type']]);
-        $this->assertSame('#FFFFFF', strtoupper(CertificateLayout::clean(['paper' => 'url(x)'] + CertificateLayout::default())['paper']));
     }
 
     private function pages(string $pdf): int

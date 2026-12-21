@@ -88,7 +88,7 @@ class PaymentMethodsAndStaffLocaleTest extends TestCase
         $pages = [
             Role::ROLE_SEKRETARIAT => ['/secretariat/dashboard' => 'Secretariat dashboard', '/secretariat/attendance' => 'Attendance and presentations', '/secretariat/announcements' => 'Announcements &amp; communication channels', '/secretariat/content' => 'Website content management'],
             Role::ROLE_BENDAHARA => ['/treasurer/dashboard' => 'Treasurer overview', '/treasurer/payments/'.$inv->id_invoice => 'Back to queue'],
-            Role::ROLE_ADMIN => ['/admin/permissions' => 'Role and permission matrix', '/admin/signatures' => 'Digital signatures and stamps', '/admin/settings' => 'Settings'],
+            Role::ROLE_ADMIN => ['/admin/permissions' => 'Role and permission matrix', '/admin/signatures' => 'Signatures and stamps', '/admin/settings' => 'Settings'],
         ];
         foreach ($pages as $role => $list) {
             foreach ($list as $url => $english) {
