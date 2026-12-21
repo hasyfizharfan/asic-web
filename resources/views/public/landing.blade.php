@@ -19,7 +19,7 @@
 {{-- HERO (Figma "Conference hero") --}}
 <header id="top" class="relative overflow-hidden bg-[#0f3d24] text-white">
     <img src="{{ asset('images/asic/hero-rice-terraces.jpg') }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover" fetchpriority="high">
-    <div class="absolute inset-0 bg-gradient-to-r from-[rgba(7,43,27,0.94)] to-[rgba(9,43,27,0.27)]" aria-hidden="true"></div>
+    <div class="absolute inset-0 bg-gradient-to-r from-[rgba(7,43,27,0.96)] via-[rgba(8,43,27,0.82)] to-[rgba(9,43,27,0.6)]" aria-hidden="true"></div>
 
     @include('public.partials.navbar', ['overlay' => true])
 
@@ -29,11 +29,11 @@
             Agrifood System <span class="italic text-[#F5C518]">International Conference</span>
         </h1>
         <p class="max-w-[680px] text-base leading-relaxed text-white/90 sm:text-lg">{{ __('asic-landing.hero_lead') }} {{ $L['organized_by'] }}</p>
-        <dl class="grid max-w-4xl grid-cols-1 gap-4 py-2 sm:grid-cols-3 sm:gap-8">
-            <div class="border-l-2 border-[#F5C518] pl-4"><dt class="text-xs uppercase tracking-wider text-white/70">{{ __('asic-landing.hero_info.theme') }}</dt><dd class="mt-1.5 text-[15px] font-semibold leading-snug">{{ $event?->tema ?: __('asic-landing.hero_info.tba') }}</dd></div>
-            <div class="border-l-2 border-[#F5C518] pl-4"><dt class="text-xs uppercase tracking-wider text-white/70">{{ __('asic-landing.hero_info.dates') }}</dt><dd class="mt-1.5 text-[15px] font-semibold">{{ $heroDates }}<span class="block font-normal text-white/80">{{ __('asic-landing.hero_info.field_trip') }}</span></dd></div>
-            <div class="border-l-2 border-[#F5C518] pl-4"><dt class="text-xs uppercase tracking-wider text-white/70">{{ __('asic-landing.hero_info.venue') }}</dt><dd class="mt-1.5 text-[15px] font-semibold">{{ $event?->lokasi ?: __('asic-landing.hero_info.venue_default') }}</dd></div>
-        </dl>
+        <div class="border-l-[3px] border-[#F5C518] pl-4">
+            <p class="text-xs font-semibold uppercase tracking-wider text-white/75">{{ __('asic-landing.hero_info.dates') }}</p>
+            <p class="mt-1 text-xl font-bold sm:text-2xl">{{ $heroDates }}</p>
+            <p class="text-[15px] text-white/85">{{ __('asic-landing.hero_info.field_trip') }}</p>
+        </div>
         <div class="flex flex-wrap gap-3">
             <a href="{{ route('auth.participant.register') }}" class="inline-flex items-center gap-3 rounded-full bg-[#F5C518] px-7 py-3.5 text-[15px] font-bold text-[#0f3d24] transition hover:bg-[#fed649]">{{ __('asic-landing.btn_register') }} <img src="{{ asset('images/asic/icon-arrow-up-right.svg') }}" width="16" height="16" alt=""></a>
             <a href="#cfa" class="inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-[15px] font-bold text-[#0f3d24] transition hover:bg-[#E6F4EA]">{{ __('asic-landing.btn_submit_abstract') }} <img src="{{ asset('images/asic/icon-arrow-up-right.svg') }}" width="16" height="16" alt=""></a>
