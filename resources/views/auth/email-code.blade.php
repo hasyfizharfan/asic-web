@@ -12,10 +12,7 @@
     @endif
     <div class="mt-7"><x-form.code-slots email="email" /></div>
     <p class="mt-4 text-[15px] text-on-surface-variant">{{ __('asic-common.email_spam_short') }}</p>
-    @php $people = app(\App\Services\PublicContent::class)->contacts(app(\App\Services\PublicContent::class)->activeEvent())->filter(fn ($c) => filled($c->whatsapp)); @endphp
-    @if($people->isNotEmpty())
-        <p class="mt-3 text-[15px] text-on-surface-variant">{{ __('asic-auth.code.help') }} @foreach($people as $person)<a href="{{ $person->whatsappUrl(__('asic-info.contact.wa_message')) }}" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap font-bold text-[#15803D] hover:underline">{{ $person->nama }}</a>@if(! $loop->last), @endif @endforeach</p>
-    @endif
+    @include('auth._committee_help')
     <a href="{{ route('auth.participant.login') }}" class="mt-6 inline-block text-[15px] font-bold text-primary hover:underline">{{ __('asic-auth.sign_in_btn') }}</a>
 </div>
 @endsection

@@ -58,8 +58,8 @@ class ForgotPasswordRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Alamat email terdaftar wajib diisi.',
-            'email.email' => 'Format alamat email tidak valid.',
+            'email.required' => __('asic-auth.forgot.email_invalid'),
+            'email.email' => __('asic-auth.forgot.email_invalid'),
         ];
     }
 }
