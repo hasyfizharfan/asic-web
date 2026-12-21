@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'crop' => ['title' => 'Atur gambar', 'zoom' => 'Perbesar atau perkecil', 'rotate' => 'Putar', 'reset' => 'Paskan', 'shape' => 'Bentuk bingkai', 'original' => 'Asli', 'cancel' => 'Batal', 'apply' => 'Pakai gambar', 'stage' => 'Area gambar. Geser untuk mengatur posisi.', 'hint' => 'Geser gambar untuk mengatur posisinya di dalam bingkai.'],
+    'crop' => ['smaller' => 'Perkecil', 'bigger' => 'Perbesar', 'drag' => 'Geser fotonya', 'title' => 'Atur gambar', 'zoom' => 'Perbesar atau perkecil', 'rotate' => 'Putar', 'reset' => 'Paskan', 'shape' => 'Bentuk bingkai', 'original' => 'Asli', 'cancel' => 'Batal', 'apply' => 'Pakai gambar', 'stage' => 'Area gambar. Geser untuk mengatur posisi.', 'hint' => 'Geser gambar untuk mengatur posisinya di dalam bingkai.'],
     'toast' => ['success' => 'Berhasil', 'error' => 'Gagal', 'info' => 'Info'],
     'open_menu' => 'Buka menu',
     'preview_loading' => 'Membuka berkas…',

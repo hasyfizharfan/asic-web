@@ -21,7 +21,7 @@ class CertificateLayoutController extends Controller
         $layout = CertificateLayout::save($this->layout($request));
         Audit::log('certificate_layout.updated', 'app_setting', null);
 
-        return response()->json(['success' => true, 'message' => __('asic-certificate.saved'), 'data' => $layout]);
+        return response()->json(['success' => true, 'message' => __('asic-studio.saved'), 'data' => $layout]);
     }
 
     public function reset(): JsonResponse
@@ -86,6 +86,6 @@ class CertificateLayoutController extends Controller
 
     private function layout(Request $request): array
     {
-        return $request->validate(['layout' => ['required', 'array'], 'layout.elements' => ['required', 'array', 'max:60'], 'layout.background' => ['nullable', 'string', 'max:60'], 'layout.frame' => ['nullable', 'array']])['layout'];
+        return $request->validate(['layout' => ['required', 'array'], 'layout.elements' => ['required', 'array', 'max:60'], 'layout.background' => ['nullable', 'string', 'max:60'], 'layout.paper' => ['nullable', 'string', 'max:9'], 'layout.frame' => ['nullable', 'array']])['layout'];
     }
 }

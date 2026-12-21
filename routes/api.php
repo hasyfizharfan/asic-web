@@ -41,6 +41,7 @@ use App\Http\Controllers\RegistrationFeeController;
 use App\Http\Controllers\RegistrationPeriodController;
 use App\Http\Controllers\RegistrationSearchController;
 use App\Http\Controllers\ReregistrationController;
+use App\Http\Controllers\SignatureLayoutController;
 use App\Http\Controllers\SpeakerController;
 use App\Http\Controllers\SponsorshipInquiryController;
 use App\Http\Controllers\SubmissionLinkController;
@@ -338,6 +339,12 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('invoices', [RecapController::class, 'invoices'])->middleware('permission:verify_payment,view_only')->name('invoices');
         Route::get('payments', [RecapController::class, 'payments'])->middleware('permission:verify_payment,view_only')->name('payments');
         Route::get('attendance', [RecapController::class, 'attendance'])->middleware('permission:scan_attendance_qr,view_only')->name('attendance');
+    });
+    Route::prefix('signature-layout')->name('api.signature-layout.')->middleware('permission:manage_document_templates')->group(function (): void {
+        Route::put('/', [SignatureLayoutController::class, 'update'])->name('update');
+        Route::post('/draft', [SignatureLayoutController::class, 'draft'])->name('draft');
+        Route::get('/preview/{token}', [SignatureLayoutController::class, 'preview'])->whereUuid('token')->name('preview');
+        Route::get('/assets/{jenis}/{source}', [SignatureLayoutController::class, 'asset'])->whereIn('source', ['signature', 'stamp'])->name('asset');
     });
     Route::prefix('certificate-layout')->name('api.certificate-layout.')->middleware('permission:manage_document_templates')->group(function (): void {
         Route::put('/', [CertificateLayoutController::class, 'update'])->name('update');

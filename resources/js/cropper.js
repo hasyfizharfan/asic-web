@@ -18,7 +18,7 @@ const load = (file) => new Promise((resolve, reject) => {
 export function cropperComponent(i18n) {
     return {
         i18n, open: false, title: '', image: null, src: '', options: {}, resolve: null, file: null,
-        aspect: 1.5, zoom: 1, min: 1, max: 4, x: 0, y: 0, turn: 0, frame: { w: 0, h: 0 }, pointers: new Map(), pinch: 0, busy: false,
+        aspect: 1.5, zoom: 1, min: 1, max: 4, x: 0, y: 0, turn: 0, frame: { w: 0, h: 0 }, pointers: new Map(), pinch: 0, busy: false, touched: false,
 
         async show({ file, options, resolve }) {
             this.resolve = resolve;
@@ -28,6 +28,7 @@ export function cropperComponent(i18n) {
             this.src = this.image.src;
             this.title = options.title || this.i18n.title;
             this.turn = 0;
+            this.touched = false;
             this.aspect = options.aspect || this.image.naturalWidth / this.image.naturalHeight;
             this.open = true;
             document.body.style.overflow = 'hidden';
@@ -70,6 +71,7 @@ export function cropperComponent(i18n) {
             this.y = Math.max(-ly, Math.min(ly, this.y));
         },
         zoomTo(value) {
+            this.touched = true;
             const next = Math.max(this.min, Math.min(this.max, value));
             const k = next / this.zoom;
             this.zoom = next;
@@ -80,7 +82,7 @@ export function cropperComponent(i18n) {
         // Penggeser memakai skala 0-100 agar terasa rata di semua ukuran gambar.
         get slider() { return Math.round(100 * Math.log(this.zoom / this.min) / Math.log(this.max / this.min)); },
         set slider(v) { this.zoomTo(this.min * (this.max / this.min) ** (Number(v) / 100)); },
-        down(e) { this.pointers.set(e.pointerId, e); this.$refs.stage.setPointerCapture(e.pointerId); this.pinch = 0; },
+        down(e) { this.touched = true; this.pointers.set(e.pointerId, e); this.$refs.stage.setPointerCapture(e.pointerId); this.pinch = 0; },
         move(e) {
             const last = this.pointers.get(e.pointerId);
             if (!last) return;

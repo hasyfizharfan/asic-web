@@ -68,15 +68,21 @@ final class CertificateLayout
                 continue;
             }
             $image = ($e['type'] ?? '') === 'image';
+            $shape = ($e['type'] ?? '') === 'shape';
             $base = [
                 'id' => preg_match('/^[a-z0-9-]{1,40}$/i', (string) ($e['id'] ?? '')) ? $e['id'] : Str::lower(Str::random(8)),
-                'type' => $image ? 'image' : 'text',
+                'type' => $image ? 'image' : ($shape ? 'shape' : 'text'),
                 'label' => mb_substr(strip_tags((string) ($e['label'] ?? '')), 0, 60),
                 'x' => $num($e['x'] ?? null, -50, self::WIDTH, 0), 'y' => $num($e['y'] ?? null, -50, self::HEIGHT, 0),
-                'w' => $num($e['w'] ?? null, 5, self::WIDTH + 50, 60),
+                'w' => $num($e['w'] ?? null, $shape ? 0.3 : 5, self::WIDTH + 50, 60),
                 'visible' => (bool) ($e['visible'] ?? true),
             ];
-            if ($image) {
+            if ($shape) {
+                $elements[] = $base + [
+                    'h' => $num($e['h'] ?? null, 0.3, self::HEIGHT + 50, 20), 'shape' => ($e['shape'] ?? '') === 'circle' ? 'circle' : 'rect',
+                    'color' => $color($e['color'] ?? null, '#0A4527'), 'opacity' => $num($e['opacity'] ?? null, 0.1, 1, 1),
+                ];
+            } elseif ($image) {
                 $source = (string) ($e['source'] ?? '');
                 if (! in_array($source, self::SOURCES, true) && ! self::isAsset($source)) {
                     continue;
@@ -95,6 +101,7 @@ final class CertificateLayout
         $background = (string) ($in['background'] ?? '');
 
         return [
+            'paper' => $color($in['paper'] ?? null, '#FFFFFF'),
             'background' => self::isAsset($background) ? $background : null,
             'frame' => ['style' => in_array($frame['style'] ?? '', self::FRAMES, true) ? $frame['style'] : 'double', 'color' => $color($frame['color'] ?? null, '#0A4527'), 'inset' => $num($frame['inset'] ?? null, 0, 40, 8)],
             'elements' => $elements,

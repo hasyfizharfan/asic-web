@@ -25,8 +25,8 @@ Status:
 | K-13 | Pengembalian dana | Hanya biaya publikasi; biaya seminar tidak dikembalikan. Diproses manual di luar sistem. | Meeting 2 | Disepakati mitra | 10 Nov 2026 | Bendahara > Pengembalian dana |
 | K-14 | Berkas abstrak | Hanya Word (.docx/.doc) agar bisa disunting panitia. | Permintaan Bang | Ditetapkan tim | 21 Des 2026 | `StoreAbstractRequest` |
 | K-15 | Berkas presentasi | Peserta hanya mengunggah PPT/PPTX (maks. 25 MB). Makalah lengkap dikirim di luar website lewat tautan panitia, 4–11 Agustus 2027. | Permintaan Bang, TOR | Ditetapkan tim | 21 Des 2026 | Konten Website > Tautan pengiriman makalah |
-| K-16 | Tarif pilihan Jurnal | Biaya registrasi sama dengan tanpa publikasi; biaya publikasi jurnal diinformasikan terpisah. | Belum ada tarif jurnal di TOR | Sementara | 21 Des 2026 | Bendahara > Tarif |
-| K-17 | Field trip | Peserta luring memilih ikut/tidak saat mendaftar, juga sebelum biayanya diisi. | Permintaan panitia (Des 2026); TOR belum memuat field trip peserta | Sementara | 21 Des 2026 | Tarif > Layanan tambahan |
+| K-16 | Tarif pilihan Jurnal | Biaya registrasi sama dengan tanpa publikasi; biaya publikasi jurnal menyusul. | Keputusan Bang | Ditetapkan tim | 21 Des 2026 | Bendahara > Tarif |
+| K-17 | Field trip | Peserta luring memilih ikut/tidak saat mendaftar, juga sebelum biayanya diisi. | Dipastikan Bang: field trip ada untuk peserta; biayanya menyusul | Ditetapkan tim | 21 Des 2026 | Tarif > Layanan tambahan |
 | K-18 | Desain sertifikat | Diatur panitia di papan desain; berlaku untuk sertifikat yang terbit berikutnya. | Permintaan Bang | Ditetapkan tim | 21 Des 2026 | Admin > Desain sertifikat |
 
 ## Riwayat perubahan

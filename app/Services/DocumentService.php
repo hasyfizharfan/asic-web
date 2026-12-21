@@ -210,4 +210,34 @@ class DocumentService
             return $document;
         });
     }
+
+    /** Buat ulang PDF dokumen yang sudah terbit dengan tampilan terbaru. Nomor, tanggal, dan tautannya tetap; tidak ada notifikasi. */
+    public function refresh(IssuedDocument $document): bool
+    {
+        $reg = $document->registration()->with('invoice.invoiceDetails')->first();
+        if (! $reg || ! $document->file_document) {
+            return false;
+        }
+        $invoice = $reg->invoice;
+        $items = fn () => $invoice->invoiceDetails->map->only(['jenis_biaya', 'deskripsi', 'jumlah', 'harga_satuan', 'subtotal'])->all();
+        $extra = match ($document->jenis_dokumen) {
+            'LOA' => $invoice ? ['invoice_nomor' => $invoice->nomor_invoice, 'invoice_due' => $invoice->tanggal_jatuh_tempo?->toDateString()] : [],
+            'Penolakan' => [],
+            'Invoice' => $invoice ? [
+                'items' => $items(), 'total' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'payment_qr_info' => $invoice->payment_qr_info,
+                'invoice_due' => ($invoice->tanggal_jatuh_tempo_baru ?? $invoice->tanggal_jatuh_tempo)?->toDateString(),
+                'revision_note' => preg_match('/-r\d{14}\.pdf$/', $document->file_document) ? 'Revised invoice' : null,
+            ] : null,
+            'Receipt' => $invoice ? [
+                'invoice_nomor' => $invoice->nomor_invoice, 'amount' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'items' => $items(), 'verified_at' => $document->tanggal_terbit,
+            ] : null,
+            default => null,
+        };
+        if ($extra === null) {
+            return false;
+        }
+        $context = array_merge($this->baseContext($reg), $extra, ['nomor' => $document->nomor_dokumen, 'tanggal' => $document->tanggal_terbit]);
+
+        return Storage::disk($this->disk())->put($document->file_document, $this->renderer->render($document->jenis_dokumen, $context));
+    }
 }

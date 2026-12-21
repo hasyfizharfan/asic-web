@@ -6,6 +6,7 @@ use App\Models\DigitalSignature;
 use App\Models\Role;
 use App\Support\Currency;
 use App\Support\PaymentSettings;
+use App\Support\SignatureLayout;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
@@ -18,6 +19,9 @@ use Throwable;
  */
 class DocumentRenderer
 {
+    /** Batas perapatan huruf dan jarak (lihat documents/layout.blade.php). */
+    public const MAX_DENSITY = 6;
+
     private const VIEWS = [
         'LOA' => 'documents.loa',
         'Penolakan' => 'documents.rejection',
@@ -39,13 +43,19 @@ class DocumentRenderer
      */
     public function render(string $jenis, array $c): string
     {
-        $pdf = Pdf::loadHTML($this->html($jenis, $c))->setOption('isFontSubsettingEnabled', true);
         if ($jenis === 'Sertifikat') {
             // Tinggi baris Carlito di dompdf disamakan dengan browser agar PDF persis seperti papan desain.
-            return $pdf->setOption('fontHeightRatio', 0.82)->setPaper('a4', 'landscape')->output();
+            return Pdf::loadHTML($this->html($jenis, $c))->setOption(['isFontSubsettingEnabled' => true, 'fontHeightRatio' => 0.82])->setPaper('a4', 'landscape')->output();
         }
 
-        return $pdf->setPaper('a4', 'portrait')->output();
+        // Surat resmi selalu diusahakan satu halaman: huruf dan jarak dirapatkan bertahap hanya bila perlu.
+        for ($density = 0; ; $density++) {
+            $pdf = Pdf::loadHTML($this->html($jenis, ['density' => $density] + $c))->setOption('isFontSubsettingEnabled', true)->setPaper('a4', 'portrait');
+            $output = $pdf->output();
+            if ($density >= self::MAX_DENSITY || $pdf->getDomPDF()->getCanvas()->get_page_count() <= 1) {
+                return $output;
+            }
+        }
     }
 
     /**
@@ -64,6 +74,7 @@ class DocumentRenderer
             'city' => config('asic.city', 'Padang'),
             'payment' => PaymentSettings::current(),
             'signer' => $this->signer($jenis),
+            'signature_layout' => SignatureLayout::all()[$jenis] ?? null,
         ])->render();
     }
 
