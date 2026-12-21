@@ -34,8 +34,8 @@
     })();
 </script>
 <div class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-    {{-- Panel foto (desktop) --}}
-    <aside class="relative hidden overflow-hidden lg:block">
+    {{-- Panel foto (desktop): diam, hanya formulir di kanan yang bergulir --}}
+    <aside class="relative hidden overflow-hidden lg:sticky lg:top-0 lg:block lg:h-svh lg:self-start">
         <img src="{{ asset($authPhoto) }}" alt="" class="auth-photo absolute inset-0 h-full w-full object-cover">
         <div class="absolute inset-0 bg-gradient-to-t from-[#041C12] via-[#041C12]/70 to-[#041C12]/20" aria-hidden="true"></div>
         <div class="relative flex h-full flex-col justify-between p-10 text-white xl:p-14">
