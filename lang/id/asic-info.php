@@ -3,6 +3,7 @@
 /** Teks halaman informasi publik. Isi utama (panduan, FAQ, legal, lokasi) dikelola panitia lewat menu Konten. */
 return [
     'menu' => 'Menu informasi',
+    'nav_label' => 'Informasi',
     'groups' => ['participants' => 'Untuk peserta', 'conference' => 'Tentang ASIC', 'legal' => 'Ketentuan'],
     'nav' => [
         'downloads' => 'Unduhan', 'guidelines' => 'Panduan presentasi', 'faq' => 'Tanya jawab', 'venue' => 'Lokasi dan penginapan', 'travel' => 'Visa dan perjalanan',

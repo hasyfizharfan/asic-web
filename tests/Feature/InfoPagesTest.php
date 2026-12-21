@@ -55,6 +55,17 @@ class InfoPagesTest extends TestCase
         $this->assertSame($count, [Faq::count(), EventContent::count(), LegalDocument::count()]);
     }
 
+    public function test_navbar_lists_information_pages_that_have_content(): void
+    {
+        $this->withSession(['locale' => 'id'])->get('/')->assertOk()->assertSee('id="info-menu"', false)->assertSee(route('public.archive'))->assertDontSee(route('public.faq'));
+
+        $this->artisan('asic:info-content')->assertSuccessful();
+        $html = $this->withSession(['locale' => 'id'])->get('/')->assertOk()->getContent();
+        foreach (['downloads', 'guidelines', 'faq', 'venue', 'travel', 'archive', 'gallery', 'sponsorship', 'terms', 'privacy', 'ethics'] as $page) {
+            $this->assertStringContainsString('href="'.route('public.'.$page).'"', $html, $page);
+        }
+    }
+
     public function test_rich_text_escapes_html_and_builds_lists_headings_and_links(): void
     {
         $html = (string) RichText::html("## Biaya & cara\n- satu <b>x</b>\n- dua\n\n1. a\n2. b\n\nLihat https://contoh.id/a.\njavascript:alert(1)");

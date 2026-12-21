@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AddOn;
+use App\Models\DocumentTemplate;
 use App\Models\Event;
 use App\Models\EventSchedule;
 use App\Models\RegistrationFee;
@@ -49,6 +50,7 @@ class PublicPortalController extends Controller
             'photos' => $hasContent ? $content->photos($event)->take(6) : collect(),
             'channels' => $hasContent ? $content->channels($event) : collect(),
             'pages' => $hasContent ? $content->availablePages($event) : [],
+            'hasDownloads' => $event && DocumentTemplate::where('id_event', $event->id_event)->whereIn('jenis_dokumen', DocumentTemplate::DOWNLOADS)->where('status_template', 'Aktif')->exists(),
             'isDemo' => Schema::hasTable('app_setting') && DB::table('app_setting')->where('key', 'demo_landing')->exists(),
             'asic' => [
                 'countdown_status' => $event?->nama_event,

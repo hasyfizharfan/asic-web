@@ -3,6 +3,7 @@
 /** Public information pages. Main content (guidelines, FAQ, legal, venue) is managed by the committee in the Content menu. */
 return [
     'menu' => 'Information menu',
+    'nav_label' => 'Information',
     'groups' => ['participants' => 'For participants', 'conference' => 'About ASIC', 'legal' => 'Policies'],
     'nav' => [
         'downloads' => 'Downloads', 'guidelines' => 'Presentation guidelines', 'faq' => 'Questions and answers', 'venue' => 'Venue and accommodation', 'travel' => 'Visa and travel',

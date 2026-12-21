@@ -48,7 +48,7 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         // Nav/footer publik: tautan halaman hanya untuk halaman yang punya isi terpublikasi.
-        View::composer(['layouts.public', 'layouts.info'], function ($view): void {
+        View::composer(['layouts.public', 'layouts.info', 'public.partials.navbar'], function ($view): void {
             if (! array_key_exists('publicPages', $view->getData())) {
                 $content = app(PublicContent::class);
                 $view->with('publicPages', $content->availablePages($content->activeEvent()));

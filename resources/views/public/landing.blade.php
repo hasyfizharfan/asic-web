@@ -108,7 +108,7 @@
                 <h2 class="font-serif text-3xl font-semibold text-[#182820] sm:text-[40px]">{{ __('asic-landing.themes_title') }}</h2>
                 <p class="mt-3 text-[16px] text-[#3b4a40]">{{ $L['cfa_lead'] }}</p>
             </div>
-            @if($pages['downloads'] ?? false)
+            @if($hasDownloads)
                 <a href="{{ route('public.downloads') }}" class="inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-bold text-[#0A4527] ring-1 ring-[#0A4527] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]">download</span>{{ $L['templates'] }}</a>
             @endif
         </div>

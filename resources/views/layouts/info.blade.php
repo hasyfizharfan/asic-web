@@ -8,17 +8,12 @@
     [$defaultHeading, $defaultLead] = $I['pages'][$active];
     $heading ??= $defaultHeading;
     $lead ??= $defaultLead;
-    $open = ($publicPages ?? []) + ['downloads' => true, 'archive' => true];
-    $menu = collect([
-        'participants' => ['downloads', 'guidelines', 'faq', 'venue', 'travel'],
-        'conference' => ['archive', 'gallery', 'sponsorship', 'contact'],
-        'legal' => ['terms', 'privacy', 'ethics'],
-    ])->map(fn ($keys) => array_values(array_filter($keys, fn ($k) => ($open[$k] ?? false) || $k === $active)))->filter();
+    $menu = \App\Services\PublicContent::menu($publicPages ?? [], $active);
 @endphp
 @extends('layouts.public', ['title' => $heading.' | ASIC 2027', 'metaDescription' => $lead])
 
 @section('content')
-@include('public.partials.navbar', ['overlay' => false])
+@include('public.partials.navbar', ['overlay' => false, 'infoActive' => $active])
 <header class="info-head relative isolate overflow-hidden bg-[#06291A] px-6 pb-12 pt-32 text-white lg:px-16 lg:pb-14 lg:pt-36">
     <img src="{{ asset('images/asic/editions/hero-2024.jpg') }}" alt="" class="info-head__photo" decoding="async">
     <div class="mx-auto max-w-7xl">
@@ -56,7 +51,7 @@
         </aside>
         <div class="min-w-0">
             @yield('info')
-            @if($active !== 'contact' && ($open['contact'] ?? false))
+            @if($active !== 'contact' && ($publicPages['contact'] ?? false))
                 <p class="mt-14 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#cfdad2] pt-6 text-[17px] print:hidden"><span class="font-bold text-[#182820]">{{ $I['help']['title'] }}</span><a href="{{ route('public.contact') }}" class="font-bold text-[#0A4527] underline underline-offset-4 hover:no-underline">{{ $I['help']['action'] }}</a></p>
             @endif
         </div>

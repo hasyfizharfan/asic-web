@@ -11,12 +11,16 @@
     $links = [
         ['#about', __('asic-landing.nav_about'), ''], ['#cfa', __('asic-landing.nav_cfa'), ''], ['#program', $N['nav_program'], ''],
         ['#speakers', $N['nav_speakers'], ''], ['#fees', __('asic-landing.nav_fees'), ''], ['#venue', $N['nav_venue'], ''],
-        ['#committee', $N['nav_committee'], 'wide'], ['#sponsorship', $N['nav_sponsorship'], 'wide'], ['#contact', __('asic-landing.nav_contact'), ''],
+        ['#committee', $N['nav_committee'], 'wide'], ['#sponsorship', $N['nav_sponsorship'], 'wide'],
     ];
+    // Halaman informasi (unduhan, panduan, FAQ, lokasi, dst.) dikumpulkan di satu menu.
+    $I = trans('asic-info');
+    $infoActive = $infoActive ?? null;
+    $infoMenu = \App\Services\PublicContent::menu($publicPages ?? [], $infoActive);
 @endphp
-<div x-data="{ scrolled: {{ $overlay ? 'false' : 'true' }}, open: false, overlay: {{ $overlay ? 'true' : 'false' }},
+<div x-data="{ scrolled: {{ $overlay ? 'false' : 'true' }}, open: false, info: false, overlay: {{ $overlay ? 'true' : 'false' }},
         track() { if (this.overlay) this.scrolled = window.scrollY > (this.scrolled ? 12 : 48); } }"
-     x-init="track()" @scroll.window.passive="track()" @keydown.escape.window="open = false"
+     x-init="track()" @scroll.window.passive="track()" @keydown.escape.window="open = false; info = false"
      class="asic-nav fixed inset-x-0 top-0 z-50 {{ $overlay ? '' : 'is-scrolled' }}" :class="scrolled ? 'is-scrolled' : ''">
     <nav aria-label="{{ $N['nav_label'] }}" class="asic-nav__bar mx-auto flex items-center justify-between gap-4 text-white">
         <a href="{{ $overlay ? '#top' : route('portal.landing') }}" class="flex shrink-0 items-center gap-2.5 leading-none">
@@ -32,6 +36,20 @@
                     <a href="{{ $base.$href }}" class="inline-flex whitespace-nowrap rounded-full px-2.5 py-2 transition hover:bg-white/10 hover:text-[#E9B41A] 2xl:px-3">{{ $label }}</a>
                 @endif
             @endforeach
+            {{-- Menu Informasi: klik atau arahkan kursor; tertutup dengan Esc, klik di luar, atau saat fokus keluar. --}}
+            <div class="relative" @mouseenter="info = true" @mouseleave="info = false" @click.outside="info = false" @focusout="if (! $el.contains($event.relatedTarget)) info = false">
+                <button type="button" @click="info = ! info || $event.detail > 0" :aria-expanded="info.toString()" aria-controls="info-menu" class="inline-flex items-center gap-0.5 whitespace-nowrap rounded-full py-2 pl-2.5 pr-1.5 transition hover:bg-white/10 hover:text-[#E9B41A] {{ $infoActive ? 'font-bold text-[#E9B41A]' : '' }}">{{ $I['nav_label'] }}<span class="material-symbols-outlined !text-[20px] transition-transform duration-200" :class="info ? 'rotate-180' : ''" aria-hidden="true">expand_more</span></button>
+                <div id="info-menu" x-show="info" x-transition.opacity.duration.150ms style="display: none;" class="absolute -right-24 top-full pt-4">
+                    <div class="grid w-[700px] grid-cols-[1.15fr_1.2fr_1fr] gap-x-8 rounded-[20px] bg-white p-7 text-[#182820] shadow-[0_24px_60px_-20px_rgb(4_23_13/.6)] ring-1 ring-[#cfdad2]">
+                        @foreach($infoMenu as $group => $keys)
+                            <div>
+                                <p class="text-[15px] font-normal text-[#4A584F]">{{ $I['groups'][$group] }}</p>
+                                <ul class="mt-2">@foreach($keys as $key)<li><a href="{{ route('public.'.$key) }}" @if($key === $infoActive) aria-current="page" @endif class="-mx-3 block rounded-[10px] px-3 py-2 text-[16px] font-bold leading-snug {{ $key === $infoActive ? 'bg-[#E2ECE5] text-[#0A4527]' : 'hover:bg-[#EEF4F0] hover:text-[#0A4527]' }}">{{ $I['nav'][$key] }}</a></li>@endforeach</ul>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="hidden shrink-0 items-center gap-2 xl:flex">
             <div class="flex rounded-full bg-white/10 p-1 text-[13px] font-bold ring-1 ring-white/20">
@@ -46,10 +64,18 @@
         </button>
     </nav>
     <div id="mobile-nav" x-show="open" x-transition @click.outside="open = false" style="display: none;"
-         class="mx-auto mt-2 max-w-[1360px] rounded-[24px] bg-[#06291A] p-4 text-white shadow-2xl ring-1 ring-white/10 xl:hidden">
-        <div class="grid gap-1 sm:grid-cols-2">
+         class="mx-auto mt-2 max-h-[calc(100dvh-110px)] max-w-[1360px] overflow-y-auto overscroll-contain rounded-[24px] bg-[#06291A] p-4 text-white shadow-2xl ring-1 ring-white/10 xl:hidden">
+        <div class="grid grid-cols-2 gap-1 sm:grid-cols-4">
             @foreach($links as [$href, $label])
                 <a href="{{ $base.$href }}" @click="open = false" class="rounded-[12px] px-3 py-2.5 text-base hover:bg-white/10">{{ $label }}</a>
+            @endforeach
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-x-1 gap-y-4 border-t border-white/15 pt-4 sm:grid-cols-3">
+            @foreach($infoMenu as $group => $keys)
+                <div class="{{ $loop->last ? 'max-sm:col-span-2' : '' }}">
+                    <p class="px-3 text-[15px] text-white/75">{{ $I['groups'][$group] }}</p>
+                    <ul class="mt-1 {{ $loop->last ? 'max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-1' : '' }}">@foreach($keys as $key)<li><a href="{{ route('public.'.$key) }}" @if($key === $infoActive) aria-current="page" @endif class="block rounded-[12px] px-3 py-2 text-base leading-snug hover:bg-white/10 {{ $key === $infoActive ? 'font-bold text-[#E9B41A]' : '' }}">{{ $I['nav'][$key] }}</a></li>@endforeach</ul>
+                </div>
             @endforeach
         </div>
         <div class="mt-3 flex items-center gap-2 border-t border-white/15 pt-3">

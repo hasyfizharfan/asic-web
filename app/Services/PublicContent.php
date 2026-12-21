@@ -122,6 +122,23 @@ class PublicContent
     }
 
     /**
+     * Susunan menu halaman informasi (navbar dan menu samping); hanya halaman yang punya isi atau sedang dibuka.
+     *
+     * @param  array<string, bool>  $pages  hasil availablePages()
+     * @return array<string, list<string>>
+     */
+    public static function menu(array $pages, ?string $active = null): array
+    {
+        $pages += ['downloads' => true, 'archive' => true];
+
+        return array_filter(array_map(fn (array $keys) => array_values(array_filter($keys, fn ($key) => ($pages[$key] ?? false) || $key === $active)), [
+            'participants' => ['downloads', 'guidelines', 'faq', 'venue', 'travel'],
+            'conference' => ['archive', 'gallery', 'sponsorship', 'contact'],
+            'legal' => ['terms', 'privacy', 'ethics'],
+        ]));
+    }
+
+    /**
      * Halaman publik yang punya isi (untuk nav/footer: tautan hanya tampil bila ada isi).
      *
      * @return array<string, bool>
