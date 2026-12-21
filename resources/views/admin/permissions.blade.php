@@ -10,14 +10,14 @@
     async loadMatrix() {
         this.loading = true; this.loadError = '';
         const response = await window.asicApi.get('/api/admin/roles-permissions'); this.loading = false;
-        if (!response.ok) { this.loadError = response.error || i18n.load_failed; return; }
+        if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; return; }
         const data = response.data?.data || {}; this.draft = JSON.parse(JSON.stringify(data.matrix || {})); this.matrixData = data;
     },
     async loadAudit() {
         this.auditLoading = true; this.auditError = '';
         const response = await window.asicApi.get('/api/admin/roles-permissions/audit-log', { page: this.auditPage, per_page: 10, action: this.auditAction });
         this.auditLoading = false;
-        if (!response.ok) { this.auditError = response.error || i18n.audit_failed; return; }
+        if (!response.ok) { this.auditError = response.error || this.i18n.audit_failed; return; }
         this.auditRows = response.data?.data || []; this.auditLastPage = response.data?.pagination?.last_page || 1;
     },
     async save() {
@@ -25,16 +25,16 @@
         this.saving = true; this.formError = '';
         const response = await window.asicApi.post('/api/admin/roles-permissions', { matrix: this.draft, audit_note: this.auditNote });
         this.saving = false;
-        if (!response.ok) { this.formError = response.error || i18n.save_failed; return; }
+        if (!response.ok) { this.formError = response.error || this.i18n.save_failed; return; }
         const saved = JSON.parse(JSON.stringify(response.data?.data?.matrix || this.draft)); this.matrixData.matrix = saved; this.draft = JSON.parse(JSON.stringify(saved));
-        await this.loadAudit(); window.asicApi.showToast(response.data?.message || i18n.saved, 'success');
+        await this.loadAudit(); window.asicApi.showToast(response.data?.message || this.i18n.saved, 'success');
     },
     async reset() {
         this.formError = '';
         const response = await window.asicApi.post('/api/admin/roles-permissions/reset', {});
-        if (!response.ok) { this.formError = response.error || i18n.reset_failed; return; }
+        if (!response.ok) { this.formError = response.error || this.i18n.reset_failed; return; }
         await Promise.all([this.loadMatrix(), this.loadAudit()]);
-        window.asicApi.showToast(response.data?.message || i18n.reset_done, 'success');
+        window.asicApi.showToast(response.data?.message || this.i18n.reset_done, 'success');
     }
 }">
     <header class="flex flex-wrap items-end justify-between gap-4"><div><h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p></div><div class="flex gap-2"><a href="/api/admin/roles-permissions/audit-log" class="rounded-xl border border-surface-container-highest px-4 py-2 text-sm font-semibold">{{ $t['export_audit'] }}</a><a href="/api/admin/roles-permissions/export" class="rounded-xl border border-surface-container-highest px-4 py-2 text-sm font-semibold">{{ $t['export_matrix'] }}</a></div></header>

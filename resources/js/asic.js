@@ -143,13 +143,24 @@ window.asicScanner = {
 };
 
 /** Pratinjau PDF: jendela di dalam halaman; HP tanpa penampil PDF bawaan membuka tab baru. */
-window.asicPreview = (url, title = '') => {
+window.asicPreview = (url, title = '', kind = 'pdf') => {
     const small = window.matchMedia('(max-width: 640px)').matches;
-    if (navigator.pdfViewerEnabled === false || small) {
+    if (kind === 'pdf' && (navigator.pdfViewerEnabled === false || small)) {
         window.open(url + (url.includes('?') ? '&' : '?') + 'inline=1', '_blank', 'noopener');
         return;
     }
-    window.dispatchEvent(new CustomEvent('asic-preview', { detail: { url, title } }));
+    window.dispatchEvent(new CustomEvent('asic-preview', { detail: { url, title, kind } }));
+};
+
+/** Jenis pratinjau dari nama berkas, mis. "makalah.DOCX" menjadi "docx". */
+window.asicFileKind = (name) => (/\.([a-z0-9]+)$/i.exec(String(name || ''))?.[1] || '').toLowerCase();
+
+/** Menampilkan berkas Word di dalam halaman. Pustakanya hanya diunduh saat dipakai. */
+window.asicRenderDocx = async (url, target) => {
+    const response = await fetch(url, { credentials: 'same-origin' });
+    if (!response.ok) throw new Error(String(response.status));
+    const { renderAsync } = await import('docx-preview');
+    await renderAsync(await response.blob(), target, undefined, { inWrapper: true, ignoreLastRenderedPageBreak: true, renderAltChunks: false });
 };
 
 /** Teks UI untuk JavaScript disuntikkan dari layout (window.asicI18n, lang/{id,en}/asic-common.php 'js'). */

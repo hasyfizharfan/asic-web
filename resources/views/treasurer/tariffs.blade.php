@@ -1,68 +1,129 @@
+{{-- Tarif: satu tabel per periode dan mata uang. Klik sel harga untuk mengubah (permintaan Bang, Des 2026). --}}
 @php($t = fn ($k, $r = []) => __('asic-treasurer.tariffs.'.$k, $r))
 @extends('layouts.portal', ['role' => 'treasurer', 'roleName' => __('asic-treasurer.tariffs.title'), 'title' => __('asic-treasurer.tariffs.title').' — ASIC 2027'])
 
 @section('content')
-<main class="space-y-6" x-data="{
+<main class="space-y-5" x-data="{
     i18n: @js(trans('asic-treasurer.tariffs')),
-    currencies: @js(\App\Support\Currency::ALL),
-    events: @js($events->map(fn($event) => ['id_event' => $event->id_event, 'nama_event' => $event->nama_event])->values()),
-    periods: @js($periods->map(fn($period) => ['id_period' => $period->id_period, 'id_event' => $period->id_event, 'nama_periode' => $period->nama_periode])->values()),
-    fees: [], loading: true, saving: false, loadError: '', fieldErrors: {}, editingId: null,
-    blank() { return { id_event: '', id_period: '', registration_type: 'Regular', jenis_peserta: 'Semua', attendance_mode: 'Luring', tujuan_publikasi: 'Tidak', mata_uang: 'IDR', amount: '', discount: '0' }; },
-    form: null,
-    label(key) { return this.i18n[key].replace(':currency', this.form.mata_uang); },
-    money(value, currency) { return window.asicMoney(value, currency); },
-    get availablePeriods() { return this.periods.filter(period => String(period.id_event) === String(this.form.id_event)); },
-    async init() { this.form = this.blank(); await this.load(); },
+    tab: 'fees',
+    events: @js($events->map(fn($event) => ['id_event' => $event->id_event, 'nama_event' => $event->nama_event, 'status_event' => $event->status_event])->values()),
+    periods: @js($periods->map(fn($period) => ['id_period' => $period->id_period, 'id_event' => $period->id_event, 'nama_periode' => $period->nama_periode, 'mulai' => \App\Support\DateRange::short($period->tanggal_mulai, $period->tanggal_selesai), 'aktif' => $period->status_periode === 'Aktif', 'lewat' => \Illuminate\Support\Carbon::parse($period->tanggal_selesai)->endOfDay()->isPast()])->values()),
+    fees: [], loading: true, saving: false, loadError: '', fieldErrors: {}, form: null,
+    idEvent: '', idPeriod: '', currency: 'IDR',
+    modes: ['Luring', 'Daring'], publications: ['Tidak', 'Prosiding', 'Jurnal'],
+    money(value) { return window.asicMoney(value, this.currency); },
+    get eventPeriods() { return this.periods.filter(p => String(p.id_event) === this.idEvent); },
+    get rows() {
+        const own = this.fees.filter(f => String(f.id_period) === this.idPeriod);
+        const base = [['Presenter', 'Regular'], ['Presenter', 'Student'], ['Listener', 'Regular'], ['Listener', 'Student']];
+        own.forEach(f => { const key = [f.jenis_peserta || 'Semua', f.registration_type]; if (!base.some(b => b[0] === key[0] && b[1] === key[1])) base.push(key); });
+        return base;
+    },
+    cell(group, type, mode, publication) { return this.fees.find(f => String(f.id_period) === this.idPeriod && (f.jenis_peserta || 'Semua') === group && f.registration_type === type && f.attendance_mode === mode && f.tujuan_publikasi === publication && (f.mata_uang || 'IDR') === this.currency) || null; },
+    price(fee) { return Number(fee.final_amount) <= 0 ? this.i18n.free : this.money(fee.final_amount); },
+    async init() {
+        const active = this.events.find(e => e.status_event === 'Aktif') || this.events[0];
+        this.idEvent = String(active?.id_event || ''); this.pickPeriod(); await this.load();
+    },
+    pickPeriod() { const list = this.eventPeriods; this.idPeriod = String((list.find(p => p.aktif) || list.find(p => !p.lewat) || list[0])?.id_period || ''); },
     async load() {
         this.loading = true; this.loadError = '';
-        const response = await window.asicApi.get('/api/registration-fees', { per_page: 100 });
+        const response = await window.asicApi.get('/api/registration-fees', { per_page: 100, id_event: this.idEvent });
         this.loading = false;
         if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; return; }
         const rows = response.data?.data;
         this.fees = Array.isArray(rows) ? rows : (rows?.data || []);
     },
-    resetForm() { this.editingId = null; this.fieldErrors = {}; this.form = this.blank(); },
-    edit(fee) { this.editingId = fee.id_fee; this.fieldErrors = {}; this.form = { id_event: String(fee.id_event), id_period: String(fee.id_period), registration_type: fee.registration_type, jenis_peserta: fee.jenis_peserta || 'Semua', attendance_mode: fee.attendance_mode, tujuan_publikasi: fee.tujuan_publikasi, mata_uang: fee.mata_uang || 'IDR', amount: String(fee.amount), discount: String(fee.discount) }; window.scrollTo({ top: 0, behavior: 'smooth' }); },
+    edit(group, type, mode, publication) {
+        const fee = this.cell(group, type, mode, publication);
+        this.fieldErrors = {};
+        this.form = { id_fee: fee?.id_fee || null, used: Boolean(fee?.is_used), jenis_peserta: group, registration_type: type, attendance_mode: mode, tujuan_publikasi: publication, amount: fee ? String(Number(fee.amount)) : '', discount: fee ? String(Number(fee.discount)) : '0' };
+        this.$nextTick(() => this.$refs.amount?.focus());
+    },
     async save() {
         this.saving = true; this.fieldErrors = {};
-        const payload = { ...this.form, id_event: Number(this.form.id_event), id_period: Number(this.form.id_period), amount: Number(this.form.amount), discount: Number(this.form.discount || 0) };
-        const response = this.editingId ? await window.asicApi.patch('/api/registration-fees/' + this.editingId, payload) : await window.asicApi.post('/api/registration-fees', payload);
+        const { id_fee, used, ...rest } = this.form;
+        const payload = { ...rest, id_event: Number(this.idEvent), id_period: Number(this.idPeriod), mata_uang: this.currency, amount: Number(rest.amount), discount: Number(rest.discount || 0) };
+        const response = id_fee ? await window.asicApi.patch('/api/registration-fees/' + id_fee, payload) : await window.asicApi.post('/api/registration-fees', payload);
         this.saving = false;
         if (!response.ok) { this.fieldErrors = response.errors || {}; window.asicApi.showToast(response.error || this.i18n.save_failed); return; }
-        if (response.data?.message) window.asicApi.showToast(response.data.message, 'success');
-        this.resetForm(); await this.load();
+        this.form = null; window.asicApi.showToast(response.data?.message || this.i18n.saved, 'success'); await this.load();
     },
-    async remove(fee) {
+    async remove() {
         if (!window.confirm(this.i18n.delete_confirm)) return;
-        const response = await window.asicApi.delete('/api/registration-fees/' + fee.id_fee);
+        const response = await window.asicApi.delete('/api/registration-fees/' + this.form.id_fee);
         if (!response.ok) { window.asicApi.showToast(response.error || this.i18n.delete_failed); return; }
-        if (response.data?.message) window.asicApi.showToast(response.data.message, 'success');
-        await this.load();
+        this.form = null; window.asicApi.showToast(response.data?.message || this.i18n.saved, 'success'); await this.load();
     }
 }">
-    <header><h1 class="text-2xl font-bold text-on-surface">{{ $t('heading') }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t('subtitle') }}</p></header>
-    <form x-show="form" @submit.prevent="save()" class="grid gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <h2 class="font-bold sm:col-span-2 lg:col-span-4" x-text="editingId ? i18n.edit.replace(':id', editingId) : i18n.add"></h2>
-        <label class="text-sm font-semibold">{{ $t('event') }}<select x-model="form.id_event" @change="form.id_period = ''" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="">{{ $t('choose_event') }}</option><template x-for="event in events" :key="event.id_event"><option :value="String(event.id_event)" x-text="event.nama_event"></option></template></select><span x-show="fieldErrors.id_event" x-text="fieldErrors.id_event?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('period') }}<select x-model="form.id_period" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="">{{ $t('choose_period') }}</option><template x-for="period in availablePeriods" :key="period.id_period"><option :value="String(period.id_period)" x-text="period.nama_periode"></option></template></select><span x-show="fieldErrors.id_period" x-text="fieldErrors.id_period?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('category') }}<select x-model="form.registration_type" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option>Student</option><option>Regular</option><option>Committee</option></select><span x-show="fieldErrors.registration_type" x-text="fieldErrors.registration_type?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('group') }}<select x-model="form.jenis_peserta" required class="mt-1 block w-full rounded-xl border-surface-container-highest">@foreach(\App\Models\RegistrationFee::PARTICIPANT_GROUPS as $g)<option value="{{ $g }}">{{ $t('groups.'.$g) }}</option>@endforeach</select><span x-show="fieldErrors.jenis_peserta" x-text="fieldErrors.jenis_peserta?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('mode') }}<select x-model="form.attendance_mode" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option>Daring</option><option>Luring</option></select><span x-show="fieldErrors.attendance_mode" x-text="fieldErrors.attendance_mode?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('publication') }}<select x-model="form.tujuan_publikasi" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option>Tidak</option><option>Prosiding</option><option>Jurnal</option></select><span x-show="fieldErrors.tujuan_publikasi" x-text="fieldErrors.tujuan_publikasi?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold">{{ $t('currency') }}<select x-model="form.mata_uang" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><template x-for="currency in currencies" :key="currency"><option :value="currency" x-text="currency"></option></template></select><span x-show="fieldErrors.mata_uang" x-text="fieldErrors.mata_uang?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold"><span x-text="label('amount')"></span><input x-model="form.amount" type="number" min="0" step="0.01" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><span x-show="fieldErrors.amount" x-text="fieldErrors.amount?.[0]" class="text-xs text-error"></span></label>
-        <label class="text-sm font-semibold"><span x-text="label('discount')"></span><input x-model="form.discount" type="number" min="0" step="0.01" class="mt-1 block w-full rounded-xl border-surface-container-highest"><span x-show="fieldErrors.discount" x-text="fieldErrors.discount?.[0]" class="text-xs text-error"></span></label>
-        <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4"><button type="submit" :disabled="saving" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" x-text="saving ? i18n.saving : (editingId ? i18n.save : i18n.add)"></button><button x-show="editingId" type="button" @click="resetForm()" class="rounded-xl border border-surface-container-highest px-5 py-2.5 text-sm font-semibold">{{ $t('cancel') }}</button></div>
-    </form>
-    <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t('loading') }}</p><p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-error"></p>
-    <div x-show="!loading && !loadError" class="overflow-x-auto rounded-2xl border border-surface-container-highest bg-surface-container-lowest">
-        <table class="w-full min-w-[900px] text-left text-sm"><thead><tr class="border-b border-surface-container-high text-xs uppercase text-on-surface-variant"><th class="p-3">{{ $t('col_event_period') }}</th><th class="p-3">{{ $t('col_category') }}</th><th class="p-3">{{ $t('col_mode_publication') }}</th><th class="p-3">{{ $t('col_currency') }}</th><th class="p-3">{{ $t('col_amount') }}</th><th class="p-3">{{ $t('col_discount') }}</th><th class="p-3">{{ $t('col_actions') }}</th></tr></thead>
-            <tbody><template x-for="fee in fees" :key="fee.id_fee"><tr class="border-b border-surface-container-highest"><td class="p-3"><span x-text="fee.event?.nama_event || fee.id_event"></span><span class="block text-xs text-on-surface-variant" x-text="fee.period?.nama_periode || fee.id_period"></span></td><td class="p-3"><span x-text="fee.registration_type"></span><span class="block text-xs text-on-surface-variant" x-text="i18n.groups[fee.jenis_peserta] || fee.jenis_peserta"></span></td><td class="p-3"><span x-text="fee.attendance_mode"></span><span class="block text-xs text-on-surface-variant" x-text="fee.tujuan_publikasi"></span></td><td class="p-3 font-semibold" x-text="fee.mata_uang || 'IDR'"></td><td class="p-3" x-text="money(fee.amount, fee.mata_uang)"></td><td class="p-3" x-text="money(fee.discount, fee.mata_uang)"></td><td class="space-x-2 p-3"><button type="button" @click="edit(fee)" class="icon-btn" aria-label="{{ $t('btn_edit') }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button><button type="button" @click="remove(fee)" class="icon-btn icon-btn-danger" aria-label="{{ $t('btn_delete') }}"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button></td></tr></template></tbody>
-        </table>
-        <p x-show="!fees.length" class="p-5 text-sm text-on-surface-variant">{{ $t('empty') }}</p>
+    <h1 class="font-bold">{{ $t('heading') }}</h1>
+
+    <div class="flex flex-wrap gap-1 rounded-2xl bg-surface-container p-1 sm:w-fit" role="tablist">
+        @foreach(['fees' => 'sell', 'addons' => 'add_shopping_cart', 'settings' => 'event'] as $key => $icon)
+            <button type="button" role="tab" @click="tab = '{{ $key }}'" :aria-selected="(tab === '{{ $key }}').toString()" :class="tab === '{{ $key }}' ? 'bg-primary text-white' : 'text-on-surface hover:bg-surface-container-high'" class="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[15px] font-bold"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">{{ $icon }}</span>{{ $t('tabs.'.$key) }}</button>
+        @endforeach
     </div>
+
+    <section x-show="tab === 'fees'" class="space-y-4">
+        <div class="flex flex-wrap items-center gap-3">
+            <template x-if="events.length > 1"><select x-model="idEvent" @change="pickPeriod(); load()" aria-label="{{ $t('event') }}" class="w-auto"><template x-for="event in events" :key="event.id_event"><option :value="String(event.id_event)" x-text="event.nama_event" :selected="String(event.id_event) === idEvent"></option></template></select></template>
+            <div class="flex flex-wrap gap-2" role="group" aria-label="{{ $t('period') }}">
+                <template x-for="period in eventPeriods" :key="period.id_period">
+                    <button type="button" @click="idPeriod = String(period.id_period)" :aria-pressed="(idPeriod === String(period.id_period)).toString()" :class="idPeriod === String(period.id_period) ? 'border-primary bg-[#E2ECE5]' : 'border-surface-container-highest bg-surface-container-lowest hover:border-primary'" class="rounded-xl border px-4 py-1.5 text-left leading-tight"><b class="block text-[15px]" x-text="period.nama_periode"></b><span class="text-[13px] text-on-surface-variant" x-text="period.lewat ? i18n.ended : period.mulai"></span></button>
+                </template>
+            </div>
+            <div class="ml-auto flex rounded-xl bg-surface-container p-1" role="group" aria-label="{{ $t('currency') }}">
+                @foreach(\App\Support\Currency::ALL as $c)<button type="button" @click="currency = '{{ $c }}'" :aria-pressed="(currency === '{{ $c }}').toString()" :class="currency === '{{ $c }}' ? 'bg-primary text-white' : ''" class="rounded-lg px-4 py-1.5 text-[15px] font-bold">{{ $c }}</button>@endforeach
+            </div>
+        </div>
+
+        <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4">{{ $t('loading') }}</p>
+        <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-on-error-container"></p>
+        <p x-show="!loading && !eventPeriods.length" class="rounded-xl bg-surface-container-low p-4">{{ $t('no_period') }}</p>
+
+        <div x-show="!loading && !loadError && idPeriod" class="overflow-x-auto rounded-2xl border border-surface-container-highest bg-surface-container-lowest">
+            <table class="w-full min-w-[720px] text-left">
+                <thead><tr class="border-b border-surface-container-highest"><th class="px-5 py-3">{{ $t('group') }}</th><template x-for="publication in publications" :key="publication"><th class="px-3 py-3" x-text="i18n.pubs[publication]"></th></template></tr></thead>
+                <template x-for="mode in modes" :key="mode">
+                    <tbody>
+                        <tr class="bg-surface-container-low"><th colspan="4" class="px-5 py-2 text-left text-primary" x-text="i18n.modes[mode]"></th></tr>
+                        <template x-for="[group, type] in rows" :key="mode + group + type">
+                            <tr class="border-b border-surface-container-high last:border-0">
+                                <td class="px-5 py-2.5"><b class="text-[16px]" x-text="i18n.groups[group]"></b> <span class="text-on-surface-variant" x-text="i18n.types[type] || type"></span></td>
+                                <template x-for="publication in publications" :key="publication">
+                                    <td class="px-3 py-2">
+                                        <button type="button" x-show="group !== 'Listener' || publication === 'Tidak' || cell(group, type, mode, publication)" @click="edit(group, type, mode, publication)" x-data="{ get fee() { return cell(group, type, mode, publication); } }" class="group inline-flex min-h-10 min-w-[128px] items-center justify-between gap-2 rounded-xl border px-3 text-[16px] tabular-nums" :class="fee ? 'border-surface-container-highest font-bold hover:border-primary hover:bg-[#E2ECE5]' : 'border-dashed border-surface-container-highest text-on-surface-variant hover:border-primary'">
+                                            <span x-text="fee ? price(fee) : i18n.set"></span><span class="material-symbols-outlined text-[17px] text-on-surface-variant" aria-hidden="true" x-text="fee ? (fee.is_used ? 'lock' : 'edit') : 'add'"></span>
+                                        </button>
+                                    </td>
+                                </template>
+                            </tr>
+                        </template>
+                    </tbody>
+                </template>
+            </table>
+        </div>
+    </section>
+
+    {{-- Ubah satu harga --}}
+    <div x-show="form" x-cloak class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" @click.self="form = null" @keydown.escape.window="form = null">
+        <template x-if="form">
+            <form @submit.prevent="save()" class="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-2xl">
+                <div><h2 class="text-xl font-bold" x-text="i18n.groups[form.jenis_peserta] + ', ' + (i18n.types[form.registration_type] || form.registration_type)"></h2><p class="mt-0.5 text-on-surface-variant" x-text="[i18n.modes[form.attendance_mode], i18n.pubs[form.tujuan_publikasi], eventPeriods.find(p => String(p.id_period) === idPeriod)?.nama_periode].join(' · ')"></p></div>
+                <p x-show="form.used" class="rounded-xl bg-[#FEF6D8] p-3 text-[15px] font-bold text-[#5c4600]">{{ $t('used_note') }}</p>
+                <label class="block font-bold"><span x-text="i18n.amount.replace(':currency', currency)"></span><input x-ref="amount" x-model="form.amount" type="number" min="0" step="0.01" required :disabled="form.used" class="mt-1 w-full"><span x-show="fieldErrors.amount" x-text="fieldErrors.amount?.[0]" class="text-sm text-error"></span></label>
+                <label class="block font-bold"><span x-text="i18n.discount.replace(':currency', currency)"></span><input x-model="form.discount" type="number" min="0" step="0.01" :disabled="form.used" class="mt-1 w-full"><span x-show="fieldErrors.discount" x-text="fieldErrors.discount?.[0]" class="text-sm text-error"></span></label>
+                <p x-show="fieldErrors.registration_type" x-text="fieldErrors.registration_type?.[0]" class="text-sm text-error"></p>
+                <div class="flex items-center gap-2">
+                    <button x-show="!form.used" type="submit" :disabled="saving" class="h-11 rounded-xl bg-primary px-5 font-bold text-white disabled:opacity-50" x-text="saving ? i18n.saving : i18n.save"></button>
+                    <button type="button" @click="form = null" class="h-11 rounded-xl border border-surface-container-highest px-5 font-bold">{{ $t('cancel') }}</button>
+                    <button x-show="form.id_fee && !form.used" type="button" @click="remove()" class="ml-auto h-11 rounded-xl px-4 font-bold text-error hover:bg-error-container">{{ $t('btn_delete') }}</button>
+                </div>
+            </form>
+        </template>
+    </div>
+
+    <div x-show="tab === 'addons'" x-cloak>@include('treasurer._addons')</div>
+    <div x-show="tab === 'settings'" x-cloak>@include('settings._periods_payment')</div>
 </main>
-@include('treasurer._addons')
-<div class="mt-6">@include('settings._periods_payment')</div>
 @endsection

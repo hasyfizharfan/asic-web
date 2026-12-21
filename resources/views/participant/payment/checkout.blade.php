@@ -18,7 +18,7 @@
         if (!this.registration) { this.loadError = this.i18n.no_registration; this.loading = false; return; }
         if (!this.registration.invoice?.id_invoice) {
             const presenter = ['Oral Presenter', 'Poster Presenter'].includes(this.registration.participation_type);
-            this.notice = presenter ? @js(__('asic-participant.flow.invoice_after_acceptance')) : @js(__('asic-participant.flow.invoice_unavailable'));
+            this.notice = this.registration.abstract_submission?.status_abstrak === 'Diterima' ? @js(__('asic-participant.portal.dashboard.actions.loa_invoice.title')) : presenter ? @js(__('asic-participant.flow.invoice_after_acceptance')) : @js(__('asic-participant.flow.invoice_unavailable'));
             this.loading = false; return;
         }
         const invoiceResponse = await window.asicApi.get('/api/invoices/' + this.registration.invoice.id_invoice);
@@ -56,7 +56,6 @@
 }">
     <header class="space-y-1">
         <h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1>
-        <p class="text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p>
     </header>
 
     <div x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-5 text-sm">{{ $t['loading'] }}</div>
@@ -73,7 +72,7 @@
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['due'] }}</dt><dd class="text-[19px] font-bold" x-text="asicDate(invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo)"></dd></div>
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['invoice_no'] }}</dt><dd class="text-[19px] font-bold" x-text="invoice.nomor_invoice"></dd></div>
             </dl>
-            <div x-show="!isFree" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
+            <div x-show="!isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
                 <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
                 <p x-show="!hasBank && !paymentInfo.paypal_account && !invoice.payment_qr_info" x-text="i18n.contact_treasurer"></p>

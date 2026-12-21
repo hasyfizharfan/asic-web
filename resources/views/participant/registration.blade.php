@@ -7,6 +7,20 @@
 @endphp
 
 @section('content')
+@if($active = $registrations->firstWhere('registration_status', 'Terdaftar'))
+    <main class="mx-auto max-w-3xl space-y-5">
+        <h1 class="font-bold">{{ $t['title'] }}</h1>
+        <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+            <p class="flex items-center gap-2.5 text-xl font-bold text-primary"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>{{ $t['done_title'] }}</p>
+            <dl class="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                @foreach([[$t['event'], $active->event?->nama_event], [$t['period'], $active->registrationPeriod?->nama_periode], [$t['step_type'], $t['types'][$active->participation_type]['title'] ?? $active->participation_type], [$t['category'], $t['categories'][$active->registration_type] ?? $active->registration_type], [$t['mode'], $t['modes'][$active->attendance_mode] ?? $active->attendance_mode], [$t['publication'], $t['publications'][$active->publication_option] ?? $active->publication_option]] as [$label, $value])
+                    <div><dt class="text-[15px] text-on-surface-variant">{{ $label }}</dt><dd class="text-lg font-bold">{{ $value ?: '-' }}</dd></div>
+                @endforeach
+            </dl>
+            <p class="mt-6 flex items-center gap-2 border-t border-surface-container-high pt-4 text-[15px] text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock</span>{{ $t['done_locked'] }}@php($mail = config('asic.contact_email') ?: 'asic@agr.unand.ac.id') <a href="mailto:{{ $mail }}" class="font-bold text-primary underline">{{ $mail }}</a></p>
+        </section>
+    </main>
+@else
 <div class="mx-auto max-w-4xl space-y-6" x-data="{
     i18n: @js($t),
     participationType: @js($startType),
@@ -180,4 +194,5 @@
         </section>
     </form>
 </div>
+@endif
 @endsection

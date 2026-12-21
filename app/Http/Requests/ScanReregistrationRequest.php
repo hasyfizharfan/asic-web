@@ -13,6 +13,6 @@ class ScanReregistrationRequest extends FormRequest
 
     public function rules(): array
     {
-        return ['qr_token' => ['required', 'string', 'max:100']];
+        return ['qr_token' => ['required', 'string', 'max:100'], 'uji' => ['sometimes', 'boolean']];
     }
 }

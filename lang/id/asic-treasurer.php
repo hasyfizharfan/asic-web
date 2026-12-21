@@ -8,6 +8,16 @@ return [
 
     // E1 - Tariffs
     'tariffs' => [
+        'tabs' => ['fees' => 'Tarif', 'addons' => 'Layanan tambahan', 'settings' => 'Periode & rekening'],
+        'free' => 'Gratis',
+        'set' => 'Isi',
+        'saved' => 'Tarif tersimpan.',
+        'ended' => 'Sudah berakhir',
+        'no_period' => 'Belum ada periode. Buat dulu di tab Periode & rekening.',
+        'used_note' => 'Tarif ini sudah dipakai di invoice, jadi tidak bisa diubah.',
+        'pubs' => ['Tidak' => 'Tanpa publikasi', 'Prosiding' => '+ Prosiding', 'Jurnal' => '+ Jurnal'],
+        'modes' => ['Luring' => 'Luring (onsite)', 'Daring' => 'Daring (online)'],
+        'types' => ['Regular' => 'Umum', 'Student' => 'Mahasiswa', 'Committee' => 'Panitia'],
         'title' => 'Tarif Pendaftaran',
         'heading' => 'Tarif pendaftaran',
         'subtitle' => 'Peserta Indonesia ditagih IDR, negara lain USD.',
@@ -19,7 +29,7 @@ return [
         'choose_period' => 'Pilih periode',
         'category' => 'Kategori',
         'group' => 'Jenis peserta',
-        'groups' => ['Semua' => 'Semua', 'Presenter' => 'Presenter', 'Listener' => 'Non-presenter (Listener)'],
+        'groups' => ['Semua' => 'Semua peserta', 'Presenter' => 'Presenter', 'Listener' => 'Non-presenter'],
         'mode' => 'Moda',
         'publication' => 'Opsi publikasi',
         'currency' => 'Mata uang',

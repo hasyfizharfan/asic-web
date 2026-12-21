@@ -10,16 +10,16 @@
         this.loading = true;
         const signaturesResponse = await window.asicApi.get('/api/digital-signatures');
         this.loading = false;
-        if (!signaturesResponse.ok) { this.loadError = signaturesResponse.error || i18n.load_failed; return; }
+        if (!signaturesResponse.ok) { this.loadError = signaturesResponse.error || this.i18n.load_failed; return; }
         this.signatures = signaturesResponse.data?.data || [];
     },
     async upload(event) {
         this.fieldErrors = {}; this.saving = true;
         const response = await window.asicApi.upload('/api/digital-signatures', new FormData(event.target));
         this.saving = false;
-        if (!response.ok) { this.fieldErrors = response.errors || {}; window.asicApi.showToast(response.error || i18n.save_failed); return; }
+        if (!response.ok) { this.fieldErrors = response.errors || {}; window.asicApi.showToast(response.error || this.i18n.save_failed); return; }
         event.target.reset(); await this.load();
-        window.asicApi.showToast(response.data?.message || i18n.saved, 'success');
+        window.asicApi.showToast(response.data?.message || this.i18n.saved, 'success');
     }
 }">
     <header><h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p></header>

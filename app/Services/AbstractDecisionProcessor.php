@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\AbstractSubmission;
 use App\Models\IssuedDocument;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -25,6 +26,15 @@ class AbstractDecisionProcessor
         $result = ['documents' => [], 'invoice' => null, 'warnings' => []];
         if (in_array($abstract->status_abstrak, ['Diterima', 'Ditolak'], true)) {
             app(StatusNotifier::class)->notify($reg, $abstract->status_abstrak === 'Diterima' ? 'abstract_accepted' : 'abstract_rejected', 'abstract:'.$abstract->id_abstract.':'.$abstract->status_abstrak);
+        }
+
+        if ($abstract->status_abstrak === 'Revisi') {
+            $review = $abstract->latestReview()->first();
+            app(StatusNotifier::class)->notify($reg, 'abstract_revision', 'abstract:'.$abstract->id_abstract.':revisi:'.$review?->id_review, [
+                'due' => $abstract->batas_revisi?->toDateString(), 'note' => Str::limit((string) $review?->catatan_review, 600),
+            ]);
+
+            return $result;
         }
 
         try {

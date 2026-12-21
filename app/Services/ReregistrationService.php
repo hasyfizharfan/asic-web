@@ -18,7 +18,7 @@ class ReregistrationService
     /**
      * @return array{status: int, message: string, registration: Registration|null}
      */
-    public function register(Event $event, Registration $registration, UserAccount $actor): array
+    public function register(Event $event, Registration $registration, UserAccount $actor, bool $trial = false): array
     {
         $registration->loadMissing('invoice');
 
@@ -35,6 +35,10 @@ class ReregistrationService
         }
         if ($registration->invoice?->status_pembayaran !== 'Terverifikasi') {
             return $reject(Response::HTTP_FORBIDDEN, 'payment_unverified');
+        }
+        if ($trial) {
+            // Mode uji: semua syarat QR sudah diperiksa, tetapi tidak ada yang dicatat.
+            return ['status' => Response::HTTP_OK, 'message' => __('asic-api.reregistration.trial_ok'), 'registration' => $registration];
         }
         if ($registration->reregistered_at !== null) {
             return $reject(Response::HTTP_CONFLICT, 'already');

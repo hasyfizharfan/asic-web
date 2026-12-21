@@ -111,6 +111,7 @@ class ReportService
                 'diterima' => $accepted,
                 'ditolak' => $rejected,
                 'menunggu_seleksi' => (int) ($byStatus['Diajukan'] ?? 0),
+                'revisi' => (int) ($byStatus['Revisi'] ?? 0),
                 'acceptance_rate_percent' => $decided > 0 ? round($accepted / $decided * 100, 2) : null,
             ],
             'reviews_total' => DB::table('abstract_review')->whereIn('id_abstract', $q->clone()->select('id_abstract'))->count(),
@@ -322,7 +323,7 @@ class ReportService
                 array_map(fn ($r) => [$r['key'], 'Negara', $r['total']], $part['by_country'])
             )],
             'Abstrak' => [['Kelompok', 'Nilai', 'Jumlah'], array_merge(
-                [['Total', '', $abs['total']], ['Diterima', '', $abs['selection']['diterima']], ['Ditolak', '', $abs['selection']['ditolak']], ['Menunggu seleksi', '', $abs['selection']['menunggu_seleksi']]],
+                [['Total', '', $abs['total']], ['Diterima', '', $abs['selection']['diterima']], ['Ditolak', '', $abs['selection']['ditolak']], ['Menunggu seleksi', '', $abs['selection']['menunggu_seleksi']], ['Perlu revisi', '', $abs['selection']['revisi']]],
                 array_map(fn ($r) => ['Metode', $r['key'], $r['total']], $abs['by_presentation_method']),
                 array_map(fn ($r) => ['Scope', $r['key'], $r['total']], $abs['by_scope'])
             )],

@@ -84,6 +84,9 @@ return [
 
     // D3 - Re-registration
     'reregistration' => [
+        'trial_toggle' => 'Mode uji',
+        'trial_note' => 'Mode uji menyala. QR diperiksa seperti biasa, tetapi tidak dicatat.',
+        'result_trial' => 'QR valid (uji)',
         'page_title' => 'Registrasi ulang',
         'eyebrow' => 'Meja sekretariat',
         'heading' => 'Registrasi ulang peserta luring',
@@ -364,6 +367,12 @@ return [
     ],
 
     'attendance_page' => [
+        'choose_session' => 'Pilih sesi',
+        'state_live' => 'Berlangsung',
+        'state_soon' => 'Akan datang',
+        'state_past' => 'Selesai',
+        'checked_in' => ':n hadir',
+        'show_past' => 'Tampilkan :n sesi yang sudah selesai',
         'events_failed' => 'Event gagal dimuat.',
         'sessions_failed' => 'Sesi gagal dimuat.',
         'attendees_failed' => 'Kehadiran gagal dimuat.',

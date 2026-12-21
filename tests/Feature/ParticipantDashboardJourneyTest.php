@@ -60,10 +60,10 @@ class ParticipantDashboardJourneyTest extends TestCase
         $this->actingAs($user, 'sanctum')->withSession(['locale' => 'id'])->get(route('portal.participant.dashboard'))
             ->assertOk()
             ->assertSee('Langkah berikutnya')
-            ->assertSee('Abstrak sedang ditinjau')
+            ->assertSee('Abstrak sedang dinilai')
             ->assertSee('Smart Irrigation for Paddy')
             ->assertSee('Batas kirim abstrak')
-            ->assertSee('Kontak Contoh')
+            ->assertSee('sekretariat@example.test')
             ->assertSee('aria-current="step"', false);
 
         $this->actingAs($user, 'sanctum')->withSession(['locale' => 'en'])->get(route('portal.participant.dashboard'))

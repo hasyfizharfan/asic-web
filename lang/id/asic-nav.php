@@ -7,6 +7,8 @@ return [
     'portal_treasurer' => 'Portal Bendahara',
     'portal_admin' => 'Portal Administrator',
 
+    'groups' => ['register' => 'Pendaftaran', 'event' => 'Seminar', 'account' => 'Akun & berkas', 'participants' => 'Peserta', 'website' => 'Website', 'fees' => 'Biaya', 'payments' => 'Pembayaran', 'review' => 'Penilaian', 'access' => 'Akses', 'documents' => 'Dokumen resmi'],
+    'done' => 'Selesai',
     'dashboard' => 'Dasbor',
     'my_abstract' => 'Abstrak Saya',
     'payment' => 'Pembayaran',

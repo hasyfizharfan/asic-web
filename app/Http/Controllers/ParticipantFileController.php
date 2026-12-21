@@ -305,6 +305,10 @@ class ParticipantFileController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
+        if (strtolower(pathinfo($participantFile->file_path, PATHINFO_EXTENSION)) === 'pdf' && request()->boolean('inline')) {
+            return $privateDisk->response($participantFile->file_path, basename((string) $participantFile->nama_file), ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff'], 'inline');
+        }
+
         return $privateDisk->download(
             $participantFile->file_path,
             $participantFile->nama_file

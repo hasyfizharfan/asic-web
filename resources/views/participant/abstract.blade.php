@@ -5,9 +5,11 @@
 <main class="mx-auto max-w-3xl space-y-6" x-data="{
     i18n: @js($t), registrations: [], registration: null, abstractSubmission: null,
     loading: true, submitting: false, loadError: '', fieldErrors: {}, editing: false,
+    get revising() { return this.abstractSubmission?.status_abstrak === 'Revisi' && (!this.abstractSubmission.batas_revisi || new Date(String(this.abstractSubmission.batas_revisi).slice(0, 10) + 'T23:59:59+07:00') > new Date()); },
+    get canReplace() { return this.abstractSubmission?.status_abstrak === 'Diajukan' || this.revising; },
     startEdit() {
         this.editing = true;
-        this.$nextTick(() => { const f = this.$refs.absForm; f.judul_abstrak.value = this.abstractSubmission.judul_abstrak || ''; f.scope.value = this.abstractSubmission.scope || ''; f.metode_presentasi.value = this.abstractSubmission.metode_presentasi || 'Oral'; f.judul_abstrak.focus(); });
+        this.$nextTick(() => { const f = this.$refs.absForm; f.judul_abstrak.value = this.abstractSubmission.judul_abstrak || ''; f.scope.value = this.abstractSubmission.scope || ''; f.kata_kunci.value = this.abstractSubmission.kata_kunci || ''; f.metode_presentasi.value = this.abstractSubmission.metode_presentasi || 'Oral'; f.judul_abstrak.focus(); });
     },
     async init() { await this.load(); },
     async load() {
@@ -34,7 +36,6 @@
 }">
     <header>
         <h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1>
-        <p class="mt-1 text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p>
     </header>
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
@@ -43,21 +44,23 @@
             <div class="space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <p class="min-w-0 flex-1 text-[22px] font-bold leading-snug" x-text="abstractSubmission.judul_abstrak"></p>
-                    <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || 'bg-[#E8F0FE] text-[#1a4fa0]'" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
+                    <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || (abstractSubmission.status_abstrak === 'Revisi' ? 'bg-[#FEF6D8] text-[#7a5d00]' : 'bg-[#E8F0FE] text-[#1a4fa0]')" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
                 </div>
                 <dl class="flex flex-wrap gap-x-10 gap-y-3 border-t border-surface-container-highest pt-4">
                     <div><dt class="text-[15px] text-on-surface-variant">{{ $t['field_scope'] }}</dt><dd class="text-[18px] font-bold" x-text="(@js(config('abstract-scopes', [])))[abstractSubmission.scope] || abstractSubmission.scope || '-'"></dd></div>
                     <div><dt class="text-[15px] text-on-surface-variant">{{ $t['field_method'] }}</dt><dd class="text-[18px] font-bold" x-text="abstractSubmission.metode_presentasi || '-'"></dd></div>
-                    <div><dt class="text-[15px] text-on-surface-variant">{{ $t['payment'] }}</dt><dd class="text-[18px] font-bold" x-text="asicStatus(registration?.invoice?.status_pembayaran) || @js(__('asic-participant.flow.invoice_after_acceptance'))"></dd></div>
+                    <div><dt class="text-[15px] text-on-surface-variant">{{ $t['payment'] }}</dt><dd class="text-[18px] font-bold" x-text="asicStatus(registration?.invoice?.status_pembayaran) || (abstractSubmission.status_abstrak === 'Diterima' ? @js(__('asic-participant.portal.dashboard.preparing')) : @js(__('asic-participant.flow.invoice_after_acceptance')))"></dd></div>
                 </dl>
-                <template x-if="abstractSubmission.status_abstrak !== 'Diajukan' && abstractSubmission.latest_review?.catatan_review">
-                    <div class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3 text-sm"><p class="font-semibold">{{ $t['review_note'] }}</p><p class="mt-1 whitespace-pre-line" x-text="abstractSubmission.latest_review.catatan_review"></p></div>
-                </template>
-                <div class="flex flex-wrap gap-2">
-                    <a :href="'/api/registrations/' + registration.id_registration + '/abstract/download'" class="inline-flex rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">{{ $t['download'] }}</a>
-                    <button type="button" x-show="abstractSubmission.status_abstrak === 'Diajukan' && !editing" @click="startEdit()" class="inline-flex rounded-lg border border-primary px-4 py-2 text-sm font-semibold text-primary">{{ $t['replace'] }}</button>
+                <div x-show="abstractSubmission.status_abstrak === 'Revisi'" class="rounded-xl bg-[#FEF6D8] p-4 text-[#5c4600]">
+                    <p class="text-lg font-bold" x-text="(revising ? i18n.revise_until : i18n.revise_over).replace(':date', asicDate(abstractSubmission.batas_revisi))"></p>
+                    <p class="mt-1.5 whitespace-pre-line text-[16px]" x-text="abstractSubmission.latest_review?.catatan_review || ''"></p>
                 </div>
-                <p x-show="abstractSubmission.status_abstrak === 'Diajukan'" class="text-xs text-on-surface-variant">{{ $t['replace_hint'] }}</p>
+                <div x-show="['Diterima', 'Ditolak'].includes(abstractSubmission.status_abstrak) && abstractSubmission.latest_review?.catatan_review" class="rounded-xl bg-surface-container-low p-4"><p class="font-bold">{{ $t['review_note'] }}</p><p class="mt-1 whitespace-pre-line" x-text="abstractSubmission.latest_review?.catatan_review"></p></div>
+                <div class="flex flex-wrap items-center gap-2.5" x-show="!editing">
+                    <button type="button" x-show="canReplace" @click="startEdit()" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload</span><span x-text="revising ? i18n.upload_revision : i18n.replace"></span></button>
+                    <button type="button" @click="window.asicPreview('/api/registrations/' + registration.id_registration + '/abstract/download', abstractSubmission.judul_abstrak, window.asicFileKind(abstractSubmission.file_abstrak))" class="inline-flex h-11 items-center gap-2 rounded-xl border border-primary px-5 font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>{{ __('asic-common.preview') }}</button>
+                    <span x-show="!canReplace" class="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock</span>{{ $t['locked'] }}</span>
+                </div>
             </div>
         </template>
         <div x-show="!abstractSubmission" class="rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]">{{ __('asic-participant.flow.abstract_payment_note') }}</div>
@@ -78,6 +81,10 @@
                 <select name="metode_presentasi" required class="mt-1 block w-full rounded-xl border-surface-container-highest"><option value="Oral">Oral</option><option value="Poster">Poster</option></select>
             </label>
             <p x-show="fieldErrors.metode_presentasi" x-text="fieldErrors.metode_presentasi?.[0]" class="text-sm text-error"></p>
+            <label class="block text-sm font-semibold">{{ $t['field_keywords'] }}
+                <input name="kata_kunci" maxlength="255" placeholder="{{ $t['keywords_ph'] }}" class="mt-1 block w-full rounded-xl border-surface-container-highest">
+            </label>
+            <p x-show="fieldErrors.kata_kunci" x-text="fieldErrors.kata_kunci?.[0]" class="text-sm text-error"></p>
             <label class="block text-sm font-semibold">{{ $t['field_file'] }}
                 <input type="file" name="file_abstrak" required accept=".pdf,.doc,.docx" class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm">
             </label>

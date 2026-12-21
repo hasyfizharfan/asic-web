@@ -17,6 +17,8 @@ class AbstractSubmissionResource extends JsonResource
             return $this->resource->toArray();
         }
 
+        $deadline = $this->resource->awaitsDecision() ? $this->resource->revisionDeadline() : null;
+
         return [
             'id_abstract' => $this->id_abstract,
             'id_registration' => $this->id_registration,
@@ -25,6 +27,12 @@ class AbstractSubmissionResource extends JsonResource
             'metode_presentasi' => $this->metode_presentasi,
             'tanggal_submit' => $this->tanggal_submit,
             'status_abstrak' => $this->status_abstrak,
+            'kata_kunci' => $this->kata_kunci,
+            'batas_revisi' => $this->batas_revisi?->toDateString(),
+            'file_ext' => strtolower(pathinfo((string) $this->file_abstrak, PATHINFO_EXTENSION)),
+            'awaits_decision' => $this->awaitsDecision(),
+            'can_request_revision' => $deadline !== null,
+            'revision_deadline' => $deadline?->toDateString(),
             'registration' => $this->registration ? [
                 'id_registration' => $this->registration->id_registration,
                 'id_event' => $this->registration->id_event,

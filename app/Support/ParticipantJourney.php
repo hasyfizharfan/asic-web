@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Attendance;
+use App\Models\Participant;
 use App\Models\Registration;
 use App\Services\CertificateEligibility;
 
@@ -14,6 +15,26 @@ use App\Services\CertificateEligibility;
 class ParticipantJourney
 {
     public function __construct(private CertificateEligibility $eligibility) {}
+
+    /**
+     * Rute menu yang tahapnya sudah selesai dan tidak bisa diubah lagi (diberi tanda centang di menu).
+     *
+     * @return list<string>
+     */
+    public static function doneMenus(?Participant $participant): array
+    {
+        $registration = $participant ? Registration::with(['abstractSubmission', 'invoice'])->where('id_participant', $participant->id_participant)
+            ->where('registration_status', 'Terdaftar')->latest('id_registration')->first() : null;
+        if (! $registration) {
+            return [];
+        }
+
+        return array_keys(array_filter([
+            'portal.participant.registration' => true,
+            'portal.participant.abstract' => $registration->abstractSubmission?->status_abstrak === 'Diterima',
+            'portal.participant.payment.checkout' => $registration->invoice?->status_pembayaran === 'Terverifikasi',
+        ]));
+    }
 
     /**
      * @return array{steps: list<array{key: string, state: string}>, current: ?string, cancelled: bool}

@@ -46,7 +46,7 @@ class PublicDownloadController extends Controller
         $template = $this->query(null)->whereKey($id_template)->first();
         abort_unless($template, Response::HTTP_NOT_FOUND);
 
-        return DocumentTemplateController::stream($template, $this->documents->disk());
+        return DocumentTemplateController::stream($template, $this->documents->disk(), request()->boolean('inline'));
     }
 
     public function page(): View

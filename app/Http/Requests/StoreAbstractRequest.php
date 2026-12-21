@@ -26,6 +26,11 @@ class StoreAbstractRequest extends FormRequest
             'judul_abstrak' => ['required', 'string', 'max:255'],
             'scope' => ['required', 'string', 'in:'.implode(',', array_keys(config('abstract-scopes', [])))],
             'metode_presentasi' => ['required', 'in:Oral,Poster'],
+            'kata_kunci' => ['nullable', 'string', 'max:255', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (count(array_filter(array_map('trim', preg_split('/[,;]/', (string) $value)))) > 5) {
+                    $fail(__('asic-api.messages.keywords_max'));
+                }
+            }],
             'file_abstrak' => ['required', 'file', 'mimes:pdf,doc,docx', 'max:10240'],
         ];
     }

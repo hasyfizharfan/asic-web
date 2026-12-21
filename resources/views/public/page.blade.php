@@ -26,7 +26,7 @@
                 @php($guides = $event ? \App\Models\DocumentTemplate::where('id_event', $event->id_event)->where('jenis_dokumen', 'Panduan')->where('status_template', 'Aktif')->get() : collect())
                 @if($guides->isNotEmpty())
                     <section class="rounded-2xl border border-[#d9e3d0] bg-white p-6"><h2 class="text-lg font-bold text-[#0A4527]">{{ __('asic-documents.types.Panduan') }}</h2>
-                        <ul class="mt-2 space-y-1 text-sm">@foreach($guides as $guide)<li><a href="{{ route('public.downloads.file', $guide->id_template) }}" class="text-[#0A4527] underline">{{ $guide->nama_template }}@if($guide->subjenis) · {{ __('asic-documents.subtypes.'.$guide->subjenis) }}@endif @if($guide->bahasa) · {{ strtoupper($guide->bahasa) }}@endif</a></li>@endforeach</ul>
+                        <ul class="mt-2 space-y-1 text-sm">@foreach($guides as $guide)<li class="flex flex-wrap items-center gap-3"><button type="button" x-data @click="window.asicPreview(@js(route('public.downloads.file', $guide->id_template)), @js($guide->nama_template), @js(strtolower(pathinfo((string) $guide->file_template, PATHINFO_EXTENSION))))" class="font-bold text-[#0A4527]">{{ __('asic-common.preview') }}</button><a href="{{ route('public.downloads.file', $guide->id_template) }}" class="text-[#0A4527] underline">{{ $guide->nama_template }}@if($guide->subjenis) · {{ __('asic-documents.subtypes.'.$guide->subjenis) }}@endif @if($guide->bahasa) · {{ strtoupper($guide->bahasa) }}@endif</a></li>@endforeach</ul>
                     </section>
                 @endif
                 @if($blocks->isEmpty() && $guides->isEmpty())<p class="rounded-2xl bg-white p-6 text-sm text-[#3b4a40]">{{ __('asic-public.empty_page') }}</p>@endif

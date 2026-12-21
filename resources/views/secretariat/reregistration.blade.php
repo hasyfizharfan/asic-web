@@ -8,12 +8,14 @@
     events: [], idEvent: '', query: '', results: [], selected: null, qrToken: '',
     searching: false, busy: false, error: '', result: null,
     get event() { return this.events.find(e => String(e.id_event) === this.idEvent) || null; },
+    trialChoice: null,
+    get trial() { return this.trialChoice ?? !this.isFirstDay; },
     get isFirstDay() { return !!this.event && String(this.event.tanggal_mulai || '').slice(0, 10) === this.today; },
     async init() {
         const response = await window.asicApi.get('/api/content/events', { per_page: 100 });
         if (!response.ok) { this.error = response.error || this.i18n.load_events_failed; return; }
         this.events = response.data?.data || [];
-        this.idEvent = String(this.events[0]?.id_event || '');
+        this.idEvent = String((this.events.find(e => e.status_event === 'Aktif') || this.events[0])?.id_event || '');
     },
     async search() {
         this.error = ''; this.selected = null; this.results = [];
@@ -25,14 +27,14 @@
         this.results = response.data?.data || [];
     },
     show(response) {
-        const kind = response.ok ? 'success' : (response.status === 409 ? 'already' : 'rejected');
+        const kind = response.ok ? (this.trial ? 'trial' : 'success') : (response.status === 409 ? 'already' : 'rejected');
         this.result = { kind, message: response.data?.message || response.error, data: response.data?.data || null };
         if (this.selected && response.data?.data) { this.selected.reregistered_at = response.data.data.reregistered_at; }
     },
     async scan() {
         if (!this.idEvent || !this.qrToken) return;
         this.busy = true; this.result = null;
-        const response = await window.asicApi.post('/api/events/' + this.idEvent + '/reregistration/scan', { qr_token: this.qrToken.trim() });
+        const response = await window.asicApi.post('/api/events/' + this.idEvent + '/reregistration/scan', { qr_token: this.qrToken.trim(), uji: this.trial });
         this.busy = false; this.qrToken = '';
         this.show(response);
     },
@@ -51,15 +53,16 @@
     async manual() {
         if (!this.idEvent || !this.selected) return;
         this.busy = true; this.result = null;
-        const response = await window.asicApi.post('/api/events/' + this.idEvent + '/reregistration', { id_registration: this.selected.id_registration });
+        const response = await window.asicApi.post('/api/events/' + this.idEvent + '/reregistration', { id_registration: this.selected.id_registration, uji: this.trial });
         this.busy = false;
         this.show(response);
     }
 }">
-    <header class="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-surface-container-low p-6">
-        <div><p class="text-xs font-bold uppercase tracking-widest text-primary">{{ $t('eyebrow') }}</p><h1 class="mt-1 text-2xl font-bold">{{ $t('heading') }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t('subtitle') }}</p></div>
-        <span class="rounded-2xl bg-secondary-container px-3 py-1 text-xs font-semibold text-on-secondary-container">{{ $t('live_badge') }}</span>
+    <header class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="font-bold">{{ $t('heading') }}</h1>
+        <label class="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-surface-container-highest bg-surface-container-lowest px-4 py-2.5 font-bold"><input type="checkbox" :checked="trial" @change="trialChoice = $event.target.checked">{{ $t('trial_toggle') }}</label>
     </header>
+    <p x-show="trial" class="flex items-center gap-3 rounded-2xl bg-[#FEF6D8] p-4 font-bold text-[#5c4600]"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">science</span>{{ $t('trial_note') }}</p>
 
     <p x-show="error" x-text="error" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
 
@@ -68,11 +71,10 @@
             <select x-model="idEvent" class="mt-1 block w-full rounded-xl border-surface-container-highest"><template x-for="item in events" :key="item.id_event"><option :value="String(item.id_event)" x-text="item.nama_event"></option></template></select>
         </label>
         <p class="text-sm" x-show="event"><span class="block text-xs text-on-surface-variant">{{ $t('first_day') }}</span><strong x-text="asicDate(event?.tanggal_mulai)"></strong></p>
-        <p class="rounded-xl px-3 py-2 text-sm font-semibold" x-show="event" :class="isFirstDay ? 'bg-secondary-container text-on-secondary-container' : 'bg-surface-container-high text-on-surface-variant'" x-text="isFirstDay ? i18n.first_day_open : i18n.first_day_closed"></p>
     </section>
 
-    <section x-show="result" role="status" class="rounded-2xl p-5" :class="{ 'bg-secondary-container text-on-secondary-container': result?.kind === 'success', 'bg-tertiary-container text-on-tertiary-container': result?.kind === 'already', 'bg-error-container text-on-error-container': result?.kind === 'rejected' }">
-        <p class="text-xs font-bold uppercase tracking-widest" x-text="result?.kind === 'success' ? i18n.result_success : (result?.kind === 'already' ? i18n.result_already : i18n.result_rejected)"></p>
+    <section x-show="result" role="status" class="rounded-2xl p-5" :class="{ 'bg-secondary-container text-on-secondary-container': result?.kind === 'success', 'bg-tertiary-container text-on-tertiary-container': result?.kind === 'already', 'bg-[#E2ECE5] text-primary': result?.kind === 'trial', 'bg-error-container text-on-error-container': result?.kind === 'rejected' }">
+        <p class="text-xs font-bold uppercase tracking-widest" x-text="result?.kind === 'trial' ? i18n.result_trial : result?.kind === 'success' ? i18n.result_success : (result?.kind === 'already' ? i18n.result_already : i18n.result_rejected)"></p>
         <p class="mt-1 font-semibold" x-text="result?.message"></p>
         <p class="mt-1 text-sm" x-show="result?.data" x-text="(result?.data?.participant?.full_name || '') + ' · #' + (result?.data?.id_registration || '') + ' · ' + (result?.data?.attendance_mode || '') + (result?.data?.reregistered_at ? ' · ' + asicDateTime(result.data.reregistered_at) : '')"></p>
     </section>

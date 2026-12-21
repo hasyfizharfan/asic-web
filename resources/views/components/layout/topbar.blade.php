@@ -44,7 +44,7 @@
                 <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined text-[22px]">person</span></span>
                 <span class="hidden max-w-[180px] text-left leading-tight md:block">
                     <span class="block truncate text-sm font-semibold text-on-surface">{{ $displayName }}</span>
-                    <span class="block truncate text-xs text-on-surface-variant">{{ $roleName }}</span>
+                    <span class="block truncate text-xs text-on-surface-variant">{{ __('asic-nav.portal_'.$role) }}</span>
                 </span>
                 <span class="material-symbols-outlined hidden text-[18px] text-on-surface-variant md:block" :class="open ? 'rotate-180' : ''">expand_more</span>
             </button>

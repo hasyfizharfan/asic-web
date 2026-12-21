@@ -7,6 +7,8 @@ return [
     'portal_treasurer' => 'Treasurer Portal',
     'portal_admin' => 'Admin Portal',
 
+    'groups' => ['register' => 'Registration', 'event' => 'Conference', 'account' => 'Account & files', 'participants' => 'Participants', 'website' => 'Website', 'fees' => 'Fees', 'payments' => 'Payments', 'review' => 'Review', 'access' => 'Access', 'documents' => 'Official documents'],
+    'done' => 'Done',
     'dashboard' => 'Dashboard',
     'my_abstract' => 'My Abstract',
     'payment' => 'Payment',
