@@ -91,7 +91,7 @@
         <div class="lg:col-span-7 bg-surface-container-lowest p-6 sm:p-8 rounded-2xl border border-surface-container-highest shadow-xs space-y-6">
             <!-- Header & Metadata -->
             <div class="space-y-2 border-b border-surface-container-highest pb-5">
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-2xl text-[11px] font-bold bg-primary/10 text-primary">
                     <span class="font-mono">#{{ $abstractId }}</span>
                 </div>
 
@@ -164,7 +164,7 @@
                 </div>
 
                 <template x-if="isSubmitted">
-                    <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center gap-1 shrink-0">
+                    <span class="px-3 py-1 rounded-2xl bg-emerald-100 text-emerald-900 text-xs font-bold flex items-center gap-1 shrink-0">
                         <span class="material-symbols-outlined text-[14px]">lock</span>
                         <span>{{ __('asic-reviewer.readonly_badge') ?? 'Submitted' }}</span>
                     </span>
@@ -214,7 +214,7 @@
                 <div class="pt-2 flex flex-col sm:flex-row items-center gap-3" x-show="!isSubmitted">
 
                     <button type="submit" 
-                            class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#F5C518] hover:bg-[#fed649] text-[#17261D] text-xs font-bold shadow-md transition active:scale-95">
+                            class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#E9B41A] hover:bg-[#F4C63C] text-[#17261D] text-xs font-bold shadow-md transition active:scale-95">
                         <span>{{ __('asic-reviewer.btn_submit_review') ?? 'Simpan Review' }}</span>
                         <span class="material-symbols-outlined text-[16px]">send</span>
                     </button>

@@ -37,7 +37,7 @@
             </table>
         </div>
     @endif
-    <aside class="flex gap-3 rounded-2xl border border-[#cfe6d6] bg-[#E6F4EA]/60 p-4 text-sm text-[#3b4a40]">
+    <aside class="flex gap-3 rounded-2xl border border-[#C6D9CC] bg-[#E2ECE5]/60 p-4 text-sm text-[#3b4a40]">
         <span class="material-symbols-outlined text-[20px] text-primary">info</span>
         <p>{{ $t['proceedings_unavailable'] }} {{ $t['faculty_unavailable'] }}</p>
     </aside>

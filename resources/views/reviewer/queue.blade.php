@@ -56,8 +56,8 @@
                 <template x-for="item in abstracts" :key="item.id"><tr class="hover:bg-surface-container-low/50 transition">
                     <td class="py-4 px-6"><div class="font-bold text-on-surface font-display flex items-baseline gap-2"><span class="font-mono text-xs text-primary" x-text="'#' + item.id"></span><span x-text="item.title"></span></div></td>
                     <td class="py-4 px-6 text-on-surface-variant text-xs font-medium" x-text="item.area"></td>
-                    <td class="py-4 px-6"><span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold" :class="{ 'Diterima': 'bg-[#E6F4EA] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[item.status] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(item.status)"></span></td>
-                    <td class="py-4 px-6 text-right"><a :href="'{{ url('/reviewer/abstracts') }}/' + item.id" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#F5C518] text-[#17261D] font-bold text-xs"><span class="material-symbols-outlined text-[16px]">rate_review</span><span>Tinjau</span></a></td>
+                    <td class="py-4 px-6"><span class="inline-flex px-2.5 py-1 rounded-2xl text-xs font-semibold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[item.status] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(item.status)"></span></td>
+                    <td class="py-4 px-6 text-right"><a :href="'{{ url('/reviewer/abstracts') }}/' + item.id" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#E9B41A] text-[#17261D] font-bold text-xs"><span class="material-symbols-outlined text-[16px]">rate_review</span><span>Tinjau</span></a></td>
                 </tr></template>
                 <tr x-show="!loading && !loadError && abstracts.length === 0"><td colspan="4" class="p-12 text-center text-sm text-on-surface-variant">Belum ada abstrak dalam antrean.</td></tr>
             </tbody>

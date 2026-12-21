@@ -2,15 +2,17 @@
 
 namespace App\Notifications;
 
+use App\Services\EmailVerifier;
 use App\Support\MailGuard;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\HtmlString;
 
 /**
- * Email konfirmasi pendaftaran akun peserta. Bila akun belum terverifikasi, berisi tombol
- * verifikasi (tautan bertanda tangan, berlaku 48 jam); bila sudah, tombol masuk portal.
+ * Email konfirmasi pendaftaran akun peserta. Bila akun belum terverifikasi, berisi kode 6 angka
+ * (App\Services\EmailVerifier) dan tombol verifikasi cadangan (tautan 48 jam); bila sudah, tombol masuk portal.
  * Dikirim langsung (notifyNow) agar peserta tidak menunggu antrean.
  */
 class WelcomeParticipant extends Notification
@@ -18,6 +20,8 @@ class WelcomeParticipant extends Notification
     use Queueable;
 
     public const LINK_HOURS = 48;
+
+    public function __construct(public readonly ?string $code = null) {}
 
     /** @return array<int, string> */
     public function via(object $notifiable): array
@@ -43,6 +47,10 @@ class WelcomeParticipant extends Notification
             ->greeting($name !== '' ? __('asic-notifications.mail.greeting', ['name' => $name]) : __('asic-notifications.mail.greeting_plain'))
             ->line(__($verify ? 'asic-notifications.welcome.created_verify' : 'asic-notifications.welcome.created', ['event' => $event, 'email' => $notifiable->email]));
 
+        if ($verify && $this->code !== null) {
+            $mail->line(new HtmlString('<span style="display:block;background:#E2ECE5;color:#0A4527;padding:18px 12px;text-align:center;font-size:34px;font-weight:bold;letter-spacing:10px;">'.e($this->code).'</span>'))
+                ->line(__('asic-notifications.welcome.code_expiry', ['minutes' => EmailVerifier::CODE_MINUTES]));
+        }
         if ($verify) {
             $mail->action(__('asic-notifications.welcome.verify_button'), self::verificationUrl($notifiable))
                 ->line(__('asic-notifications.welcome.verify_expiry', ['hours' => self::LINK_HOURS]))

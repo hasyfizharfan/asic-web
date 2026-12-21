@@ -16,7 +16,7 @@
 </head>
 <body class="flex min-h-screen items-center justify-center bg-[#F7FAF8] p-4 font-sans text-on-surface antialiased">
 <main class="w-full max-w-md rounded-2xl border border-surface-container-highest bg-white p-8 text-center shadow-sm">
-    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-error/10 text-error">
+    <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-error/10 text-error">
         <span class="material-symbols-outlined text-3xl" aria-hidden="true">block</span>
     </span>
     <p class="mt-4 text-xs font-bold uppercase tracking-[0.2em] text-on-surface-variant">403</p>

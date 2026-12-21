@@ -28,7 +28,7 @@ blockquote {
 }
 
 a {
-    color: #0B5D2E;
+    color: #0A4527;
 }
 
 a img {
@@ -38,7 +38,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #0B5D2E;
+    color: #0A4527;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -103,7 +103,7 @@ img {
 }
 
 .header a {
-    color: #0B5D2E;
+    color: #0A4527;
     font-size: 19px;
     font-weight: bold;
     text-decoration: none;
@@ -240,11 +240,11 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #0B5D2E;
-    border-bottom: 8px solid #0B5D2E;
-    border-left: 18px solid #0B5D2E;
-    border-right: 18px solid #0B5D2E;
-    border-top: 8px solid #0B5D2E;
+    background-color: #0A4527;
+    border-bottom: 8px solid #0A4527;
+    border-left: 18px solid #0A4527;
+    border-right: 18px solid #0A4527;
+    border-top: 8px solid #0A4527;
 }
 
 .button-green,
@@ -268,7 +268,7 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #0B5D2E solid 4px;
+    border-left: #0A4527 solid 4px;
     margin: 21px 0;
 }
 

@@ -56,7 +56,7 @@
         <p class="text-xs text-on-surface-variant">{{ $t['format_help'] }}</p>
         <template x-for="row in rows" :key="row.jenis_dokumen">
             <article class="grid gap-3 rounded-xl border border-surface-container-high bg-surface-container-lowest p-4 md:grid-cols-[14rem_1fr_auto]">
-                <div><p class="font-semibold" x-text="types[row.jenis_dokumen] || row.jenis_dokumen"></p><span x-show="row.bawaan" class="rounded-full bg-surface-container px-2 py-0.5 text-[11px]">{{ $t['builtin'] }}</span></div>
+                <div><p class="font-semibold" x-text="types[row.jenis_dokumen] || row.jenis_dokumen"></p><span x-show="row.bawaan" class="rounded-2xl bg-surface-container px-2 py-0.5 text-[11px]">{{ $t['builtin'] }}</span></div>
                 <label class="text-sm"><span class="sr-only">{{ $t['format'] }}</span><input x-model="row.format_nomor" maxlength="100" class="w-full rounded-lg border-surface-container-highest font-mono text-sm"><span x-show="fieldErrors[row.jenis_dokumen]" x-text="fieldErrors[row.jenis_dokumen]" class="text-xs text-error"></span></label>
                 <div class="flex gap-2 text-sm"><button type="button" @click="saveFormat(row)" :disabled="saving" class="rounded-lg bg-primary px-3 py-2 font-semibold text-white disabled:opacity-40">{{ $t['save'] }}</button><a :href="'/api/document-templates/preview/' + row.jenis_dokumen + '?id_event=' + idEvent" target="_blank" rel="noopener" class="act-btn"><span class="material-symbols-outlined" aria-hidden="true">visibility</span>{{ $t['preview'] }}</a></div>
             </article>

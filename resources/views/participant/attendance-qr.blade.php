@@ -77,7 +77,7 @@
             {{-- Absen sesi: peserta memindai QR sesi yang ditampilkan panitia --}}
             <article class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
                 <div class="flex items-start gap-3">
-                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EA] text-primary"><span class="material-symbols-outlined">qr_code_scanner</span></span>
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined">qr_code_scanner</span></span>
                     <div><h2 class="font-bold">{{ $t('session_checkin') }}</h2><p class="mt-0.5 text-sm text-on-surface-variant">{{ $t('session_note') }}</p></div>
                 </div>
 
@@ -87,11 +87,11 @@
                 <p x-show="cameraOn" class="mt-2 text-center text-xs text-on-surface-variant">{{ $t('camera_hint') }}</p>
 
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button" x-show="!cameraOn" @click="openCamera()" :disabled="scanning" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#168348] disabled:opacity-50"><span class="material-symbols-outlined text-[20px]">photo_camera</span><span x-text="scanning ? i18n.checking : i18n.open_camera"></span></button>
+                    <button type="button" x-show="!cameraOn" @click="openCamera()" :disabled="scanning" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0F6238] disabled:opacity-50"><span class="material-symbols-outlined text-[20px]">photo_camera</span><span x-text="scanning ? i18n.checking : i18n.open_camera"></span></button>
                     <button type="button" x-show="cameraOn" @click="closeCamera()" class="inline-flex items-center gap-2 rounded-xl border border-surface-container-highest px-5 py-2.5 text-sm font-bold"><span class="material-symbols-outlined text-[20px]">close</span>{{ $t('close_camera') }}</button>
                 </div>
 
-                <p x-show="lastSuccess" x-text="lastSuccess" role="status" class="mt-3 flex items-center gap-2 rounded-xl bg-[#E6F4EA] p-3 text-sm font-semibold text-primary"></p>
+                <p x-show="lastSuccess" x-text="lastSuccess" role="status" class="mt-3 flex items-center gap-2 rounded-xl bg-[#E2ECE5] p-3 text-sm font-semibold text-primary"></p>
                 <p x-show="cameraError" x-text="cameraError" role="alert" class="mt-3 rounded-xl bg-error-container p-3 text-sm text-on-error-container"></p>
                 <p x-show="scanError" x-text="scanError" role="alert" class="mt-3 rounded-xl bg-error-container p-3 text-sm text-on-error-container"></p>
                 <p class="mt-3 text-xs text-on-surface-variant">{{ $t('phone_camera_note') }}</p>

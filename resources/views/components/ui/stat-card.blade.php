@@ -15,7 +15,7 @@
         'error' => 'bg-error-container/40 text-error',
         'info' => 'bg-blue-100 text-blue-800',
         'warning' => 'bg-[#FEF6D8] text-[#7a5d00]',
-        default => 'bg-[#E6F4EA] text-primary',
+        default => 'bg-[#E2ECE5] text-primary',
     };
 @endphp
 

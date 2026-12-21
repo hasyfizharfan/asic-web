@@ -58,7 +58,7 @@
                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" />
 
         <div x-show="!fileName" class="space-y-2 pointer-events-none">
-            <div class="w-12 h-12 mx-auto rounded-full bg-primary-fixed/40 text-primary flex items-center justify-center">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-primary-fixed/40 text-primary flex items-center justify-center">
                 <span class="material-symbols-outlined text-[24px]">cloud_upload</span>
             </div>
             <div>

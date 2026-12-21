@@ -6,7 +6,6 @@ return [
     'hero_info' => ['dates' => 'Conference dates', 'dates_default' => '9–10 June 2027', 'field_trip' => 'Field trip 11 June', 'tba' => 'To be announced', 'venue_default' => 'Hotel Santika, Padang'],
     'hero_lead' => 'Connecting research, people and possibilities for sustainable agrifood systems.',
     'btn_register' => 'Create Account',
-    'btn_submit_abstract' => 'Submit Abstract',
     'btn_login' => 'Login',
 
     // Strip
@@ -71,7 +70,6 @@ return [
         'about_default' => 'ASIC is the international scientific conference of the Faculty of Agriculture, Universitas Andalas, bringing together academics, researchers, practitioners, policymakers and students to share research on sustainable agriculture and food systems.',
         'history' => 'The ASIC journey',
         'cfa_lead' => 'Submit an abstract under one of the six scopes below, then choose an oral or poster presentation.',
-        'cfa_rules' => ['Abstract of up to 250 words in English', 'Up to 5 keywords', 'Choose one scope and presentation method'],
         'templates' => 'Download templates',
         'speakers_title' => 'Keynote speakers',
         'passed' => 'Passed',
@@ -87,11 +85,12 @@ return [
         'sponsor_cta' => 'Propose a partnership',
     ],
     'present' => [
-        'title' => 'Two ways to present your research', 'oral' => 'Oral presentation', 'poster' => 'Poster presentation',
-        'oral_lead' => 'Speak to the room with slides in a parallel session.', 'poster_lead' => 'Display a poster and explain it to visitors in person.',
-        'talk' => '7-minute talk', 'discuss' => '3-minute Q&A', 'minutes' => '10 minutes',
-        'parts' => ['Title', 'Authors', 'Abstract', 'Introduction', 'Methods', 'Results', 'Conclusion'],
-        'oral_alt' => 'A speaker in front of a slide screen and an audience', 'poster_alt' => 'A person standing next to a 60 × 160 cm X-banner poster',
+        'title' => 'Oral or poster', 'oral' => 'Oral presentation', 'poster' => 'Poster presentation',
+        'oral_lead' => '7 minutes with slides, then 3 minutes of discussion.', 'poster_lead' => 'A 60 × 160 cm X-banner that you explain to visitors in person.',
+    ],
+    'dates' => [
+        'now_open' => 'Happening now', 'up_next' => 'Up next', 'days_left' => 'days left', 'days_to_go' => 'days to go',
+        'last_day' => 'Last day', 'you_are_here' => 'We are here', 'until' => 'until :time',
     ],
     'footer' => [
         'about' => 'The international scientific conference of the Faculty of Agriculture, Universitas Andalas, bringing together researchers, practitioners and policymakers for sustainable food systems.',
@@ -113,7 +112,6 @@ return [
             'Luring' => ['Participant or presenter certificate', 'Seminar kit and conference book', 'Lunch and two coffee breaks', 'Access to plenary and parallel sessions'],
             'Daring' => ['E-certificate', 'E-conference book', 'Hybrid access to plenary and parallel sessions'],
         ],
-        'publication_eyebrow' => 'Outputs', 'facilities_eyebrow' => 'Facilities',
         'fieldtrip_title' => 'Explore West Sumatra', 'fieldtrip_desc' => 'A one-day field visit after the conference for registered participants.',
         'fee_trip_desc' => 'A one-day field visit after the conference, for onsite participants. Optional and paid separately; choose it when you register.', 'fee_trip_soon' => 'Fee to be announced',
         'sponsor_title' => 'Get in front of the international agrifood community.',

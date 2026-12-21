@@ -18,7 +18,7 @@
         <article class="flex flex-col rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 shadow-sm sm:order-last sm:col-span-2 xl:order-none xl:col-span-1">
             <div class="flex items-start justify-between gap-3">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">{{ $t['verified_total'] }}</p>
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EA] text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified</span></div>
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified</span></div>
             </div>
             <dl class="-mt-2 divide-y divide-surface-container-highest">
                 @foreach($verifiedTotals as $currency => $row)
@@ -39,7 +39,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="font-bold">{{ $t['by_category'] }}</h2>
                 @if($verifiedCount)
-                    <span class="rounded-full bg-[#E6F4EA] px-3 py-1 text-xs font-bold text-primary">{{ $count($verifiedCount, 'verified_invoices') }}</span>
+                    <span class="rounded-2xl bg-[#E2ECE5] px-3 py-1 text-xs font-bold text-primary">{{ $count($verifiedCount, 'verified_invoices') }}</span>
                 @endif
             </div>
 
@@ -60,7 +60,7 @@
                                 </div>
                                 <div class="text-right sm:text-left" title="{{ __('asic-treasurer.dashboard_page.share', ['percent' => $share]) }}">
                                     <p><span class="font-display text-xl font-bold tabular-nums text-on-surface">{{ $row['count'] }}</span> <span class="text-xs text-on-surface-variant">{{ trans_choice('asic-treasurer.dashboard_page.invoice_word', $row['count']) }}</span></p>
-                                    <div class="mt-1 hidden h-1.5 max-w-[120px] rounded-full bg-[#E6F4EA] sm:block" aria-hidden="true"><div class="h-1.5 rounded-full bg-[#168348]" style="width: {{ $share }}%"></div></div>
+                                    <div class="mt-1 hidden h-1.5 max-w-[120px] rounded-2xl bg-[#E2ECE5] sm:block" aria-hidden="true"><div class="h-1.5 rounded-2xl bg-[#0F6238]" style="width: {{ $share }}%"></div></div>
                                 </div>
                                 @foreach(\App\Support\Currency::ALL as $currency)
                                     <p class="tabular-nums sm:text-right {{ $loop->last ? 'text-right' : '' }}">

@@ -61,7 +61,7 @@
                 <span class="material-symbols-outlined text-[20px] shrink-0 transition-transform group-hover:scale-110 {{ $isActive ? 'text-white' : 'text-white/80 group-hover:text-white' }}">{{ $item['icon'] ?? 'circle' }}</span>
                 <span class="flex-1 leading-tight">{{ $item['label'] ?? '' }}</span>
                 @if(!empty($item['badge']))
-                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full {{ $item['badge_class'] ?? 'bg-tertiary-fixed text-primary' }}">
+                    <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-2xl {{ $item['badge_class'] ?? 'bg-tertiary-fixed text-primary' }}">
                         {{ $item['badge'] }}
                     </span>
                 @endif

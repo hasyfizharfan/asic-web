@@ -107,7 +107,7 @@
         <article class="rounded-2xl border border-surface-container-high bg-surface-container-lowest p-5">
             <div class="flex items-start justify-between gap-3">
                 <div><h2 class="font-bold">{{ $t['qr_title'] }}</h2><p class="mt-0.5 text-xs text-on-surface-variant" x-text="session ? session.nama_sesi + ' · ' + asicDateTime(session.waktu) + ' – ' + asicDateTime(session.waktu_selesai) : ''"></p></div>
-                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-bold" :class="sessionOpen ? 'bg-[#E6F4EA] text-primary' : 'bg-surface-container-high text-on-surface-variant'" x-text="sessionOpen ? i18n.live : i18n.outside"></span>
+                <span class="shrink-0 rounded-2xl px-2.5 py-1 text-xs font-bold" :class="sessionOpen ? 'bg-[#E2ECE5] text-primary' : 'bg-surface-container-high text-on-surface-variant'" x-text="sessionOpen ? i18n.live : i18n.outside"></span>
             </div>
             <div class="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
                 <canvas x-ref="sessionQr" width="200" height="200" class="rounded-xl border border-surface-container-high bg-white p-1" role="img" aria-label="{{ $t['qr_alt'] }}"></canvas>
@@ -130,7 +130,7 @@
             </div>
             <div x-show="cameraOn" class="mt-3 overflow-hidden rounded-xl bg-black"><div id="attendance-reader" class="w-full"></div></div>
             <p x-show="cameraError" x-text="cameraError" role="alert" class="mt-3 rounded-xl bg-error-container p-3 text-sm text-on-error-container"></p>
-            <p x-show="scanResult" x-text="scanResult?.message" role="status" class="mt-3 rounded-xl p-3 text-sm font-semibold" :class="scanResult?.ok ? 'bg-[#E6F4EA] text-primary' : 'bg-error-container text-on-error-container'"></p>
+            <p x-show="scanResult" x-text="scanResult?.message" role="status" class="mt-3 rounded-xl p-3 text-sm font-semibold" :class="scanResult?.ok ? 'bg-[#E2ECE5] text-primary' : 'bg-error-container text-on-error-container'"></p>
         </article>
     </section>
 
@@ -140,7 +140,7 @@
 
     {{-- Layar penuh untuk proyektor / berbagi layar Zoom --}}
     <div x-show="projector" x-cloak class="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-5 bg-white p-6 text-center" role="dialog" aria-modal="true" aria-label="{{ $t['projector_aria'] }}">
-        <button type="button" @click="projector = false" class="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-full bg-surface-container-high" aria-label="{{ $t['close'] }}"><span class="material-symbols-outlined">close</span></button>
+        <button type="button" @click="projector = false" class="absolute right-5 top-5 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-surface-container-high" aria-label="{{ $t['close'] }}"><span class="material-symbols-outlined">close</span></button>
         <p class="text-sm font-bold uppercase tracking-[0.2em] text-primary">{{ config('asic.event_short_name', '4th ASIC 2027') }} · {{ $t['projector_label'] }}</p>
         <h2 class="font-serif text-3xl font-semibold text-[#182820] md:text-4xl" x-text="session?.nama_sesi"></h2>
         <canvas x-ref="bigQr" class="rounded-2xl border border-surface-container-high bg-white p-2" role="img" aria-label="{{ $t['qr_alt'] }}"></canvas>

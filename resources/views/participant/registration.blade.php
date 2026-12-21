@@ -75,14 +75,14 @@
     {{-- Data pribadi diambil dari profil --}}
     <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
         <div class="flex items-center gap-4">
-            <span class="flex h-12 w-12 items-center justify-center rounded-full bg-[#E6F4EA] text-primary"><span class="material-symbols-outlined">badge</span></span>
+            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined">badge</span></span>
             <div>
                 <p class="font-bold">{{ $participant?->full_name ?: auth()->user()->email }}</p>
                 <p class="text-sm text-on-surface-variant">{{ collect([$participant?->institution, $participant?->country, auth()->user()->email])->filter()->implode(' · ') }}</p>
-                <p class="mt-1 text-sm"><span class="rounded-full bg-[#FEF6D8] px-2 py-0.5 font-semibold text-[#7a5d00]">{{ str_replace(':currency', $currency, $t['currency_note']) }}</span></p>
+                <p class="mt-1 text-sm"><span class="rounded-2xl bg-[#FEF6D8] px-2 py-0.5 font-semibold text-[#7a5d00]">{{ str_replace(':currency', $currency, $t['currency_note']) }}</span></p>
             </div>
         </div>
-        <a href="{{ route('portal.participant.profile') }}" class="inline-flex min-h-10 items-center gap-2 rounded-[9px] border border-surface-container-highest px-4 py-2 text-sm font-semibold text-primary hover:border-primary"><span class="material-symbols-outlined text-[18px]">edit</span>{{ $t['edit_profile'] }}</a>
+        <a href="{{ route('portal.participant.profile') }}" class="inline-flex min-h-10 items-center gap-2 rounded-2xl border border-surface-container-highest px-4 py-2 text-sm font-semibold text-primary hover:border-primary"><span class="material-symbols-outlined text-[18px]">edit</span>{{ $t['edit_profile'] }}</a>
     </section>
 
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
@@ -91,7 +91,7 @@
     <form x-show="!loading && !loadError" @submit.prevent="handleSubmit()" class="space-y-6" style="display: none;">
         {{-- 1. Event & periode --}}
         <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
-            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">1</span>{{ $t['step_event'] }}</h2>
+            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">1</span>{{ $t['step_event'] }}</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-semibold">{{ $t['event'] }}
                     <select x-model="idEvent" @change="syncPeriod(); chosenAddOns = []" class="mt-1.5 w-full">
@@ -111,11 +111,11 @@
         {{-- 2. Jenis partisipasi --}}
         <fieldset class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
             <legend class="sr-only">{{ $t['step_type'] }}</legend>
-            <h2 class="flex items-center gap-2 text-lg font-bold" aria-hidden="true"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">2</span>{{ $t['step_type'] }}</h2>
-            <div class="mt-4 grid gap-3 sm:grid-cols-3">
+            <h2 class="flex items-center gap-2 text-lg font-bold" aria-hidden="true"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">2</span>{{ $t['step_type'] }}</h2>
+            <div class="mt-4 grid gap-3 px-2 sm:grid-cols-3" x-jelly="participationType" data-swell="0.04" data-barge="2">
                 @foreach(['Oral Presenter' => 'record_voice_over', 'Poster Presenter' => 'image', 'Listener' => 'hearing'] as $value => $icon)
-                    <label class="relative flex cursor-pointer gap-3 rounded-xl border-2 p-4 transition" :class="participationType === @js($value) ? 'border-primary bg-[#E6F4EA]' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
-                        <input type="radio" name="participation_type" value="{{ $value }}" x-model="participationType" class="mt-1">
+                    <label class="asic-choice relative flex cursor-pointer gap-3 border-2 p-4" :class="participationType === @js($value) ? 'is-on' : ''">
+                        <input type="radio" name="participation_type" value="{{ $value }}" x-model="participationType" class="sr-only">
                         <span>
                             <span class="flex items-center gap-1.5 font-bold"><span class="material-symbols-outlined text-[20px] text-primary">{{ $icon }}</span>{{ $t['types'][$value]['title'] }}</span>
                         </span>
@@ -128,13 +128,13 @@
 
         {{-- 3. Kategori, kehadiran, publikasi --}}
         <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
-            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">3</span>{{ $t['step_options'] }}</h2>
+            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">3</span>{{ $t['step_options'] }}</h2>
             @foreach([['category', 'registration_type', 'type', $t['category'], $t['categories']], ['attendanceMode', 'attendance_mode', 'mode', $t['mode'], $t['modes']], ['publicationOption', 'tujuan_publikasi', 'pub', $t['publication'], $t['publications']]] as [$model, $field, $key, $label, $labels])
                 <fieldset class="mt-5">
                     <legend class="text-sm font-semibold">{{ $label }}</legend>
-                    <div class="mt-2 flex flex-wrap gap-2">
+                    <div class="flex flex-wrap gap-3 px-3 py-2.5" x-jelly="{{ $model }}">
                         <template x-for="value in options(@js($field), @js($key))" :key="value">
-                            <label class="cursor-pointer rounded-xl border-2 px-4 py-2.5 text-sm font-semibold transition" :class="{{ $model }} === value ? 'border-primary bg-[#E6F4EA] text-primary' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
+                            <label class="asic-choice relative cursor-pointer border-2 px-4 py-2.5 text-sm font-semibold" :class="{{ $model }} === value ? 'is-on' : ''">
                                 <input type="radio" class="sr-only" :value="value" x-model="{{ $model }}">
                                 <span x-text="(@js($labels))[value] || value"></span>
                             </label>
@@ -149,11 +149,11 @@
 
         {{-- 4. Layanan tambahan, mis. Field Trip (permintaan panitia Des 2026) --}}
         <section x-show="extras.length" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6" style="display: none;">
-            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-white">4</span>{{ $t['extras'] }}</h2>
+            <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">4</span>{{ $t['extras'] }}</h2>
             <p class="mt-1 text-sm text-on-surface-variant">{{ $t['addons_hint'] }}</p>
             <div class="mt-4 grid gap-3">
                 <template x-for="addOn in extras" :key="addOn.id_add_on">
-                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition" :class="chosenAddOns.includes(String(addOn.id_add_on)) ? 'border-primary bg-[#E6F4EA]' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition" :class="chosenAddOns.includes(String(addOn.id_add_on)) ? 'border-primary bg-[#E2ECE5]' : 'border-surface-container-highest hover:border-[#9aaa9e]'">
                         <input type="checkbox" :value="String(addOn.id_add_on)" x-model="chosenAddOns" class="mt-1" data-addon-option>
                         <span class="flex-1">
                             <span class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold" x-text="addOn.nama_add_on"></span><span class="font-mono font-bold text-primary" x-text="'+ ' + money(addOnPrice(addOn))"></span></span>
@@ -172,8 +172,8 @@
                 <p class="text-sm text-on-surface-variant" x-text="participationType === 'Listener' ? i18n.next_listener : i18n.next_presenter"></p>
             </div>
             <div class="flex gap-3">
-                <a href="{{ route('portal.participant.dashboard') }}" class="inline-flex min-h-11 items-center rounded-[9px] border border-surface-container-highest px-5 text-sm font-semibold hover:border-primary">{{ $t['cancel'] }}</a>
-                <button type="submit" :disabled="submitting || !selectedFee" class="inline-flex min-h-11 items-center gap-2 rounded-[9px] bg-primary px-6 text-sm font-bold text-white hover:bg-primary-container">
+                <a href="{{ route('portal.participant.dashboard') }}" class="inline-flex min-h-11 items-center rounded-2xl border border-surface-container-highest px-5 text-sm font-semibold hover:border-primary">{{ $t['cancel'] }}</a>
+                <button type="submit" :disabled="submitting || !selectedFee" class="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-6 text-sm font-bold text-white hover:bg-primary-container">
                     <span x-text="submitting ? i18n.submitting : i18n.submit"></span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
                 </button>
             </div>

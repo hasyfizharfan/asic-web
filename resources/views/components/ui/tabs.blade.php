@@ -23,7 +23,7 @@
                 @endif
                 <span>{{ $tab['label'] }}</span>
                 @if(!empty($tab['badge']))
-                    <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primary-fixed text-primary">{{ $tab['badge'] }}</span>
+                    <span class="px-1.5 py-0.2 rounded-2xl text-[10px] font-bold bg-primary-fixed text-primary">{{ $tab['badge'] }}</span>
                 @endif
             </button>
         @endforeach

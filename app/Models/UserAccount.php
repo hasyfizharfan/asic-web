@@ -67,6 +67,9 @@ class UserAccount extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'verification_code',
+        'verification_code_expires_at',
+        'verification_code_attempts',
     ];
 
     /**
@@ -86,6 +89,8 @@ class UserAccount extends Authenticatable
         return [
             'password' => 'hashed',
             'email_verified_at' => 'datetime',
+            'verification_code_expires_at' => 'datetime',
+            'verification_code_attempts' => 'integer',
         ];
     }
 

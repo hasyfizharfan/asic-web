@@ -39,7 +39,7 @@
     $quick = collect($participantNav ?? [])->reject(fn ($item) => ($item['route'] ?? '') === 'portal.participant.dashboard');
     $stepIcons = ['account' => 'person', 'registration' => 'how_to_reg', 'abstract' => 'description', 'selection' => 'rule', 'loa_invoice' => 'receipt_long', 'payment' => 'payments', 'verification' => 'verified', 'reregistration' => 'qr_code_scanner', 'seminar' => 'groups', 'certificate' => 'workspace_premium'];
     $statusTone = fn (?string $s) => match ($s) {
-        'Diterima', 'Terverifikasi', 'Terdaftar' => 'bg-[#E6F4EA] text-primary',
+        'Diterima', 'Terverifikasi', 'Terdaftar' => 'bg-[#E2ECE5] text-primary',
         'Ditolak', 'Kedaluwarsa', 'Kadaluwarsa', 'Dibatalkan' => 'bg-error-container text-on-error-container',
         'Diajukan', 'Menunggu Verifikasi' => 'bg-[#E8F0FE] text-[#1a4fa0]',
         default => 'bg-[#FEF6D8] text-[#7a5d00]',
@@ -67,7 +67,7 @@
     @if(! $reg)
         <section class="flex flex-col gap-5 rounded-2xl bg-primary p-6 text-white sm:p-8 lg:flex-row lg:items-center lg:justify-between">
             <div><h2 class="text-[26px] font-bold leading-tight sm:text-[30px]">{{ $t['start_title'] }}</h2><p class="mt-2 text-lg text-white/95">{{ $t['start_body'] }}</p></div>
-            <a href="{{ route('portal.participant.registration') }}" class="inline-flex min-h-12 w-fit shrink-0 items-center gap-2 rounded-xl bg-[#F5C518] px-6 text-[17px] font-bold text-[#182820] hover:bg-[#fed649]">{{ $t['start_registration'] }} <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+            <a href="{{ route('portal.participant.registration') }}" class="inline-flex min-h-12 w-fit shrink-0 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[17px] font-bold text-[#182820] hover:bg-[#F4C63C]">{{ $t['start_registration'] }} <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
         </section>
     @else
         @if($journey['cancelled'])
@@ -79,7 +79,7 @@
         <section class="rounded-2xl p-6 text-white sm:p-8 {{ $alert ? 'bg-[#8c1d18]' : 'bg-primary' }}">
             <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                 <div class="max-w-2xl">
-                    <p class="flex items-center gap-2 text-[17px] font-bold text-[#F5C518]"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ $stepIcons[$current] ?? 'flag' }}</span>{{ $t['next_action'] }}</p>
+                    <p class="flex items-center gap-2 text-[17px] font-bold text-[#E9B41A]"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ $stepIcons[$current] ?? 'flag' }}</span>{{ $t['next_action'] }}</p>
                     <h2 class="mt-1.5 text-[26px] font-bold leading-tight sm:text-[32px]">{{ __('asic-participant.portal.dashboard.actions.'.$actionKey.'.title', $actionParams) }}</h2>
                     <p class="mt-2 text-lg leading-snug text-white/95">{{ __('asic-participant.portal.dashboard.actions.'.$actionKey.'.body', $actionParams) }}</p>
                     @if($mustPay)
@@ -89,10 +89,10 @@
                         </dl>
                     @endif
                 </div>
-                <a href="{{ route($actionRoute, $q) }}" class="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#F5C518] px-6 text-[17px] font-bold text-[#182820] hover:bg-[#fed649] sm:w-fit">{{ $action['cta'] }} <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+                <a href="{{ route($actionRoute, $q) }}" class="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[17px] font-bold text-[#182820] hover:bg-[#F4C63C] sm:w-fit">{{ $action['cta'] }} <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
             </div>
             <div class="mt-6">
-                <div class="h-2 overflow-hidden rounded-full bg-white/25"><div class="h-full rounded-full bg-[#F5C518]" style="width: {{ $stepTotal ? round(100 * ($current ? $stepNow - 1 : $stepTotal) / $stepTotal) : 0 }}%"></div></div>
+                <div class="h-2 overflow-hidden rounded-2xl bg-white/25"><div class="h-full rounded-2xl bg-[#E9B41A]" style="width: {{ $stepTotal ? round(100 * ($current ? $stepNow - 1 : $stepTotal) / $stepTotal) : 0 }}%"></div></div>
                 <p class="mt-2 text-[16px] font-bold">{{ str_replace([':n', ':total'], [$stepNow, $stepTotal], $t['step_of']) }}</p>
             </div>
         </section>
@@ -102,7 +102,7 @@
             <ol class="mt-4 space-y-3">
                 @foreach($journey['steps'] as $i => $step)
                     <li class="flex items-center gap-3 text-[17px]">
-                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-bold {{ match ($step['state']) { 'done' => 'bg-primary text-white', 'current' => 'bg-[#F5C518] text-[#182820]', 'failed' => 'bg-error text-white', default => 'bg-surface-container text-on-surface-variant' } }}">@if($step['state'] === 'done')<span class="material-symbols-outlined text-[18px]">check</span>@else{{ $i + 1 }}@endif</span>
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-2xl text-[15px] font-bold {{ match ($step['state']) { 'done' => 'bg-primary text-white', 'current' => 'bg-[#E9B41A] text-[#182820]', 'failed' => 'bg-error text-white', default => 'bg-surface-container text-on-surface-variant' } }}">@if($step['state'] === 'done')<span class="material-symbols-outlined text-[18px]">check</span>@else{{ $i + 1 }}@endif</span>
                         <span class="flex-1 {{ $step['state'] === 'upcoming' ? 'text-on-surface-variant' : 'font-bold' }}">{{ $t['steps'][$step['key']] }}</span>
                     </li>
                 @endforeach
@@ -119,8 +119,8 @@
                         @if(! $loop->last)
                             <span class="absolute left-1/2 top-[19px] h-[3px] w-full {{ $state === 'done' ? 'bg-primary' : 'bg-surface-container-highest' }}" aria-hidden="true"></span>
                         @endif
-                        <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-full text-[17px] font-bold
-                            {{ match ($state) { 'done' => 'bg-primary text-white', 'current' => 'bg-[#F5C518] text-[#182820] ring-4 ring-[#FEF6D8]', 'failed' => 'bg-error text-white ring-4 ring-error-container', default => 'bg-surface-container text-on-surface-variant' } }}">
+                        <span class="relative z-10 flex h-10 w-10 items-center justify-center rounded-2xl text-[17px] font-bold
+                            {{ match ($state) { 'done' => 'bg-primary text-white', 'current' => 'bg-[#E9B41A] text-[#182820] ring-4 ring-[#FEF6D8]', 'failed' => 'bg-error text-white ring-4 ring-error-container', default => 'bg-surface-container text-on-surface-variant' } }}">
                             @if($state === 'done')<span class="material-symbols-outlined text-[18px]">check</span>
                             @elseif($state === 'failed')<span class="material-symbols-outlined text-[18px]">priority_high</span>
                             @else{{ $i + 1 }}@endif
@@ -139,7 +139,7 @@
                     @php $badge = $reg->isPresenter() ? ($abstract?->status_abstrak ?? $t['not_submitted']) : ($invoice?->status_pembayaran ?? $reg->registration_status); @endphp
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <h2 class="{{ $h2 }}"><span class="material-symbols-outlined text-primary" aria-hidden="true">assignment</span>{{ $reg->isPresenter() ? $t['summary'] : $t['registration_summary'] }}</h2>
-                        <span class="rounded-full px-4 py-1.5 text-[16px] font-bold {{ $statusTone($badge) }}">{{ \App\Support\StatusLabel::of($badge) }}</span>
+                        <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold {{ $statusTone($badge) }}">{{ \App\Support\StatusLabel::of($badge) }}</span>
                     </div>
                     @if($reg->isPresenter() && $abstract)
                         <p class="mt-4 text-[20px] font-bold leading-snug">{{ $abstract->judul_abstrak }}</p>
@@ -155,18 +155,18 @@
                         @endforeach
                     </dl>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        @if($reg->isPresenter())<a href="{{ route('portal.participant.abstract', $q) }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-primary px-5 text-[16px] font-bold text-primary hover:bg-[#E6F4EA]">{{ $t['manage_abstract'] }}</a>@endif
-                        <a href="{{ route('portal.participant.documents', $q) }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-primary px-5 text-[16px] font-bold text-primary hover:bg-[#E6F4EA]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>{{ $t['documents'] }} ({{ $documents->where('id_registration', $reg->id_registration)->count() }})</a>
+                        @if($reg->isPresenter())<a href="{{ route('portal.participant.abstract', $q) }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-primary px-5 text-[16px] font-bold text-primary hover:bg-[#E2ECE5]">{{ $t['manage_abstract'] }}</a>@endif
+                        <a href="{{ route('portal.participant.documents', $q) }}" class="inline-flex min-h-11 items-center gap-2 rounded-xl border-2 border-primary px-5 text-[16px] font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder</span>{{ $t['documents'] }} ({{ $documents->where('id_registration', $reg->id_registration)->count() }})</a>
                     </div>
                 </section>
 
                 @if($channel)
                     <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
                         <div class="flex items-center gap-3">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E6F4EA] text-primary"><span class="material-symbols-outlined">forum</span></span>
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined">forum</span></span>
                             <div><h2 class="font-bold">{{ $t['community'] }}</h2><p class="text-xs text-on-surface-variant">{{ $t['community_body'] }}</p></div>
                         </div>
-                        <a href="{{ $channel->url }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-[9px] bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]">group</span>{{ $t['join'] }} ({{ $channel->nama_kanal }})</a>
+                        <a href="{{ $channel->url }}" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center gap-2 rounded-2xl bg-primary px-5 py-2 text-sm font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]">group</span>{{ $t['join'] }} ({{ $channel->nama_kanal }})</a>
                     </section>
                 @endif
 
@@ -211,7 +211,7 @@
                     <ul class="mt-4 space-y-4">
                         @forelse($milestones as $date)
                             @php $past = \Illuminate\Support\Carbon::parse($date->tanggal_selesai ?? $date->tanggal_mulai)->endOfDay()->isPast(); @endphp
-                            <li class="border-l-4 py-0.5 pl-3 {{ $past ? 'border-surface-container-highest opacity-70' : 'border-[#F5C518]' }}">
+                            <li class="border-l-4 py-0.5 pl-3 {{ $past ? 'border-surface-container-highest opacity-70' : 'border-[#E9B41A]' }}">
                                 <p class="text-[17px] font-bold leading-snug">{{ app()->getLocale() === 'en' ? ($date->label_en ?: $date->label_id) : ($date->label_id ?: $date->label_en) }}</p>
                                 <p class="text-[16px] text-on-surface-variant">{{ $date->tanggal_mulai->translatedFormat('j M Y') }}@if($date->tanggal_selesai) – {{ $date->tanggal_selesai->translatedFormat('j M Y') }}@endif</p>
                             </li>
