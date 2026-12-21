@@ -42,7 +42,7 @@
     <div x-show="abstractData" class="grid items-start gap-5 lg:grid-cols-[1.2fr_1fr]">
         <section class="space-y-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <div>
-                <span class="inline-block rounded-xl px-3 py-1 text-[15px] font-bold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractData?.status_abstrak] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(abstractData?.status_abstrak)"></span>
+                <span class="inline-block rounded-xl px-3 py-1 text-[15px] font-bold" :class="{ 'Diterima': 'bg-[#15803D] text-white', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractData?.status_abstrak] || 'bg-[#FEF6D8] text-[#7a5d00]'" x-text="asicStatus(abstractData?.status_abstrak)"></span>
                 <h1 class="mt-3 text-2xl font-bold leading-tight" x-text="abstractData?.judul_abstrak"></h1>
                 <p class="mt-2 text-on-surface-variant" x-text="[scopes[abstractData?.scope] || abstractData?.scope, abstractData?.metode_presentasi, asicDate(abstractData?.tanggal_submit)].filter(Boolean).join(' · ')"></p>
                 <p x-show="abstractData?.kata_kunci" class="mt-2"><b>{{ $f['keywords'] }}:</b> <span x-text="abstractData?.kata_kunci"></span></p>

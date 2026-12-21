@@ -66,7 +66,7 @@
         <section class="space-y-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div><p class="text-[16px] text-on-surface-variant" x-text="['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran) ? i18n.amount : 'Total'"></p><p class="text-[40px] font-bold leading-none tabular-nums text-primary" x-text="isFree ? i18n.free : formatAmount(invoice.total_tagihan)"></p></div>
-                <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Terverifikasi': 'bg-[#E2ECE5] text-primary', 'Menunggu Verifikasi': 'bg-[#E8F0FE] text-[#1a4fa0]', 'Menunggu Pembayaran': 'bg-[#FEF6D8] text-[#7a5d00]' }[invoice.status_pembayaran] || 'bg-error-container text-on-error-container'" x-text="asicStatus(invoice.status_pembayaran)"></span>
+                <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Terverifikasi': 'bg-[#15803D] text-white', 'Menunggu Verifikasi': 'bg-[#E8F0FE] text-[#1a4fa0]', 'Menunggu Pembayaran': 'bg-[#FEF6D8] text-[#7a5d00]' }[invoice.status_pembayaran] || 'bg-error-container text-on-error-container'" x-text="asicStatus(invoice.status_pembayaran)"></span>
             </div>
             <dl x-show="!isFree" class="flex flex-wrap gap-x-10 gap-y-3 border-t border-surface-container-highest pt-4">
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['due'] }}</dt><dd class="text-[19px] font-bold" x-text="asicDate(invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo)"></dd></div>

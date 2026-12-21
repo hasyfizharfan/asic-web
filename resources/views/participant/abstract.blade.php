@@ -44,7 +44,7 @@
             <div class="space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <p class="min-w-0 flex-1 text-[22px] font-bold leading-snug" x-text="abstractSubmission.judul_abstrak"></p>
-                    <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || (abstractSubmission.status_abstrak === 'Revisi' ? 'bg-[#FEF6D8] text-[#7a5d00]' : 'bg-[#E8F0FE] text-[#1a4fa0]')" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
+                    <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#15803D] text-white', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || (abstractSubmission.status_abstrak === 'Revisi' ? 'bg-[#FEF6D8] text-[#7a5d00]' : 'bg-[#E8F0FE] text-[#1a4fa0]')" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
                 </div>
                 <dl class="flex flex-wrap gap-x-10 gap-y-3 border-t border-surface-container-highest pt-4">
                     <div><dt class="text-[15px] text-on-surface-variant">{{ $t['field_scope'] }}</dt><dd class="text-[18px] font-bold" x-text="(@js(config('abstract-scopes', [])))[abstractSubmission.scope] || abstractSubmission.scope || '-'"></dd></div>

@@ -15,7 +15,7 @@
     },
     setStatus(value) { this.status = value; this.load(); },
     badge(status) {
-        return { 'Terverifikasi': 'bg-[#E2ECE5] text-primary', 'Ditolak': 'bg-error-container text-on-error-container', 'Kedaluwarsa': 'bg-error-container text-on-error-container', 'Menunggu Verifikasi': 'bg-[#FEF6D8] text-[#7a5d00]' }[status] || 'bg-surface-container text-on-surface-variant';
+        return { 'Terverifikasi': 'bg-[#15803D] text-white', 'Ditolak': 'bg-error-container text-on-error-container', 'Kedaluwarsa': 'bg-error-container text-on-error-container', 'Menunggu Verifikasi': 'bg-[#FEF6D8] text-[#7a5d00]' }[status] || 'bg-surface-container text-on-surface-variant';
     },
     isOverdue(invoice) {
         const due = invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo;

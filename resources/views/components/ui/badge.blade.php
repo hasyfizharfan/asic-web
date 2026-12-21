@@ -14,7 +14,7 @@
     };
 
     $variantStyles = match($variant) {
-        'success' => 'bg-[#E2ECE5] text-primary border border-[#C6D9CC]',
+        'success' => 'bg-[#15803D] text-white border border-[#15803D]',
         'warning' => 'bg-[#FEF6D8] text-[#7a5d00] border border-[#f5e3a3]',
         'amber' => 'bg-amber-100 text-amber-900 border border-amber-300',
         'danger' => 'bg-error-container text-error border border-error/20',
@@ -23,7 +23,7 @@
     };
 
     $dotColors = match($variant) {
-        'success' => 'bg-primary',
+        'success' => 'bg-white',
         'warning' => 'bg-secondary',
         'amber' => 'bg-amber-600',
         'danger' => 'bg-error',
