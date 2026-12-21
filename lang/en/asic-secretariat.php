@@ -312,6 +312,7 @@ return [
     ],
 
     'content_page' => [
+        'search' => 'Search name, institution or title', 'all_events' => 'All editions',
         'load_failed' => 'Content could not be loaded.',
         'confirm_delete' => 'Delete this content?',
         'delete_failed' => 'Content could not be deleted.',
@@ -344,7 +345,7 @@ return [
         'institution' => 'Institution',
         'country' => 'Country',
         'topic' => 'Description / topic',
-        'photo' => 'Speaker photo (JPG/PNG/WebP, max. 2 MB, preferably square)',
+        'photo' => 'Speaker photo (JPG, PNG or WebP). Adjust its position and size after choosing it.',
         'activity' => 'Activity name',
         'date' => 'Date',
         'cancel' => 'Cancel',
@@ -368,6 +369,7 @@ return [
     ],
 
     'attendance_page' => [
+        'types' => ['Oral Presenter' => 'Oral presenter', 'Poster Presenter' => 'Poster presenter', 'Listener' => 'Non-presenter'],
         'choose_session' => 'Choose a session',
         'state_live' => 'Live',
         'state_soon' => 'Upcoming',

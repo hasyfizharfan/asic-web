@@ -47,6 +47,7 @@
                                 <ul class="mt-2">@foreach($keys as $key)<li><a href="{{ route('public.'.$key) }}" @if($key === $infoActive) aria-current="page" @endif class="-mx-3 block rounded-[10px] px-3 py-2 text-[16px] font-bold leading-snug {{ $key === $infoActive ? 'bg-[#E2ECE5] text-[#0A4527]' : 'hover:bg-[#EEF4F0] hover:text-[#0A4527]' }}">{{ $I['nav'][$key] }}</a></li>@endforeach</ul>
                             </div>
                         @endforeach
+                        <a href="{{ route('public.search') }}" class="col-span-3 -mx-3 mt-4 flex items-center gap-2 border-t border-[#dde6df] px-3 pt-4 text-[16px] font-bold text-[#0A4527] hover:underline"><span class="material-symbols-outlined" aria-hidden="true">search</span>{{ $I['search']['title'] }}</a>
                     </div>
                 </div>
             </div>
@@ -70,7 +71,8 @@
                 <a href="{{ $base.$href }}" @click="open = false" class="rounded-[12px] px-3 py-2.5 text-base hover:bg-white/10">{{ $label }}</a>
             @endforeach
         </div>
-        <div class="mt-3 grid grid-cols-2 gap-x-1 gap-y-4 border-t border-white/15 pt-4 sm:grid-cols-3">
+        <a href="{{ route('public.search') }}" class="mt-3 flex items-center gap-2 border-t border-white/15 px-3 pt-4 text-base font-bold"><span class="material-symbols-outlined" aria-hidden="true">search</span>{{ $I['search']['title'] }}</a>
+        <div class="mt-3 grid grid-cols-2 gap-x-1 gap-y-4 sm:grid-cols-3">
             @foreach($infoMenu as $group => $keys)
                 <div class="{{ $loop->last ? 'max-sm:col-span-2' : '' }}">
                     <p class="px-3 text-[15px] text-white/75">{{ $I['groups'][$group] }}</p>

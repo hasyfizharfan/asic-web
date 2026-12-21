@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DocumentTemplateController;
 use App\Models\AbstractReview;
 use App\Models\Registration;
 use App\Models\RegistrationPeriod;
 use App\Models\Role;
 use App\Services\ArchiveService;
+use App\Services\DocumentRenderer;
 use App\Services\ReportService;
+use App\Support\CertificateLayout;
 use App\Support\PermissionMatrix;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -73,6 +76,18 @@ class AdminController extends Controller
         return view('admin.signatures', [
             'canManageSignatures' => app(PermissionMatrix::class)->allows($request->user(), 'manage_digital_signatures'),
             'signatureRoles' => Role::query()->orderBy('id_role')->get(['id_role', 'nama_role']),
+        ]);
+    }
+
+    /** Papan desain sertifikat; contoh isinya bukan data peserta mana pun. */
+    public function certificate(DocumentRenderer $renderer): View
+    {
+        $context = DocumentTemplateController::sampleContext('001/CERT/4th ASIC/2027') + ['signer' => $renderer->signer('Sertifikat')];
+
+        return view('admin.certificate', [
+            'layout' => CertificateLayout::current(),
+            'samples' => ['presenter' => CertificateLayout::values($context), 'listener' => CertificateLayout::values(['participation_type' => 'Listener', 'is_presenter' => false] + $context)],
+            'urls' => ['save' => '/api/certificate-layout', 'draft' => '/api/certificate-layout/draft', 'upload' => '/api/certificate-layout/assets', 'asset' => '/api/certificate-layout/assets'],
         ]);
     }
 

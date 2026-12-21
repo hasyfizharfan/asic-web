@@ -34,6 +34,7 @@ class SeminarRegistrar
             $prefix.'attendance_mode' => [$required, 'in:Daring,Luring'],
             $prefix.'participation_type' => [$required, 'in:Oral Presenter,Poster Presenter,Listener'],
             $prefix.'publication_option' => ['nullable', 'in:Prosiding,Jurnal,Tidak'],
+            $prefix.'field_trip' => ['nullable', 'boolean'],
             $prefix.'add_ons' => ['nullable', 'array'],
             $prefix.'add_ons.*.id_add_on' => ['required_with:'.$prefix.'add_ons', 'integer', 'distinct', 'exists:add_on,id_add_on'],
             $prefix.'add_ons.*.jumlah' => ['required_with:'.$prefix.'add_ons', 'integer', 'min:1'],
@@ -109,6 +110,10 @@ class SeminarRegistrar
                 'attendance_mode' => $data['attendance_mode'],
                 'participation_type' => $data['participation_type'],
                 'publication_option' => $data['publication_option'] ?? 'Tidak',
+                // Field trip hanya untuk peserta luring; memilih layanan field trip berbayar berarti ikut.
+                'field_trip' => $data['attendance_mode'] === 'Luring'
+                    ? (AddOn::whereKey(array_column($data['add_ons'] ?? [], 'id_add_on'))->get()->contains(fn (AddOn $a) => $a->is_field_trip) ?: (isset($data['field_trip']) ? (bool) $data['field_trip'] : null))
+                    : null,
                 'registration_date' => now(),
                 'registration_status' => 'Terdaftar',
             ]);

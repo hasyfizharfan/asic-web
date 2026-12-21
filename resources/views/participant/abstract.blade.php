@@ -86,7 +86,7 @@
             </label>
             <p x-show="fieldErrors.kata_kunci" x-text="fieldErrors.kata_kunci?.[0]" class="text-sm text-error"></p>
             <label class="block text-sm font-semibold">{{ $t['field_file'] }}
-                <input type="file" name="file_abstrak" required accept=".pdf,.doc,.docx" class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm">
+                <input type="file" name="file_abstrak" required accept=".doc,.docx" class="mt-1 block w-full rounded-xl border-surface-container-highest text-sm">
             </label>
             <p x-show="fieldErrors.file_abstrak" x-text="fieldErrors.file_abstrak?.[0]" class="text-sm text-error"></p>
             <div class="flex flex-wrap gap-2">

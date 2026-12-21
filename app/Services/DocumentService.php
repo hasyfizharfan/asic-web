@@ -6,6 +6,7 @@ use App\Models\DocumentTemplate;
 use App\Models\Event;
 use App\Models\IssuedDocument;
 use App\Models\Registration;
+use App\Support\DateRange;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -127,8 +128,7 @@ class DocumentService
             'period_name' => $reg->registrationPeriod?->nama_periode,
             'publication_option' => $reg->publication_option,
             'is_presenter' => $reg->isPresenter(),
-            'event_dates' => $e->tanggal_mulai && $e->tanggal_selesai
-                ? Carbon::parse($e->tanggal_mulai)->format('d F Y').' - '.Carbon::parse($e->tanggal_selesai)->format('d F Y') : null,
+            'event_dates' => DateRange::english($e->tanggal_mulai, $e->tanggal_selesai) ?: null,
             'event_location' => $e->lokasi,
             'registration_type' => $reg->registration_type,
             'attendance_mode' => $reg->attendance_mode,

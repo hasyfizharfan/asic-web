@@ -8,6 +8,7 @@ use App\Observers\RegistrationObserver;
 use App\Services\PublicContent;
 use App\Support\ParticipantJourney;
 use App\Support\PermissionMatrix;
+use App\Support\PortalNav;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -90,13 +91,10 @@ class AppServiceProvider extends ServiceProvider
             $view->with(['secNav' => $nav, 'nav' => $nav, 'role' => 'secretariat', 'roleName' => 'Sekretariat']);
         });
         View::composer('treasurer.*', function ($view): void {
-            $view->with('treasurerNav', [
-                ['label' => __('asic-nav.dashboard'), 'route' => 'portal.treasurer.dashboard', 'icon' => 'space_dashboard'],
-                ['label' => __('asic-nav.tariffs'), 'route' => 'portal.treasurer.tariffs', 'icon' => 'price_change', 'group' => 'fees'],
-                ['label' => __('asic-nav.payment_queue'), 'route' => 'portal.treasurer.payments.index', 'icon' => 'receipt_long', 'group' => 'payments'],
-                ['label' => __('asic-treasurer.receipt.title'), 'route' => 'portal.treasurer.receipts.preview', 'icon' => 'receipt', 'group' => 'payments'],
-                ['label' => __('asic-nav.refund_requests'), 'route' => 'portal.treasurer.refunds', 'icon' => 'currency_exchange', 'group' => 'payments'],
-            ]);
+            $view->with('treasurerNav', PortalNav::for('treasurer', auth()->user()));
+        });
+        View::composer('directory.*', function ($view): void {
+            $view->with('nav', PortalNav::for($view->getData()['portal'], auth()->user()));
         });
         View::composer('admin.*', function ($view): void {
             $user = auth()->user();

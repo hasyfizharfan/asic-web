@@ -312,6 +312,7 @@ return [
     ],
 
     'content_page' => [
+        'search' => 'Cari nama, institusi, atau judul', 'all_events' => 'Semua edisi',
         'load_failed' => 'Konten gagal dimuat.',
         'confirm_delete' => 'Hapus konten ini?',
         'delete_failed' => 'Konten gagal dihapus.',
@@ -344,7 +345,7 @@ return [
         'institution' => 'Institusi',
         'country' => 'Negara',
         'topic' => 'Deskripsi / topik',
-        'photo' => 'Foto pembicara (JPG/PNG/WebP, maks. 2 MB, sebaiknya persegi)',
+        'photo' => 'Foto pembicara (JPG, PNG, atau WebP). Posisi dan ukurannya diatur setelah dipilih.',
         'activity' => 'Nama kegiatan',
         'date' => 'Tanggal',
         'cancel' => 'Batal',
@@ -368,6 +369,7 @@ return [
     ],
 
     'attendance_page' => [
+        'types' => ['Oral Presenter' => 'Presenter oral', 'Poster Presenter' => 'Presenter poster', 'Listener' => 'Non-presenter'],
         'choose_session' => 'Pilih sesi',
         'state_live' => 'Berlangsung',
         'state_soon' => 'Akan datang',

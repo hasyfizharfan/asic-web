@@ -362,6 +362,9 @@ class AttendanceController extends Controller
         ]);
 
         $attendance = Attendance::with(['registration.participant', 'eventSession'])->findOrFail($id_attendance);
+        if (! $attendance->registration?->isPresenter()) {
+            return response()->json(['success' => false, 'message' => __('asic-api.messages.only_presenters_present')], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $attendance->update([
             'status_presentasi' => $request->input('status_presentasi'),

@@ -39,7 +39,13 @@ class DocumentRenderer
      */
     public function render(string $jenis, array $c): string
     {
-        return Pdf::loadHTML($this->html($jenis, $c))->setPaper('a4', $jenis === 'Sertifikat' ? 'landscape' : 'portrait')->output();
+        $pdf = Pdf::loadHTML($this->html($jenis, $c))->setOption('isFontSubsettingEnabled', true);
+        if ($jenis === 'Sertifikat') {
+            // Tinggi baris Carlito di dompdf disamakan dengan browser agar PDF persis seperti papan desain.
+            return $pdf->setOption('fontHeightRatio', 0.82)->setPaper('a4', 'landscape')->output();
+        }
+
+        return $pdf->setPaper('a4', 'portrait')->output();
     }
 
     /**
@@ -50,7 +56,6 @@ class DocumentRenderer
     public function html(string $jenis, array $c): string
     {
         $view = self::VIEWS[$jenis] ?? throw new InvalidArgumentException("Jenis dokumen '$jenis' tidak didukung.");
-        [$signerKey, $role] = self::SIGNER[$jenis];
 
         return view($view, $c + [
             'letterhead' => config('asic.letterhead'),
@@ -58,8 +63,16 @@ class DocumentRenderer
             'logoRight' => $this->publicImage(config('asic.letterhead.logo_right')),
             'city' => config('asic.city', 'Padang'),
             'payment' => PaymentSettings::current(),
-            'signer' => config("asic.signers.$signerKey") + $this->signatureImages($role),
+            'signer' => $this->signer($jenis),
         ])->render();
+    }
+
+    /** Nama, jabatan, tanda tangan, dan stempel penanda tangan satu jenis dokumen. */
+    public function signer(string $jenis): array
+    {
+        [$key, $role] = self::SIGNER[$jenis];
+
+        return config("asic.signers.$key") + $this->signatureImages($role);
     }
 
     /** Format nominal seperti di template panitia: 1,000,000 (IDR) atau 1,000.00 (USD). */

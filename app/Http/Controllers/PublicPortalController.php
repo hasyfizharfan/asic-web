@@ -136,7 +136,7 @@ class PublicPortalController extends Controller
             if (($base = $price('Tidak')) === null) {
                 continue;
             }
-            $extra = fn (string $publication) => ($total = $price($publication)) !== null ? Currency::format($total - $base, $currency) : null;
+            $extra = fn (string $publication) => ($total = $price($publication)) !== null && $total > $base ? Currency::format($total - $base, $currency) : null;
             $rows[] = [
                 'name' => $period->nama_periode, 'active' => $period->status_periode === 'Aktif', 'until' => $period->tanggal_selesai,
                 'base' => Currency::format($base, $currency), 'free' => $base <= 0,

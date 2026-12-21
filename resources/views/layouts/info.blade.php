@@ -5,7 +5,7 @@
 --}}
 @php
     $I = trans('asic-info');
-    [$defaultHeading, $defaultLead] = $I['pages'][$active];
+    [$defaultHeading, $defaultLead] = $I['pages'][$active] ?? ['', ''];
     $heading ??= $defaultHeading;
     $lead ??= $defaultLead;
     $menu = \App\Services\PublicContent::menu($publicPages ?? [], $active);
@@ -14,11 +14,12 @@
 
 @section('content')
 @include('public.partials.navbar', ['overlay' => false, 'infoActive' => $active])
-<header class="info-head relative isolate overflow-hidden bg-[#06291A] px-6 pb-12 pt-32 text-white lg:px-16 lg:pb-14 lg:pt-36">
+<header class="info-head relative isolate z-20 bg-[#06291A] px-6 pb-12 pt-32 text-white lg:px-16 lg:pb-14 lg:pt-36">
     <img src="{{ asset('images/asic/editions/hero-2024.jpg') }}" alt="" class="info-head__photo" decoding="async">
     <div class="mx-auto max-w-7xl">
         <h1 class="max-w-3xl text-balance font-serif text-4xl font-semibold leading-[1.08] sm:text-5xl">{{ $heading }}</h1>
         <p class="mt-3 max-w-2xl text-pretty text-lg text-white/85">{{ $lead }}</p>
+        <div class="mt-6 print:hidden">@include('public.info._search', ['q' => $q ?? ''])</div>
     </div>
 </header>
 
@@ -26,7 +27,7 @@
     <div class="mx-auto grid max-w-7xl gap-x-14 gap-y-8 lg:grid-cols-[232px_minmax(0,1fr)]">
         <aside class="info-aside">
             <details class="group rounded-[14px] bg-white ring-1 ring-[#cfdad2] lg:hidden">
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-[17px] font-bold text-[#0A4527]">{{ $I['nav'][$active] }}<span class="material-symbols-outlined transition group-open:rotate-180" aria-hidden="true">expand_more</span></summary>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-[17px] font-bold text-[#0A4527]">{{ $I['nav'][$active] ?? $I['menu'] }}<span class="material-symbols-outlined transition group-open:rotate-180" aria-hidden="true">expand_more</span></summary>
                 <nav aria-label="{{ $I['menu'] }}" class="grid gap-x-6 gap-y-4 px-5 pb-5 sm:grid-cols-3">
                     @foreach($menu as $group => $keys)
                         <div>

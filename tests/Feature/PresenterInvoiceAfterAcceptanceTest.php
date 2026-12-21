@@ -85,7 +85,7 @@ class PresenterInvoiceAfterAcceptanceTest extends TestCase
 
         $this->as(Role::ROLE_PESERTA, 'submit')->post("/api/registrations/{$registration->id_registration}/abstract", [
             'judul_abstrak' => 'Smart Irrigation for Paddy', 'scope' => 'CP', 'metode_presentasi' => 'Oral',
-            'file_abstrak' => UploadedFile::fake()->create('abstract.pdf', 100, 'application/pdf'),
+            'file_abstrak' => UploadedFile::fake()->create('abstract.docx', 100, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ], ['Accept' => 'application/json'])->assertSuccessful();
     }
 

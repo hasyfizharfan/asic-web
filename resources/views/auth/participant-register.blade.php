@@ -108,6 +108,7 @@
                                 </template>
                             </div>
                             @if ($model === 'mode')<x-form.field-trip-choice mode="mode" />@endif
+                            @if ($model === 'publication')<x-form.publication-note model="publication" />@endif
                         </fieldset>
                     @endforeach
 

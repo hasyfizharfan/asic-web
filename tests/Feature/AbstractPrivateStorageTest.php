@@ -25,7 +25,7 @@ class AbstractPrivateStorageTest extends TestCase
         $registration = $this->registration('private');
         $response = $this->as(Role::ROLE_PESERTA, 'private')->postJson("/api/registrations/{$registration->id_registration}/abstract", [
             'judul_abstrak' => 'Private uploaded abstract', 'scope' => 'CP', 'metode_presentasi' => 'Oral',
-            'file_abstrak' => UploadedFile::fake()->create('author-name.pdf', 50, 'application/pdf'),
+            'file_abstrak' => UploadedFile::fake()->create('author-name.docx', 50, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ])->assertCreated();
 
         $abstract = AbstractSubmission::findOrFail($response->json('data.id_abstract'));
@@ -35,10 +35,10 @@ class AbstractPrivateStorageTest extends TestCase
         $this->get('/storage/'.$abstract->file_abstrak)->assertForbidden();
 
         $this->as(Role::ROLE_PESERTA, 'private')->get("/api/registrations/{$registration->id_registration}/abstract/download")
-            ->assertOk()->assertHeader('content-disposition', 'attachment; filename=abstract-'.$abstract->id_abstract.'.pdf');
+            ->assertOk()->assertHeader('content-disposition', 'attachment; filename=abstract-'.$abstract->id_abstract.'.docx');
         $reviewerDownload = $this->as(Role::ROLE_TIM_ABSTRAK)->get("/api/tim-abstrak/submissions/{$abstract->id_abstract}/file");
         $this->assertSame(200, $reviewerDownload->getStatusCode(), $reviewerDownload->getContent());
-        $reviewerDownload->assertHeader('content-disposition', 'attachment; filename=abstract-'.$abstract->id_abstract.'.pdf');
+        $reviewerDownload->assertHeader('content-disposition', 'attachment; filename=abstract-'.$abstract->id_abstract.'.docx');
         $this->as(Role::ROLE_PESERTA, 'another')->get("/api/registrations/{$registration->id_registration}/abstract/download")->assertForbidden();
     }
 

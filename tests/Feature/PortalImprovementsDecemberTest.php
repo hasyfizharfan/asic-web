@@ -48,7 +48,7 @@ class PortalImprovementsDecemberTest extends TestCase
     private function upload(AbstractSubmission $abstract, array $extra = [])
     {
         return $this->as(Role::ROLE_PESERTA, '1')->post("/api/registrations/{$abstract->id_registration}/abstract", $extra + [
-            'judul_abstrak' => 'Judul Revisi', 'scope' => 'CP', 'metode_presentasi' => 'Oral', 'file_abstrak' => UploadedFile::fake()->create('revisi.pdf', 20, 'application/pdf'),
+            'judul_abstrak' => 'Judul Revisi', 'scope' => 'CP', 'metode_presentasi' => 'Oral', 'file_abstrak' => UploadedFile::fake()->create('revisi.docx', 20, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
         ], ['Accept' => 'application/json']);
     }
 

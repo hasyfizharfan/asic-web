@@ -23,8 +23,8 @@ class StoreParticipantFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'jenis_file' => ['required', 'in:Presentasi,Artikel'],
-            'file' => ['required', 'file', 'mimes:ppt,pptx,pdf,doc,docx', 'max:10240'],
+            'jenis_file' => ['required', 'in:Presentasi'],
+            'file' => ['required', 'file', 'mimes:ppt,pptx', 'max:25600'],
         ];
     }
 
@@ -37,11 +37,11 @@ class StoreParticipantFileRequest extends FormRequest
     {
         return [
             'jenis_file.required' => 'Jenis berkas (Presentasi/Artikel) wajib ditentukan.',
-            'jenis_file.in' => 'Jenis berkas harus berupa Presentasi atau Artikel.',
+            'jenis_file.in' => __('asic-api.messages.presentation_ppt_only'),
             'file.required' => 'Berkas wajib diunggah.',
             'file.file' => 'Berkas harus berupa file yang valid.',
-            'file.mimes' => 'Format berkas harus berupa PPT, PPTX, PDF, DOC, atau DOCX.',
-            'file.max' => 'Ukuran berkas maksimal 10MB.',
+            'file.mimes' => __('asic-api.messages.presentation_ppt_only'),
+            'file.max' => __('asic-api.messages.presentation_max'),
         ];
     }
 }

@@ -18,7 +18,7 @@
     i18n: @js($m), sections: @js(trans('asic-content.sections')), statuses: @js(trans('asic-content.statuses')), legalTypes: @js(trans('asic-content.legal_types')),
     fieldDefs: @js($fieldDefs), titleField: @js($titleField), keys: @js($keys),
     inquiryStatuses: @js(\App\Models\SponsorshipInquiry::STATUSES), sponsorCategories: @js(trans('asic-content.sponsor_categories')),
-    tab: 'event-content', events: [], idEvent: '', rows: [], loading: true, error: '',
+    tab: 'event-content', events: [], idEvent: '', rows: [], q: '', packages: {}, fromInquiry: null, loading: true, error: '',
     modal: false, editing: null, form: {}, fieldErrors: {}, formError: '', saving: false,
     missingLegal: [], preview: null,
     get eventScoped() { return !['legal-documents'].includes(this.tab); },
@@ -47,7 +47,16 @@
         const response = await window.asicApi.get('/api/content/legal-documents');
         if (response.ok) this.missingLegal = response.data?.missing_published || [];
     },
-    switchTab(key) { this.tab = key; this.preview = null; this.load(); },
+    hit(row) { const text = Object.values(row).filter(v => typeof v === 'string').join(' ').toLowerCase(); return this.q.toLowerCase().split(/\s+/).filter(Boolean).every(w => text.includes(w)); },
+    // Permintaan yang sudah disepakati menjadi logo di website: formulir sponsor terisi dari permintaannya.
+    async makeSponsor(row) {
+        if (row.id_package && !this.packages[row.id_package]) { const r = await window.asicApi.get('/api/content/sponsorship-packages/' + row.id_package); if (r.ok) this.packages[row.id_package] = r.data?.data?.nama; }
+        this.tab = 'sponsors'; this.q = ''; await this.load();
+        this.openNew();
+        this.form = { ...this.form, nama: row.nama_organisasi, kategori: 'Sponsor', tingkat: this.packages[row.id_package] || '' };
+        this.fromInquiry = row.id_inquiry;
+    },
+    switchTab(key) { this.q = ''; this.fromInquiry = null; this.tab = key; this.preview = null; this.load(); },
     blank() { const form = {}; (this.fieldDefs[this.tab] || []).forEach(([name, type, options]) => { form[name] = type === 'select' ? options[0] : ''; }); return form; },
     openNew() { this.editing = null; this.form = this.blank(); this.fieldErrors = {}; this.formError = ''; this.modal = true; },
     openEdit(row) { this.editing = row[this.keys[this.tab]]; const form = {}; (this.fieldDefs[this.tab] || []).forEach(([name, type]) => { if (type !== 'file') form[name] = row[name] == null ? '' : String(row[name]).slice(0, type === 'date' ? 10 : undefined); }); this.form = form; this.fieldErrors = {}; this.formError = ''; this.modal = true; },
@@ -68,6 +77,10 @@
         }
         this.saving = false;
         if (!response.ok) { this.fieldErrors = response.errors || {}; this.formError = response.error || this.i18n.save_failed; return; }
+        if (this.tab === 'sponsors' && this.fromInquiry) {
+            await window.asicApi.patch('/api/content/sponsorship-inquiries/' + this.fromInquiry, { status: 'Selesai' });
+            this.fromInquiry = null;
+        }
         this.modal = false; await this.load(); await this.loadLegalStatus();
     },
     async setStatus(row, status) {
@@ -122,21 +135,26 @@
         <label x-show="eventScoped" class="w-full min-w-0 text-sm font-semibold sm:ml-auto sm:w-auto">{{ $m['event'] }}<select x-model="idEvent" @change="load()" class="mt-1 block w-full max-w-full rounded-xl border-surface-container-highest sm:max-w-sm"><template x-for="item in events" :key="item.id_event"><option :value="String(item.id_event)" x-text="item.nama_event"></option></template></select></label>
     </div>
 
+    <label x-show="rows.length > 4" class="relative block max-w-xl"><span class="sr-only">{{ $m['search'] }}</span><span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant" aria-hidden="true">search</span><input type="search" x-model="q" placeholder="{{ $m['search'] }}" class="w-full !pl-11"></label>
+    <p x-show="q && rows.length && ! rows.some(r => hit(r))" style="display: none" role="status" class="text-on-surface-variant">{{ $m['no_match'] }}</p>
+
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $m['loading'] }}</p>
     <p x-show="error" x-text="error" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <p x-show="!loading && !error && rows.length === 0" class="rounded-xl border p-8 text-center text-sm text-on-surface-variant">{{ $m['empty'] }}</p>
 
+    <p x-show="tab === 'sponsorship-inquiries'" class="max-w-3xl text-[16px] text-on-surface-variant">{{ $m['inquiry_help'] }}</p>
     {{-- Permintaan sponsor: hanya status & catatan internal yang dapat diubah --}}
     <div x-show="tab === 'sponsorship-inquiries' && rows.length" class="space-y-3">
         <template x-for="row in rows" :key="row.id_inquiry">
-            <article class="rounded-xl border border-surface-container-high bg-surface-container-lowest p-4 text-sm">
+            <article x-show="hit(row)" class="rounded-xl border border-surface-container-high bg-surface-container-lowest p-4 text-sm">
                 <div class="flex flex-wrap justify-between gap-2"><p class="font-bold"><span x-text="row.jenis"></span> · <span x-text="row.nama_organisasi"></span></p><p class="text-xs text-on-surface-variant"><span>{{ $m['received_at'] }}</span> <span x-text="asicDateTime(row.created_at)"></span></p></div>
                 <p class="mt-1 text-xs text-on-surface-variant" x-text="[row.nama_kontak, row.email, row.telepon].filter(Boolean).join(' · ')"></p>
                 <p class="mt-2 whitespace-pre-line" x-text="row.pesan"></p>
-                <div class="mt-3 grid gap-2 sm:grid-cols-[12rem_1fr_auto]">
+                <div class="mt-3 grid gap-2 sm:grid-cols-[12rem_1fr_auto_auto]">
                     <select x-model="row.status" class="rounded-lg border-surface-container-highest text-sm"><template x-for="s in inquiryStatuses" :key="s"><option :value="s" x-text="statuses[s] || s"></option></template></select>
                     <input x-model="row.catatan_internal" :placeholder="i18n.internal_note" class="rounded-lg border-surface-container-highest text-sm">
                     <button type="button" @click="saveInquiry(row)" class="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white">{{ $m['save'] }}</button>
+                    <button type="button" @click="makeSponsor(row)" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-primary px-3 py-2 text-sm font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">handshake</span>{{ $m['make_sponsor'] }}</button>
                 </div>
             </article>
         </template>
@@ -147,7 +165,7 @@
             <thead><tr class="border-b border-surface-container-high bg-surface-container-low text-xs uppercase"><th class="p-3">#</th><th class="p-3">{{ $m['fields']['judul_id'] }}</th><th class="p-3">{{ $m['status'] }}</th><th class="p-3">{{ $m['actions'] }}</th></tr></thead>
             <tbody>
                 <template x-for="(row, index) in rows" :key="row[keys[tab]]">
-                    <tr class="border-b border-surface-container-highest align-top">
+                    <tr x-show="hit(row)" class="border-b border-surface-container-highest align-top">
                         <td class="p-3 text-xs text-on-surface-variant" x-text="index + 1"></td>
                         <td class="p-3">
                             <img x-show="tab === 'sponsors' && row.logo_url" :src="row.logo_url" :alt="row.nama" class="mb-2 h-12 w-auto max-w-[140px] object-contain">
@@ -165,8 +183,8 @@
                                 <button type="button" x-show="tab !== 'photos'" @click="openEdit(row)" class="icon-btn" aria-label="{{ $m['edit'] }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
                                 <button type="button" x-show="tab === 'photos'" @click="openEdit(row)" class="icon-btn" aria-label="{{ $m['edit'] }}"><span class="material-symbols-outlined" aria-hidden="true">edit</span></button>
                                 <button type="button" @click="setStatus(row, row.status === 'Dipublikasikan' ? 'Draft' : 'Dipublikasikan')" class="icon-btn icon-btn-muted" :aria-label="row.status === 'Dipublikasikan' ? i18n.unpublish : i18n.publish"><span class="material-symbols-outlined" aria-hidden="true" x-text="row.status === 'Dipublikasikan' ? 'visibility_off' : 'publish'"></span></button>
-                                <button type="button" @click="move(index, -1)" :disabled="index === 0" class="icon-btn icon-btn-muted" :aria-label="i18n.move_up"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
-                                <button type="button" @click="move(index, 1)" :disabled="index === rows.length - 1" class="icon-btn icon-btn-muted" :aria-label="i18n.move_down"><span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></button>
+                                <button type="button" x-show="! q" @click="move(index, -1)" :disabled="index === 0" class="icon-btn icon-btn-muted" :aria-label="i18n.move_up"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
+                                <button type="button" x-show="! q" @click="move(index, 1)" :disabled="index === rows.length - 1" class="icon-btn icon-btn-muted" :aria-label="i18n.move_down"><span class="material-symbols-outlined" aria-hidden="true">arrow_downward</span></button>
                                 <button type="button" @click="remove(row)" class="icon-btn icon-btn-danger" aria-label="{{ $m['delete'] }}"><span class="material-symbols-outlined" aria-hidden="true">delete</span></button>
                             </span></template>
                             <template x-if="tab === 'legal-documents'"><span class="icon-btn-group">
@@ -199,7 +217,7 @@
                         <label class="block space-y-1 text-sm"><span x-text="label(name)"></span>
                             <template x-if="type === 'textarea'"><textarea x-model="form[name]" :name="name" rows="5" class="w-full rounded-lg border-surface-container-highest"></textarea></template>
                             <template x-if="type === 'select'"><select x-model="form[name]" :name="name" class="w-full rounded-lg border-surface-container-highest"><template x-for="option in options" :key="option"><option :value="option" x-text="sections[option] || legalTypes[option] || sponsorCategories[option] || option"></option></template></select></template>
-                            <template x-if="type === 'file'"><input type="file" :name="name" accept="image/jpeg,image/png,image/webp" class="w-full text-sm"></template>
+                            <template x-if="type === 'file'"><input type="file" :name="name" accept="image/jpeg,image/png,image/webp" :data-crop="tab === 'sponsors' ? '{&quot;aspect&quot;:2,&quot;width&quot;:900,&quot;contain&quot;:true,&quot;free&quot;:true}' : '{&quot;aspect&quot;:1.5,&quot;width&quot;:1800,&quot;free&quot;:true}'" class="w-full text-sm"></template>
                             <template x-if="type === 'file' && tab === 'sponsors'"><span class="block text-xs text-on-surface-variant" x-text="editing ? i18n.logo_keep : i18n.logo_hint"></span></template>
                             <template x-if="['text', 'date', 'number'].includes(type)"><input :type="type" x-model="form[name]" :name="name" class="w-full rounded-lg border-surface-container-highest"></template>
                         </label>

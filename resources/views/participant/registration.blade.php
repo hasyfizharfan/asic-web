@@ -13,7 +13,7 @@
         <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <p class="flex items-center gap-2.5 text-xl font-bold text-primary"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>{{ $t['done_title'] }}</p>
             <dl class="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                @foreach([[$t['event'], $active->event?->nama_event], [$t['period'], $active->registrationPeriod?->nama_periode], [$t['step_type'], $t['types'][$active->participation_type]['title'] ?? $active->participation_type], [$t['category'], $t['categories'][$active->registration_type] ?? $active->registration_type], [$t['mode'], $t['modes'][$active->attendance_mode] ?? $active->attendance_mode], [$t['publication'], $t['publications'][$active->publication_option] ?? $active->publication_option]] as [$label, $value])
+                @foreach([[$t['event'], $active->event?->nama_event], [$t['period'], $active->registrationPeriod?->nama_periode], [$t['step_type'], $t['types'][$active->participation_type]['title'] ?? $active->participation_type], [$t['category'], $t['categories'][$active->registration_type] ?? $active->registration_type], [$t['mode'], $t['modes'][$active->attendance_mode] ?? $active->attendance_mode], [$t['publication'], $t['publications'][$active->publication_option] ?? $active->publication_option], [$t['trip']['title'], $active->field_trip === null ? null : ($active->field_trip ? $t['trip']['join'] : $t['trip']['skip'])]] as [$label, $value])
                     <div><dt class="text-[15px] text-on-surface-variant">{{ $label }}</dt><dd class="text-lg font-bold">{{ $value ?: '-' }}</dd></div>
                 @endforeach
             </dl>
@@ -26,9 +26,9 @@
     participationType: @js($startType),
     currency: @js($currency),
     category: '', attendanceMode: '', publicationOption: '',
-    events: [], fees: [], addOns: [], chosenAddOns: [], loading: true, loadError: '', fieldErrors: {},
+    events: [], fees: [], addOns: [], chosenAddOns: [], fieldTrip: false, loading: true, loadError: '', fieldErrors: {},
     idEvent: '', idPeriod: '', submitting: false,
-    order: { type: ['Student', 'Regular', 'Committee'], mode: ['Luring', 'Daring'], pub: ['Tidak', 'Prosiding', 'Jurnal'] },
+    order: { type: ['Student', 'Regular', 'Committee'], mode: ['Luring', 'Daring'], pub: ['Jurnal', 'Prosiding', 'Tidak'] },
     async init() {
         try {
             const [events, fees, addOns] = await Promise.all([window.asicApi.get('/api/public/events'), window.asicApi.get('/api/public/registration-fees'), window.asicApi.get('/api/public/add-ons')]);
@@ -48,12 +48,12 @@
     get periodFees() { return window.asicFeesFor(this.fees.filter(f => String(f.id_event) === this.idEvent && String(f.id_period) === this.idPeriod), this.participationType); },
     get periods() { return [...new Map(this.fees.filter(f => String(f.id_event) === this.idEvent).map(f => [String(f.id_period), f.period])).values()].filter(Boolean); },
     options(field, key) { const values = new Set(this.periodFees.map(f => f[field])); return this.order[key].filter(v => values.has(v)); },
-    pick(field, key, current) { const list = this.options(field, key); return list.includes(current) ? current : (list[0] || ''); },
+    pick(field, key, current, fallback = '') { const list = this.options(field, key); return list.includes(current) ? current : (list.includes(fallback) ? fallback : (list[0] || '')); },
     syncPeriod() { this.idPeriod = String(this.periods[0]?.id_period || ''); this.syncOptions(); },
     syncOptions() {
         this.category = this.pick('registration_type', 'type', this.category || 'Regular');
         this.attendanceMode = this.pick('attendance_mode', 'mode', this.attendanceMode || 'Luring');
-        this.publicationOption = this.pick('tujuan_publikasi', 'pub', this.publicationOption || 'Tidak');
+        this.publicationOption = this.pick('tujuan_publikasi', 'pub', this.publicationOption, 'Tidak');
     },
     get selectedFee() { return this.periodFees.find(f => f.registration_type === this.category && f.attendance_mode === this.attendanceMode && f.tujuan_publikasi === this.publicationOption); },
     money(v) { return window.asicMoney(v, this.currency); },
@@ -63,13 +63,14 @@
     get extras() { return this.eventAddOns.filter(a => !a.is_field_trip); },
     hasAddOn(id) { return this.chosenAddOns.includes(String(id)); },
     setAddOn(id, on) { this.chosenAddOns = this.chosenAddOns.filter(c => c !== String(id)).concat(on ? [String(id)] : []); },
+    setTrip(on) { this.fieldTrip = on; this.trips.forEach((a, i) => this.setAddOn(a.id_add_on, on && i === 0)); },
     addOnLabel(a) { return this.money(this.addOnPrice(a)); },
     get addOnTotal() { return this.eventAddOns.filter(a => this.chosenAddOns.includes(String(a.id_add_on))).reduce((s, a) => s + this.addOnPrice(a), 0); },
     async handleSubmit() {
         this.fieldErrors = {}; this.submitting = true;
         const res = await window.asicApi.post('/api/registrations', {
             id_event: Number(this.idEvent), id_period: Number(this.idPeriod), registration_type: this.category,
-            attendance_mode: this.attendanceMode, participation_type: this.participationType, publication_option: this.publicationOption,
+            attendance_mode: this.attendanceMode, participation_type: this.participationType, publication_option: this.publicationOption, field_trip: this.attendanceMode === 'Luring' ? this.fieldTrip : null,
             add_ons: this.eventAddOns.filter(a => this.chosenAddOns.includes(String(a.id_add_on))).map(a => ({ id_add_on: a.id_add_on, jumlah: 1 }))
         });
         this.submitting = false;
@@ -156,6 +157,7 @@
                     </div>
                     <span x-show="fieldErrors.{{ $field === 'tujuan_publikasi' ? 'publication_option' : $field }}" x-text="fieldErrors.{{ $field === 'tujuan_publikasi' ? 'publication_option' : $field }}?.[0]" class="mt-1 block text-sm text-error"></span>
                     @if($model === 'attendanceMode')<div class="max-w-lg"><x-form.field-trip-choice mode="attendanceMode" /></div>@endif
+                    @if($model === 'publicationOption')<div class="max-w-lg"><x-form.publication-note model="publicationOption" /></div>@endif
                 </fieldset>
             @endforeach
             <span x-show="fieldErrors.add_ons" x-text="fieldErrors.add_ons?.[0]" class="mt-2 block text-sm text-error"></span>

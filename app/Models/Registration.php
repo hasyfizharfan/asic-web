@@ -66,6 +66,7 @@ class Registration extends Model
         'attendance_mode',
         'participation_type',
         'publication_option',
+        'field_trip',
         'registration_date',
         'registration_status',
         'qr_attendance_token',
@@ -79,6 +80,7 @@ class Registration extends Model
     protected function casts(): array
     {
         return [
+            'field_trip' => 'boolean',
             'registration_date' => 'datetime',
             'reregistered_at' => 'datetime',
         ];

@@ -25,6 +25,10 @@ return [
     ],
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
+        'abstract_word_only' => 'Abstrak harus berupa berkas Word (.docx atau .doc) agar bisa disunting panitia.',
+        'presentation_ppt_only' => 'Berkas presentasi harus PowerPoint (.ppt atau .pptx).',
+        'presentation_max' => 'Ukuran berkas maksimal 25 MB.',
+        'only_presenters_present' => 'Hanya presenter yang ditandai sudah presentasi.',
         'revision_closed' => 'Batas revisi (:date) sudah lewat.',
         'revision_pending' => 'Abstrak sedang direvisi peserta sampai :date.',
         'revision_period_over' => 'Masa pendaftaran peserta ini sudah berakhir, jadi revisi tidak bisa diminta. Pilih Diterima atau Ditolak.',

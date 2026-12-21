@@ -1,6 +1,7 @@
 {{--
     Pilihan field trip (bergambar). Terbuka hanya saat mode Luring.
-    Komponen Alpine induk menyediakan: trips, hasAddOn(id), setAddOn(id, ikut), addOnLabel(addOn).
+    Pilihan ikut/tidak selalu ada, juga sebelum biayanya diisi panitia.
+    Komponen Alpine induk menyediakan: fieldTrip, setTrip(ikut), trips, hasAddOn(id), setAddOn(id, ikut), addOnLabel(addOn).
 --}}
 @props(['mode'])
 @php $T = trans('asic-participant.portal.reg.trip'); @endphp
@@ -14,20 +15,21 @@
             </div>
             <div class="p-4">
                 <p class="text-[15px] leading-snug">{{ $T['desc'] }}</p>
-                <p x-show="!trips.length" class="mt-2 text-[15px] font-bold text-[#7a5d00]">{{ $T['soon'] }}</p>
-                <template x-for="a in trips" :key="a.id_add_on">
-                    <div class="mt-3" role="radiogroup" :aria-label="a.nama_add_on">
-                        <p x-show="trips.length > 1 || a.deskripsi" class="text-sm text-on-surface-variant"><b class="text-on-surface" x-text="a.nama_add_on"></b> <span x-text="a.deskripsi"></span></p>
-                        <div class="mt-2 grid grid-cols-2 gap-2.5 px-2 py-1" x-jelly="hasAddOn(a.id_add_on)" data-swell="0.05" data-barge="2">
-                            <label class="asic-choice relative flex cursor-pointer flex-col justify-center rounded-xl border-2 px-4 py-2.5 font-bold" :class="hasAddOn(a.id_add_on) ? 'is-on' : ''">
-                                <input type="radio" class="sr-only" :checked="hasAddOn(a.id_add_on)" @change="setAddOn(a.id_add_on, true)" data-addon-option><span>{{ $T['join'] }}</span><span class="text-sm text-primary" x-text="'+ ' + addOnLabel(a)"></span>
-                            </label>
-                            <label class="asic-choice relative flex cursor-pointer items-center rounded-xl border-2 px-4 py-2.5 font-bold" :class="hasAddOn(a.id_add_on) ? '' : 'is-on'">
-                                <input type="radio" class="sr-only" :checked="!hasAddOn(a.id_add_on)" @change="setAddOn(a.id_add_on, false)"><span>{{ $T['skip'] }}</span>
-                            </label>
-                        </div>
-                    </div>
-                </template>
+                <div class="mt-3 grid grid-cols-2 gap-2.5 px-2 py-1" role="radiogroup" aria-label="{{ $T['title'] }}" x-jelly="fieldTrip" data-swell="0.05" data-barge="2">
+                    <label class="asic-choice relative flex cursor-pointer flex-col justify-center rounded-xl border-2 px-4 py-2.5 font-bold" :class="fieldTrip ? 'is-on' : ''">
+                        <input type="radio" class="sr-only" :checked="fieldTrip" @change="setTrip(true)" data-trip="yes"><span>{{ $T['join'] }}</span><span class="text-sm text-primary" x-text="trips.length ? '+ ' + addOnLabel(trips[0]) : @js($T['price_soon'])"></span>
+                    </label>
+                    <label class="asic-choice relative flex cursor-pointer items-center rounded-xl border-2 px-4 py-2.5 font-bold" :class="fieldTrip ? '' : 'is-on'">
+                        <input type="radio" class="sr-only" :checked="! fieldTrip" @change="setTrip(false)" data-trip="no"><span>{{ $T['skip'] }}</span>
+                    </label>
+                </div>
+                <p x-show="fieldTrip && ! trips.length" class="mt-3 text-[15px] font-bold text-[#7a5d00]">{{ $T['soon'] }}</p>
+                {{-- Bila panitia membuka lebih dari satu tujuan --}}
+                <div x-show="fieldTrip && trips.length > 1" class="mt-3 space-y-2">
+                    <template x-for="a in trips" :key="a.id_add_on">
+                        <label class="flex cursor-pointer items-start gap-2.5 text-[15px]"><input type="checkbox" class="mt-1" :checked="hasAddOn(a.id_add_on)" @change="setAddOn(a.id_add_on, $event.target.checked)" data-addon-option><span class="flex-1"><b x-text="a.nama_add_on"></b> <span x-text="a.deskripsi"></span></span><span class="font-bold text-primary" x-text="'+ ' + addOnLabel(a)"></span></label>
+                    </template>
+                </div>
             </div>
         </div></div>
     </div>
