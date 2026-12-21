@@ -226,7 +226,7 @@ class DocumentService
             'Invoice' => $invoice ? [
                 'items' => $items(), 'total' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'payment_qr_info' => $invoice->payment_qr_info,
                 'invoice_due' => ($invoice->tanggal_jatuh_tempo_baru ?? $invoice->tanggal_jatuh_tempo)?->toDateString(),
-                'revision_note' => preg_match('/-r\d{14}\.pdf$/', $document->file_document) ? 'Revised invoice' : null,
+                'revision_note' => preg_match('/-r\d{14}\.pdf$/', $document->file_document) ? self::revisionNote('previous', $reg->registrationPeriod?->nama_periode) : null,
             ] : null,
             'Receipt' => $invoice ? [
                 'invoice_nomor' => $invoice->nomor_invoice, 'amount' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'items' => $items(), 'verified_at' => $document->tanggal_terbit,
@@ -239,5 +239,11 @@ class DocumentService
         $context = array_merge($this->baseContext($reg), $extra, ['nomor' => $document->nomor_dokumen, 'tanggal' => $document->tanggal_terbit]);
 
         return Storage::disk($this->disk())->put($document->file_document, $this->renderer->render($document->jenis_dokumen, $context));
+    }
+
+    /** Keterangan di invoice yang tarifnya dipindah karena batas bayar tarif sebelumnya lewat. */
+    public static function revisionNote(string $oldPeriod, ?string $newPeriod): string
+    {
+        return "Revised invoice: the payment deadline for the $oldPeriod rate has passed, so the ".($newPeriod ?: 'regular').' rate applies.';
     }
 }

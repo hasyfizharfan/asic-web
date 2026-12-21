@@ -104,6 +104,26 @@ class DocumentStudioTest extends TestCase
         $this->assertSame([1, $notifications], [IssuedDocument::count(), DB::table('notifications')->count()]);
     }
 
+    public function test_refresh_keeps_the_revision_note_of_a_repriced_invoice(): void
+    {
+        $reg = $this->registration('telat');
+        Invoice::create(['id_registration' => $reg->id_registration, 'id_fee' => $this->fee()->id_fee, 'nomor_invoice' => 'INV-10', 'tanggal_invoice' => now(), 'tanggal_jatuh_tempo' => now()->addWeek(), 'total_tagihan' => 500000, 'mata_uang' => 'IDR', 'status_pembayaran' => 'Menunggu Pembayaran']);
+        $documents = app(DocumentService::class);
+        $extra = ['items' => [], 'invoice_due' => now()->addWeek()->toDateString(), 'total' => 500000, 'currency' => 'IDR'];
+        $documents->issue($reg->fresh(), 'Invoice', $extra, 'INV-10');
+        $document = $documents->reissue($reg->fresh(), 'Invoice', $extra, 'INV-10');
+        $context = null;
+        $this->mock(DocumentRenderer::class)->shouldReceive('render')->once()->andReturnUsing(function (string $jenis, array $c) use (&$context) {
+            $context = $c;
+
+            return '%PDF-uji';
+        });
+
+        $this->assertTrue(app(DocumentService::class)->refresh($document->fresh()));
+        $this->assertStringContainsString('the payment deadline for the previous rate has passed', $context['revision_note']);
+        $this->assertSame('INV-10', $context['nomor']);
+    }
+
     public function test_certificate_accepts_shapes_and_paper_colour(): void
     {
         $clean = CertificateLayout::clean(['paper' => '#FFF8E1', 'elements' => [['id' => 's', 'type' => 'shape', 'x' => 5, 'y' => 5, 'w' => 50, 'h' => 10, 'color' => '#0A4527']]] + CertificateLayout::default());
