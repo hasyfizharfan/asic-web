@@ -13,6 +13,7 @@ use App\Services\DocumentRenderer;
 use App\Services\ReportService;
 use App\Support\CertificateLayout;
 use App\Support\PermissionMatrix;
+use App\Support\SignatureLayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -86,8 +87,21 @@ class AdminController extends Controller
 
         return view('admin.certificate', [
             'layout' => CertificateLayout::current(),
+            'original' => CertificateLayout::default(),
             'samples' => ['presenter' => CertificateLayout::values($context), 'listener' => CertificateLayout::values(['participation_type' => 'Listener', 'is_presenter' => false] + $context)],
             'urls' => ['save' => '/api/certificate-layout', 'draft' => '/api/certificate-layout/draft', 'upload' => '/api/certificate-layout/assets', 'asset' => '/api/certificate-layout/assets'],
+        ]);
+    }
+
+    /** Papan letak tanda tangan dan stempel di LoA, surat penolakan, invoice, dan receipt. */
+    public function letters(Request $request): View
+    {
+        $doc = (string) $request->query('doc', 'LOA');
+
+        return view('admin.letters', [
+            'doc' => in_array($doc, SignatureLayout::DOCUMENTS, true) ? $doc : 'LOA',
+            'layouts' => SignatureLayout::all(), 'defaults' => SignatureLayout::clean([]),
+            'urls' => ['save' => '/api/signature-layout', 'draft' => '/api/signature-layout/draft', 'asset' => '/api/signature-layout/assets'],
         ]);
     }
 

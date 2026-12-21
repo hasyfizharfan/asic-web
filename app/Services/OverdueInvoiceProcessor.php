@@ -138,8 +138,7 @@ class OverdueInvoiceProcessor
             'status_pembayaran' => 'Menunggu Pembayaran',
         ]);
 
-        $note = 'Revised invoice: the payment deadline for the '.($oldPeriod ?: 'early bird').' rate has passed, so the '
-            .($reg->registrationPeriod?->nama_periode ?: 'regular').' rate applies.';
+        $note = DocumentService::revisionNote($oldPeriod ?: 'early bird', $reg->registrationPeriod?->nama_periode);
         $document = $this->documents->reissue($reg, 'Invoice', [
             'items' => $items, 'total' => $total, 'invoice_due' => $due, 'currency' => $inv->mata_uang,
             'payment_qr_info' => $inv->payment_qr_info, 'revision_note' => $note,

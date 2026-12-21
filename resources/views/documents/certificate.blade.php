@@ -28,6 +28,7 @@
 </style>
 </head>
 <body>
+@if($layout['paper'] !== '#FFFFFF')<div class="bg" style="left: 0; top: 0; width: 297mm; height: 210mm; background: {{ $layout['paper'] }};"></div>@endif
 @if($layout['background'] && ($bg = $uri($layout['background'])))<img class="bg" src="{{ $bg['src'] }}" style="left: 0; top: 0; width: 297mm; height: 210mm;" alt="">@endif
 @if($frame['style'] !== 'none')
     @foreach($frame['style'] === 'double' ? [[0, 0.9], [2, 0.35]] : [[0, 0.7]] as [$gap, $thick])
@@ -37,7 +38,9 @@
 @endif
 @foreach($layout['elements'] as $e)
     @continue(! $e['visible'])
-    @if($e['type'] === 'image')
+    @if($e['type'] === 'shape')
+        <div class="i" style="left: {{ $e['x'] }}mm; top: {{ $e['y'] }}mm; width: {{ $e['w'] }}mm; height: {{ $e['h'] }}mm; background: {{ $e['color'] }}; opacity: {{ $e['opacity'] }};{{ $e['shape'] === 'circle' ? ' border-radius: '.round(max($e['w'], $e['h']) / 2, 2).'mm;' : '' }}"></div>
+    @elseif($e['type'] === 'image')
         @php
             $img = $uri($e['source']);
             if (! $img) continue;

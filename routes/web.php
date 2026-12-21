@@ -121,6 +121,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
         Route::get('/signatures', [AdminController::class, 'signatures'])->middleware('permission:manage_digital_signatures,view_only')->name('signatures');
         Route::get('/templates', [AdminController::class, 'templates'])->name('templates');
         Route::get('/certificate', [AdminController::class, 'certificate'])->middleware('permission:manage_document_templates')->name('certificate');
+        Route::get('/letters', [AdminController::class, 'letters'])->middleware('permission:manage_document_templates')->name('letters');
         Route::get('/settings', [AdminController::class, 'settings'])->name('settings');
         Route::get('/content', [AdminController::class, 'content'])->middleware('permission:manage_website_content,view_only')->name('content');
         Route::get('/archive', [AdminController::class, 'archive'])->name('archive');

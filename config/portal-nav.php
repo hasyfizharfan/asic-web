@@ -45,7 +45,7 @@ return [
         ['label' => 'asic-nav.users_roles', 'route' => 'portal.admin.users', 'icon' => 'group', 'group' => 'access', 'permission' => 'manage_users'],
         ['label' => 'asic-nav.permissions', 'route' => 'portal.admin.permissions', 'icon' => 'verified_user', 'group' => 'access', 'permission' => 'manage_users'],
         ['label' => 'Tanda tangan digital', 'route' => 'portal.admin.signatures', 'icon' => 'draw', 'group' => 'documents', 'permission' => 'manage_digital_signatures'],
-        ['label' => 'asic-certificate.title', 'route' => 'portal.admin.certificate', 'icon' => 'workspace_premium', 'group' => 'documents', 'permission' => 'manage_document_templates'],
+        ['label' => 'asic-studio.title', 'route' => 'portal.admin.certificate', 'icon' => 'design_services', 'group' => 'documents', 'permission' => 'manage_document_templates'],
         ['label' => 'asic-nav.document_templates', 'route' => 'portal.admin.templates', 'icon' => 'description', 'group' => 'documents', 'permission' => 'manage_document_templates'],
         ['label' => 'asic-nav.public_content', 'route' => 'portal.admin.content', 'icon' => 'public', 'group' => 'website', 'permission' => 'manage_website_content'],
         ['label' => 'asic-nav.website_settings', 'route' => 'portal.admin.settings', 'icon' => 'settings', 'group' => 'website', 'permission' => 'manage_website_content'],
