@@ -95,6 +95,7 @@ return [
         'fees_lead' => 'Choose your attendance mode and currency. Prices follow the period currently in effect.',
         'currency' => 'Currency', 'domestic' => 'Indonesia', 'international' => 'International',
         'base_note' => 'Without publication', 'until' => 'valid until', 'with_proceedings' => 'With proceedings', 'with_journal' => 'With journal', 'period_price' => ':name price',
+        'normal_price' => 'Regular price',
         'card' => [
             'general' => ['General presenter', 'Lecturers, researchers and practitioners (oral or poster)'],
             'student' => ['Student presenter', 'Active undergraduate and postgraduate students (oral or poster)'],

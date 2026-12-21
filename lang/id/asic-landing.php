@@ -95,6 +95,7 @@ return [
         'fees_lead' => 'Pilih mode kehadiran dan mata uang. Harga tampil sesuai periode yang sedang berlaku.',
         'currency' => 'Mata uang', 'domestic' => 'Indonesia', 'international' => 'Internasional',
         'base_note' => 'Tanpa publikasi', 'until' => 'berlaku s.d.', 'with_proceedings' => 'Dengan prosiding', 'with_journal' => 'Dengan jurnal', 'period_price' => 'Harga :name',
+        'normal_price' => 'Harga normal',
         'card' => [
             'general' => ['Presenter umum', 'Dosen, peneliti, dan praktisi (oral atau poster)'],
             'student' => ['Presenter mahasiswa', 'Mahasiswa S1, S2, dan S3 aktif (oral atau poster)'],

@@ -12,6 +12,7 @@ use App\Models\RegistrationPeriod;
 use App\Models\Role;
 use App\Services\OverdueInvoiceProcessor;
 use App\Services\SeminarRegistrar;
+use App\Support\Currency;
 use App\Support\DateTimeline;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\RoleSeeder;
@@ -54,6 +55,22 @@ class OfficialContentTest extends TestCase
             'id_event' => $this->live->id_event, 'id_period' => $this->earlyBird->id_period, 'registration_type' => $category,
             'attendance_mode' => $mode, 'participation_type' => $type, 'publication_option' => $publication,
         ]);
+    }
+
+    public function test_landing_strikes_the_regular_price_only_while_early_bird_is_cheaper(): void
+    {
+        $this->artisan('asic:official-content')->assertSuccessful();
+        $cards = $this->get('/')->assertOk()->viewData('feeCards');
+        $was = fn (string $mode, string $key, string $currency) => $cards[$mode][$key][$currency]['was'];
+        $this->assertSame([Currency::format(2500000, 'IDR'), Currency::format(150, 'USD')], [$was('Luring', 'general', 'IDR'), $was('Luring', 'general', 'USD')]);
+        $this->assertSame(Currency::format(1000000, 'IDR'), $was('Luring', 'student', 'IDR'));
+        // Tarif tetap dan gratis tidak punya harga coret.
+        $this->assertSame([null, null, null], [$was('Luring', 'listener', 'IDR'), $was('Daring', 'presenter', 'USD'), $was('Daring', 'listener', 'IDR')]);
+
+        $this->travelTo('2027-06-01');
+        $cards = $this->get('/')->assertOk()->viewData('feeCards');
+        $this->assertNull($cards['Luring']['general']['IDR']['was']);
+        $this->assertSame(Currency::format(2500000, 'IDR'), $cards['Luring']['general']['IDR']['current']['base']);
     }
 
     public function test_official_fees_follow_the_terms_of_reference(): void

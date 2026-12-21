@@ -715,3 +715,16 @@ input::-ms-reveal { display: none; }
 .st-side { position: absolute; top: 50%; width: 12px; height: 26px; transform: translateY(-50%); border: 2px solid #7c3aed; border-radius: 99px; background: #fff; cursor: ew-resize; touch-action: none; }
 .st-corner { position: absolute; right: -9px; bottom: -9px; width: 18px; height: 18px; border: 2px solid #7c3aed; border-radius: 50%; background: #fff; cursor: nwse-resize; touch-action: none; }
 .st-side::before, .st-corner::before { content: ''; position: absolute; inset: -10px; }
+
+/* Biaya di beranda: kartu muncul berurutan dari bawah setiap mode diganti (display none -> grid mengulang animasinya). */
+@media (prefers-reduced-motion: no-preference) {
+    .asic-fees > * { animation: asic-fee-in .38s cubic-bezier(.2, .7, .2, 1) calc(var(--i, 0) * 65ms) backwards; }
+}
+@keyframes asic-fee-in { from { opacity: 0; transform: translateY(34px); } }
+/* Angka berputar (resources/js/roll.js). */
+.asic-roll { display: inline-flex; white-space: pre; }
+.asic-roll__slot { display: block; overflow: hidden; }
+.asic-roll__slot > span { display: block; will-change: transform; }
+.asic-roll__slot i { display: block; width: max-content; font-style: inherit; }
+.asic-was { position: relative; text-decoration: none; }
+.asic-was::after { content: ''; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: currentColor; }
