@@ -33,6 +33,7 @@ return [
         'next_seminar' => 'Setelah email diverifikasi, registrasi seminar Anda diproses otomatis. Pemakalah lalu masuk untuk mengirim abstrak; Listener menerima LoA dan invoice. Semua dokumen juga dikirim ke email ini.',
         'next' => 'Langkah berikutnya: masuk ke portal peserta, lengkapi formulir registrasi (pilih jenis peserta), lalu kirim abstrak bila Anda pemakalah. Semua dokumen (LoA, invoice, receipt, sertifikat) juga akan dikirim ke email ini.',
         'button' => 'Masuk ke portal peserta',
+        'contact' => 'Ada pertanyaan? Hubungi panitia lewat WhatsApp:',
         'not_you' => 'Bila Anda tidak merasa mendaftar, abaikan email ini atau hubungi panitia.',
     ],
     'mail' => [
@@ -40,6 +41,8 @@ return [
         'copyright' => 'Panitia :event · Fakultas Pertanian, Universitas Andalas',
         'greeting' => 'Yth. :name,',
         'greeting_plain' => 'Yth. Peserta,',
+        'group' => 'Anda sekarang resmi menjadi peserta. Silakan bergabung ke grup peserta untuk info jadwal dan pengumuman. Mohon tidak membagikan tautan ini kepada orang lain.',
+        'group_button' => 'Gabung grup :type',
         'attached' => 'Dokumen terlampir pada email ini (PDF) dan juga dapat diunduh di akun Anda.',
         'open' => 'Buka di website ASIC',
         'footer' => 'Email ini dikirim otomatis oleh sistem ASIC. Untuk pertanyaan, silakan hubungi panitia melalui kontak di website.',

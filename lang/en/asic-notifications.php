@@ -33,6 +33,7 @@ return [
         'next_seminar' => 'Once your email is verified, your conference registration is processed automatically. Presenters then sign in to submit their abstract; Listeners receive the LoA and invoice. All documents will also be sent to this email.',
         'next' => 'Next steps: sign in to the participant portal, complete the registration form (choose your participant type), then submit your abstract if you are a presenter. All documents (LoA, invoice, receipt, certificate) will also be sent to this email.',
         'button' => 'Sign in to the participant portal',
+        'contact' => 'Any questions? Reach the committee on WhatsApp:',
         'not_you' => 'If you did not register, please ignore this email or contact the committee.',
     ],
     'mail' => [
@@ -40,6 +41,8 @@ return [
         'copyright' => ':event Committee · Faculty of Agriculture, Universitas Andalas',
         'greeting' => 'Dear :name,',
         'greeting_plain' => 'Dear Participant,',
+        'group' => 'You are now a confirmed participant. Please join the participant group for schedule updates and announcements. Kindly do not share this link with others.',
+        'group_button' => 'Join the :type group',
         'attached' => 'The document is attached to this email (PDF) and can also be downloaded from your account.',
         'open' => 'Open on the ASIC website',
         'footer' => 'This email was sent automatically by the ASIC system. For questions, please contact the committee through the website.',

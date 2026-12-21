@@ -2,13 +2,16 @@
 
 namespace App\Notifications;
 
+use App\Models\CommunicationChannel;
 use App\Models\IssuedDocument;
+use App\Models\Registration;
 use App\Support\MailGuard;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Throwable;
 
 /**
@@ -89,6 +92,11 @@ class StatusChanged extends Notification implements ShouldQueue
             ->line(__('asic-notifications.kinds.'.$this->kind.'.body', $replace));
         if ($document) {
             $mail->line(__('asic-notifications.mail.attached'));
+        }
+        // Grup peserta: sekali, saat pembayaran dinyatakan valid (atau LoA non-presenter gratis).
+        if (in_array($this->kind, ['payment_valid', 'loa_issued'], true) && ($group = CommunicationChannel::groupFor(Registration::find($this->idRegistration)))) {
+            $mail->line(__('asic-notifications.mail.group'))
+                ->line(new HtmlString('<a href="'.e($group->url).'" style="display:inline-block;background:#15803D;color:#ffffff;padding:12px 22px;font-weight:bold;text-decoration:none;">'.e(__('asic-notifications.mail.group_button', ['type' => $group->jenis_kanal])).'</a>'));
         }
         if ($this->url) {
             $mail->action(__('asic-notifications.mail.open'), url($this->url));

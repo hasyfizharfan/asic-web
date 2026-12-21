@@ -76,6 +76,7 @@ return [
             ['menu_book', 'Publikasi', 'Makalah lengkap dan proses telaah', 'Publikasi'],
             ['flight', 'Visa dan perjalanan', 'LoA dan surat pendukung', 'Visa dan perjalanan'],
         ],
+        'wa_message' => 'Halo Panitia ASIC 2027, saya ingin bertanya.',
         'tip' => 'Sertakan nama lengkap dan nomor invoice atau ID LoA agar lebih cepat dibantu.',
         'people' => 'Narahubung', 'office' => 'Sekretariat', 'office_lines' => ['Fakultas Pertanian, Universitas Andalas', 'Kampus Limau Manis, Padang 25163', 'Sumatera Barat, Indonesia'], 'groups' => 'Grup peserta',
     ],

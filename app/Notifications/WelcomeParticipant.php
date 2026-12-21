@@ -2,7 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Models\ContactPerson;
 use App\Services\EmailVerifier;
+use App\Services\PublicContent;
 use App\Support\MailGuard;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -58,6 +60,11 @@ class WelcomeParticipant extends Notification
         } else {
             $mail->line(__('asic-notifications.welcome.next'))
                 ->action(__('asic-notifications.welcome.button'), route('auth.participant.login'));
+        }
+
+        $people = app(PublicContent::class)->contacts(app(PublicContent::class)->activeEvent())->filter(fn (ContactPerson $c) => filled($c->whatsapp));
+        if ($people->isNotEmpty()) {
+            $mail->line(new HtmlString(e(__('asic-notifications.welcome.contact')).'<br>'.$people->map(fn (ContactPerson $c) => '<a href="'.e($c->whatsappUrl()).'">'.e($c->nama).'</a> ('.e($c->whatsapp).')')->implode('<br>')));
         }
 
         return $mail->line(__('asic-notifications.welcome.not_you'))

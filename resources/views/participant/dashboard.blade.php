@@ -96,6 +96,7 @@
                 <a href="{{ route('portal.participant.registration') }}" class="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[16px] font-bold text-[#06291A] hover:bg-white">{{ $t['start_registration'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
             </div>
         </section>
+        <div class="max-w-xl">@include('participant._help')</div>
     @else
         @if($journey['cancelled'])<p role="alert" class="rounded-2xl bg-error-container p-4 font-bold text-on-error-container">{{ $t['cancelled'] }}</p>@endif
 
@@ -121,6 +122,8 @@
                 </div>
             </div>
         </section>
+
+        @include('participant._group', ['group' => $group])
 
         {{-- Empat tahap --}}
         <ol class="grid gap-3 sm:grid-cols-2 {{ count($phases) > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3' }}">
@@ -160,16 +163,13 @@
                     @endforelse
                 </ul>
             </section>
-            <section class="flex flex-col justify-between gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
+            <div class="flex flex-col gap-3">
                 @if($next = $milestones->first())
                     @php [, $nextLabel] = \App\Support\DateTimeline::split((string) $next->localized('label')); @endphp
-                    <div><h2 class="text-lg font-bold">{{ $nextLabel }}</h2><p class="text-[16px] text-on-surface-variant">{{ \App\Support\DateRange::short($next->tanggal_mulai, $next->tanggal_selesai) }}</p></div>
+                    <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5"><h2 class="text-lg font-bold">{{ $nextLabel }}</h2><p class="text-[16px] text-on-surface-variant">{{ \App\Support\DateRange::short($next->tanggal_mulai, $next->tanggal_selesai) }}</p></section>
                 @endif
-                <div class="flex flex-wrap gap-2">
-                    @if($contact = $contacts->first(fn ($c) => filled($c->email)))<a href="mailto:{{ $contact->email }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary px-4 text-[15px] font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">mail</span>{{ $t['ask'] }}</a>@endif
-                    @if($channel)<a href="{{ $channel->url }}" target="_blank" rel="noopener" class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-primary px-4 text-[15px] font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>{{ $t['join'] }}</a>@endif
-                </div>
-            </section>
+                @include('participant._help')
+            </div>
         </div>
 
         @if($registrations->count() > 1)

@@ -35,6 +35,14 @@ class ContactPerson extends Model
         ];
     }
 
+    /** Tautan obrolan WhatsApp dengan pesan awal; nomor 08.. diubah ke 628... Null bila nomor kosong. */
+    public function whatsappUrl(?string $message = null): ?string
+    {
+        $number = preg_replace('/^0/', '62', preg_replace('/\D/', '', (string) $this->whatsapp));
+
+        return $number === '' ? null : 'https://wa.me/'.$number.($message ? '?text='.rawurlencode($message) : '');
+    }
+
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'id_event', 'id_event');

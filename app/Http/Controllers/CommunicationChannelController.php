@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Models\CommunicationChannel;
 use App\Models\Event;
+use App\Models\Registration;
+use App\Models\Role;
+use App\Models\UserAccount;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -25,6 +28,7 @@ class CommunicationChannelController extends Controller
             'jenis_kanal' => [...$p, 'required', Rule::in(CommunicationChannel::TYPES)],
             // Hanya http/https agar tidak ada skema berbahaya (javascript:, data:) yang ikut tampil di frontend.
             'url' => [...$p, 'required', 'url:http,https', 'max:500'],
+            'akses' => ['sometimes', 'required', Rule::in(CommunicationChannel::ACCESS)],
             'status' => [...$p, 'required', Rule::in(['Aktif', 'Nonaktif'])],
         ];
     }
@@ -74,19 +78,26 @@ class CommunicationChannelController extends Controller
         return $this->ok(__('asic-api.messages.kanal_komunikasi_berhasil_dihapus'));
     }
 
-    /** KF-32: tautan grup untuk pengunjung (event Aktif/Selesai, kanal Aktif, hanya nama/jenis/url). */
+    /** KF-32: tautan grup untuk pengunjung (event Aktif/Selesai, kanal Aktif berakses Publik, hanya nama/jenis/url). */
     public function publicIndex(int $id_event): JsonResponse
     {
         abort_unless(Event::whereKey($id_event)->whereIn('status_event', ['Aktif', 'Selesai'])->exists(), Response::HTTP_NOT_FOUND);
 
-        return $this->ok(__('asic-api.messages.daftar_kanal_komunikasi_berhasil_dimuat'), CommunicationChannel::where('status', 'Aktif')->where('id_event', $id_event)
+        return $this->ok(__('asic-api.messages.daftar_kanal_komunikasi_berhasil_dimuat'), CommunicationChannel::where('status', 'Aktif')->where('akses', CommunicationChannel::PUBLIK)->where('id_event', $id_event)
             ->orderBy('id_channel')->get(['id_channel', 'nama_kanal', 'jenis_kanal', 'url']));
     }
 
-    /** Untuk peserta/panitia yang login: hanya kanal Aktif. */
+    /** Untuk peserta/panitia yang login: hanya kanal Aktif; kanal khusus peserta hanya untuk panitia dan peserta resmi event itu. */
     public function visibleIndex(Request $request): JsonResponse
     {
+        /** @var UserAccount $user */
+        $user = $request->user();
+        $confirmed = $user->role?->nama_role === Role::ROLE_PESERTA
+            ? Registration::where('id_participant', $user->participant?->id_participant ?? 0)->with(['invoice', 'abstractSubmission'])->get()->filter->isConfirmed()->pluck('id_event')->all()
+            : null;
+
         return $this->ok(__('asic-api.messages.daftar_kanal_komunikasi_berhasil_dimuat'), CommunicationChannel::where('status', 'Aktif')
+            ->when($confirmed !== null, fn ($q) => $q->where(fn ($w) => $w->where('akses', CommunicationChannel::PUBLIK)->orWhereIn('id_event', $confirmed)))
             ->when($request->filled('id_event'), fn ($q) => $q->where('id_event', $request->integer('id_event')))
             ->orderBy('id_channel')->get(['id_channel', 'id_event', 'nama_kanal', 'jenis_kanal', 'url']));
     }

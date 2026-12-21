@@ -27,7 +27,7 @@
                         @if($contact->localized('peran'))<p class="text-[16px] text-[#4A584F]">{{ $contact->localized('peran') }}</p>@endif
                         @if($contact->email && $contact->email !== $email)<p><a class="font-bold text-[#0A4527] underline underline-offset-4" href="mailto:{{ $contact->email }}">{{ $contact->email }}</a></p>@endif
                         @if($contact->telepon)<p>{{ $contact->telepon }}</p>@endif
-                        @if($contact->whatsapp)<p><a class="font-bold text-[#0A4527] underline underline-offset-4" href="https://wa.me/{{ preg_replace('/\D/', '', $contact->whatsapp) }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ $contact->whatsapp }}</a></p>@endif
+                        @if($contact->whatsapp)<p class="mt-2"><a class="inline-flex items-center gap-2 rounded-full bg-[#15803D] px-4 py-2 text-[16px] font-bold text-white hover:bg-[#126c34]" href="{{ $contact->whatsappUrl($C['wa_message']) }}" target="_blank" rel="noopener noreferrer">@include('partials.whatsapp-icon'){{ $contact->whatsapp }}</a></p>@endif
                     </li>
                 @endforeach
             </ul>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\NotificationResource;
+use App\Models\CommunicationChannel;
 use App\Models\Event;
 use App\Models\IssuedDocument;
 use App\Models\Registration;
@@ -42,6 +43,7 @@ class ParticipantController extends Controller
             'registrations' => $registrations,
             'registration' => $registrations->first(),
             'documents' => $documents,
+            'group' => CommunicationChannel::groupFor($registrations->first()),
             'events' => $view === 'participant.registration' ? Event::query()->where('status_event', 'Aktif')->get() : collect(),
             'fees' => $view === 'participant.registration' ? RegistrationFee::query()->whereHas('event', fn ($q) => $q->where('status_event', 'Aktif'))->whereHas('registrationPeriod', fn ($q) => $q->where('status_periode', 'Aktif'))->with(['event', 'registrationPeriod'])->get() : collect(),
         ]);
@@ -58,8 +60,7 @@ class ParticipantController extends Controller
             'journey' => $current ? $journey->evaluate($current) : null,
             'milestones' => $content->importantDates($event)
                 ->reject(fn ($d) => DateTimeline::isInternal($d) || ($d->tanggal_selesai ?? $d->tanggal_mulai)?->copy()->endOfDay()->isPast())->take(4),
-            'contacts' => $content->contacts($event)->take(2),
-            'channel' => $content->channels($event)->first(),
+            'contacts' => $content->contacts($event),
             'latestNotifications' => NotificationResource::collection($request->user()->notifications()->latest()->take(3)->get())->resolve(),
         ]);
     }

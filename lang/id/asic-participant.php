@@ -163,6 +163,8 @@ return [
             'title' => 'Dokumen', 'heading' => 'Dokumen terbit', 'subtitle' => 'LoA, invoice, dan receipt Anda.', 'loading' => 'Memuat dokumen…',
             'load_failed' => 'Dokumen gagal dimuat.', 'empty' => 'Belum ada dokumen yang diterbitkan.', 'number' => 'Nomor', 'issued' => 'Terbit', 'registration' => 'Registrasi', 'download' => 'Unduh PDF',
         ],
+        'group' => ['title' => 'Gabung grup peserta', 'body' => 'Info jadwal dan pengumuman panitia dibagikan di grup ini.', 'join_wa' => 'Gabung grup WhatsApp', 'join' => 'Gabung grup', 'open' => 'Buka grup'],
+        'help' => ['title' => 'Butuh bantuan?', 'message' => 'Halo Panitia ASIC 2027, saya :name.', 'message_reg' => 'Nomor registrasi saya #:id.'],
         'dashboard' => [
             'free' => 'Gratis',
             'view_registration' => 'Lihat registrasi',
