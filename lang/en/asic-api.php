@@ -134,6 +134,7 @@ return [
         'pengumuman_tidak_ditemukan' => 'Announcement not found.',
         'periode_pendaftaran_yang_dipilih_sudah_ditutup_ata' => 'The selected registration period is closed or inactive.',
         'perubahan_konfigurasi_roles_permissions_matrix_ber' => 'Changes to the Roles & Permissions Matrix have been saved and take effect immediately.',
+        'poster_onsite_only' => 'Posters are for onsite participants only.',
         'peserta_kategori_listener_tidak_perlu_mengirimkan' => 'Listener participants do not need to submit an abstract.',
         'presensi_ditolak_invoice_belum_tersedia_atau_statu' => 'Attendance rejected: the invoice is not available or the payment has not been verified.',
         'presensi_hanya_dapat_dilakukan_selama_jadwal_sesi' => 'Attendance can only be recorded while the session is in progress.',

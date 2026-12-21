@@ -28,6 +28,7 @@ Status:
 | K-16 | Tarif pilihan Jurnal | Biaya registrasi sama dengan tanpa publikasi; biaya publikasi jurnal menyusul. | Keputusan Bang | Ditetapkan tim | 21 Des 2026 | Bendahara > Tarif |
 | K-17 | Field trip | Peserta luring memilih ikut/tidak saat mendaftar, juga sebelum biayanya diisi. | Dipastikan Bang: field trip ada untuk peserta; biayanya menyusul | Ditetapkan tim | 21 Des 2026 | Tarif > Layanan tambahan |
 | K-18 | Template sertifikat | Panitia mengunggah template jadi (PDF/PNG/JPG); di papan hanya diatur letak isian peserta, tanda tangan, dan stempel. Penanda tangan boleh lebih dari satu. Berlaku untuk sertifikat yang terbit berikutnya. | Permintaan Bang | Ditetapkan tim | 21 Des 2026 | Admin > Desain dokumen, Tanda tangan digital |
+| K-19 | Presenter poster | Hanya luring. Poster dipajang sebagai X-banner dan presenternya berdiri di dekat poster saat dinilai (proposal ASIC 2027). | Keputusan Bang | Ditetapkan tim | 21 Des 2026 | Formulir daftar, Registrasi Seminar, formulir abstrak |
 
 ## Riwayat perubahan
 - 18 Nov 2026: dokumen dibuat (K-01 s.d. K-13); K-04 s.d. K-08 diterapkan di kode (ea1c8e4).

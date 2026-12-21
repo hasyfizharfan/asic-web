@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\ParticipantFile;
 use App\Models\Registration;
 use App\Models\Role;
+use App\Services\SeminarRegistrar;
 use App\Support\SubmissionLinks;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -118,6 +119,25 @@ class WorkspaceToolsTest extends TestCase
             $id = $this->as(Role::ROLE_PESERTA, 'trip'.$mode)->postJson('/api/registrations', ['id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Student', 'attendance_mode' => $mode, 'participation_type' => 'Listener', 'publication_option' => 'Tidak', 'field_trip' => true])->assertCreated()->json('data.id_registration');
             $this->assertSame($expected, Registration::findOrFail($id)->field_trip);
         }
+    }
+
+    public function test_posters_are_for_onsite_participants_only(): void
+    {
+        $message = __('asic-api.messages.poster_onsite_only');
+        foreach (['Luring', 'Daring'] as $mode) {
+            $this->fee(['attendance_mode' => $mode, 'tujuan_publikasi' => 'Tidak', 'registration_type' => 'Student']);
+        }
+        $this->user(Role::ROLE_PESERTA, 'poster')->participant()->create(['first_name' => 'P', 'last_name' => 'S', 'country' => 'Indonesia']);
+        $data = fn (string $type, string $mode) => ['id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Student', 'attendance_mode' => $mode, 'participation_type' => $type, 'publication_option' => 'Tidak'];
+        $this->as(Role::ROLE_PESERTA, 'poster')->postJson('/api/registrations', $data('Poster Presenter', 'Daring'))->assertUnprocessable()->assertJsonPath('errors.attendance_mode.0', $message);
+        $this->assertFalse(app(SeminarRegistrar::class)->isOpen($data('Poster Presenter', 'Daring'), 'IDR'));
+        $this->assertTrue(app(SeminarRegistrar::class)->isOpen($data('Poster Presenter', 'Luring'), 'IDR'));
+        $id = $this->as(Role::ROLE_PESERTA, 'poster')->postJson('/api/registrations', $data('Oral Presenter', 'Daring'))->assertCreated()->json('data.id_registration');
+
+        // Presenter oral daring juga tidak bisa beralih ke poster lewat formulir abstrak.
+        $abstract = fn (string $method) => $this->as(Role::ROLE_PESERTA, 'poster')->postJson("/api/registrations/$id/abstract", ['judul_abstrak' => 'Judul', 'scope' => 'CP', 'metode_presentasi' => $method, 'file_abstrak' => UploadedFile::fake()->create('a.docx', 20, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')]);
+        $abstract('Poster')->assertUnprocessable()->assertJsonPath('errors.metode_presentasi.0', $message);
+        $abstract('Oral')->assertCreated();
     }
 
     public function test_information_search_finds_published_content_only(): void

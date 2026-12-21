@@ -46,7 +46,7 @@ class InfoContent
     /** [kategori, pertanyaan id, en, jawaban id, en]; empat pertama tampil di beranda. */
     public const FAQS = [
         ['Umum', 'Apakah boleh hadir secara daring?', 'Can I attend online?',
-            'Boleh. Presenter daring membayar tarif tetap, sedangkan non-presenter daring gratis.', 'Yes. Online presenters pay a flat rate, and online non-presenters attend free of charge.'],
+            'Boleh, untuk presenter oral dan non-presenter. Presenter oral daring membayar tarif tetap, sedangkan non-presenter daring gratis. Presentasi poster hanya untuk peserta luring.', 'Yes, as an oral presenter or non-presenter. Online oral presenters pay a flat rate, and online non-presenters attend free of charge. Poster presentations are onsite only.'],
         ['Pembayaran', 'Berapa batas waktu pembayaran?', 'What is the payment deadline?',
             'Tujuh hari sejak invoice terbit. Tanggal pastinya tertulis di invoice Anda. Tarif early bird hangus bila lewat batas.', 'Seven days from the date your invoice is issued. The exact date is stated on the invoice. The early bird rate lapses after that date.'],
         ['Kehadiran', 'Bagaimana syarat sertifikat?', 'What are the certificate requirements?',

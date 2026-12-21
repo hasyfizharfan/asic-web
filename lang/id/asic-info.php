@@ -12,7 +12,7 @@ return [
     ],
     'pages' => [
         'downloads' => ['Unduhan', 'Template dan panduan untuk abstrak, presentasi, dan makalah lengkap.'],
-        'guidelines' => ['Panduan presentasi', 'Ketentuan untuk presenter oral dan poster, luring maupun daring.'],
+        'guidelines' => ['Panduan presentasi', 'Ketentuan untuk presenter oral (luring atau daring) dan poster (luring).'],
         'faq' => ['Tanya jawab', 'Jawaban singkat tentang pendaftaran, abstrak, pembayaran, presentasi, dan publikasi.'],
         'venue' => ['Lokasi dan penginapan', 'Tempat acara, cara menuju lokasi, dan pilihan menginap.'],
         'travel' => ['Visa dan perjalanan', 'Persiapan bagi peserta dari luar Indonesia dan luar Padang.'],
@@ -39,7 +39,7 @@ return [
         'oral' => 'Presentasi oral', 'poster' => 'Presentasi poster',
         'talk' => 'Presentasi', 'discussion' => 'Diskusi', 'minutes' => ':n menit',
         'poster_size' => '60 × 160 cm', 'poster_parts' => ['Judul, penulis, afiliasi', 'Abstrak', 'Pendahuluan', 'Metode', 'Hasil', 'Kesimpulan'],
-        'poster_rules' => ['X-banner beserta standnya disiapkan presenter.', 'Berdiri di dekat poster selama penilaian.', 'Sesi poster: 4 Agustus 2027, 11.35–12.30 WIB.'],
+        'poster_rules' => ['Khusus peserta luring.', 'X-banner beserta standnya disiapkan presenter.', 'Berdiri di dekat poster selama penilaian.', 'Sesi poster: 4 Agustus 2027, 11.35–12.30 WIB.'],
         'due' => 'Batas mengirim slide dan poster', 'due_note' => 'Unggah slide lewat menu Presentasi di akun Anda. PPT atau PPTX, maksimal 25 MB.',
         'file_name' => 'Nama berkas', 'file_name_note' => 'Nomor ID di LoA, nama belakang, lalu institusi.', 'file_parts' => ['ID LoA', 'Nama belakang', 'Institusi'],
     ],
