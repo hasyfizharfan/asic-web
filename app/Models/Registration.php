@@ -162,6 +162,14 @@ class Registration extends Model
         return in_array($this->participation_type, ['Oral Presenter', 'Poster Presenter'], true);
     }
 
+    /** Peserta resmi: registrasi aktif, pembayaran terverifikasi (atau gratis), dan abstrak diterima bila presenter. */
+    public function isConfirmed(): bool
+    {
+        return $this->registration_status === 'Terdaftar'
+            && $this->invoice?->status_pembayaran === 'Terverifikasi'
+            && (! $this->isPresenter() || $this->abstractSubmission?->status_abstrak === 'Diterima');
+    }
+
     /**
      * Helper untuk memeriksa apakah kehadiran luring (offline).
      */

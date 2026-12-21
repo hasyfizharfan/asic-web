@@ -7,7 +7,7 @@
             <ul class="mt-2 space-y-1">
                 @if($contact->email)<li><a class="text-[#0A4527] underline" href="mailto:{{ $contact->email }}">{{ $contact->email }}</a></li>@endif
                 @if($contact->telepon)<li>{{ $contact->telepon }}</li>@endif
-                @if($contact->whatsapp)<li><a class="text-[#0A4527] underline" href="https://wa.me/{{ preg_replace('/\D/', '', $contact->whatsapp) }}" target="_blank" rel="noopener noreferrer">WhatsApp {{ $contact->whatsapp }}</a></li>@endif
+                @if($contact->whatsapp)<li><a class="inline-flex items-center gap-1.5 font-bold text-[#15803D] hover:underline" href="{{ $contact->whatsappUrl(__('asic-info.contact.wa_message')) }}" target="_blank" rel="noopener noreferrer">@include('partials.whatsapp-icon', ['class' => 'h-[18px] w-[18px]']){{ $contact->whatsapp }}</a></li>@endif
             </ul>
         </article>
     @endforeach

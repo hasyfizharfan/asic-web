@@ -23,6 +23,7 @@ return [
         'invalid_body' => 'Tautan sudah kedaluwarsa atau tidak lengkap. Minta kode baru untuk memverifikasi email Anda.',
     ],
     'code' => [
+        'help' => 'Butuh bantuan? WhatsApp panitia:',
         'title' => 'Masukkan kode verifikasi', 'sent_to' => 'Kami mengirim kode 6 angka ke', 'label' => 'Kode verifikasi 6 angka',
         'wrong' => 'Kode salah atau sudah kedaluwarsa.', 'checking' => 'Memeriksa kode…', 'ok' => 'Email terverifikasi', 'enter' => 'Masukkan kode', 'open' => 'Minta kode baru',
     ],

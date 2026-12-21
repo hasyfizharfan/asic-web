@@ -76,6 +76,7 @@ return [
             ['menu_book', 'Publication', 'Full papers and the review process', 'Publication'],
             ['flight', 'Visa and travel', 'LoA and supporting letters', 'Visa and travel'],
         ],
+        'wa_message' => 'Hello ASIC 2027 committee, I have a question.',
         'tip' => 'Include your full name and your invoice number or LoA ID so we can help you faster.',
         'people' => 'Contact persons', 'office' => 'Secretariat', 'office_lines' => ['Faculty of Agriculture, Universitas Andalas', 'Limau Manis Campus, Padang 25163', 'West Sumatra, Indonesia'], 'groups' => 'Participant groups',
     ],

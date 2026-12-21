@@ -163,6 +163,8 @@ return [
             'title' => 'Documents', 'heading' => 'Issued documents', 'subtitle' => 'Your LoA, invoice and receipt.', 'loading' => 'Loading documents…',
             'load_failed' => 'Failed to load documents.', 'empty' => 'No documents have been issued yet.', 'number' => 'Number', 'issued' => 'Issued', 'registration' => 'Registration', 'download' => 'Download PDF',
         ],
+        'group' => ['title' => 'Join the participant group', 'body' => 'Schedule updates and announcements are shared in this group.', 'join_wa' => 'Join the WhatsApp group', 'join' => 'Join the group', 'open' => 'Open the group'],
+        'help' => ['title' => 'Need help?', 'message' => 'Hello ASIC 2027 committee, this is :name.', 'message_reg' => 'My registration number is #:id.'],
         'dashboard' => [
             'free' => 'Free',
             'view_registration' => 'View registration',

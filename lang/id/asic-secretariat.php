@@ -294,6 +294,7 @@ return [
         'title_field' => 'Judul',
         'body' => 'Isi',
         'schedule' => 'Jadwal publikasi',
+        'access_field' => 'Siapa yang bisa melihat', 'access' => ['Peserta' => 'Hanya peserta resmi (abstrak diterima dan pembayaran terverifikasi)', 'Publik' => 'Semua pengunjung website'],
         'channel_name' => 'Nama kanal',
         'type' => 'Jenis',
         'cancel' => 'Batal',

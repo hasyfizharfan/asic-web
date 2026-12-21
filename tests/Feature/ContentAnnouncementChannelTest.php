@@ -209,7 +209,7 @@ class ContentAnnouncementChannelTest extends TestCase
 
     public function test_users_only_see_active_channels(): void
     {
-        CommunicationChannel::create($this->chan(['nama_kanal' => 'Aktif']));
+        CommunicationChannel::create($this->chan(['nama_kanal' => 'Aktif', 'akses' => 'Publik']));
         CommunicationChannel::create($this->chan(['nama_kanal' => 'Mati', 'status' => 'Nonaktif']));
 
         $this->as(Role::ROLE_PESERTA)->getJson('/api/communication-channels')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.nama_kanal', 'Aktif');

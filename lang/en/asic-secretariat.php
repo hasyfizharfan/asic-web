@@ -294,6 +294,7 @@ return [
         'title_field' => 'Title',
         'body' => 'Content',
         'schedule' => 'Publication schedule',
+        'access_field' => 'Who can see it', 'access' => ['Peserta' => 'Confirmed participants only (abstract accepted and payment verified)', 'Publik' => 'All website visitors'],
         'channel_name' => 'Channel name',
         'type' => 'Type',
         'cancel' => 'Cancel',

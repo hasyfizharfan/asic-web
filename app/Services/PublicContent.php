@@ -71,10 +71,10 @@ class PublicContent
             ->orderBy('urutan')->orderBy('id_contact')->get();
     }
 
-    /** KF-32: kanal komunikasi aktif (grup WhatsApp/Google Group) untuk pengunjung. */
+    /** KF-32: kanal komunikasi aktif berakses Publik. Grup khusus peserta tidak pernah lewat sini. */
     public function channels(?Event $event): Collection
     {
-        return $event ? CommunicationChannel::where('id_event', $event->id_event)->where('status', 'Aktif')->orderBy('id_channel')->get() : new Collection;
+        return $event ? CommunicationChannel::where('id_event', $event->id_event)->where('status', 'Aktif')->where('akses', CommunicationChannel::PUBLIK)->orderBy('id_channel')->get() : new Collection;
     }
 
     public function photos(?Event $event): Collection

@@ -66,7 +66,7 @@ class PeriodPaymentSettingsChannelsTest extends TestCase
 
     public function test_visitors_see_active_communication_channels(): void
     {
-        CommunicationChannel::create(['id_event' => $this->event->id_event, 'nama_kanal' => 'Grup WA Peserta', 'jenis_kanal' => 'WhatsApp', 'url' => 'https://chat.whatsapp.com/contoh', 'status' => 'Aktif']);
+        CommunicationChannel::create(['id_event' => $this->event->id_event, 'nama_kanal' => 'Grup WA Peserta', 'jenis_kanal' => 'WhatsApp', 'url' => 'https://chat.whatsapp.com/contoh', 'akses' => 'Publik', 'status' => 'Aktif']);
         CommunicationChannel::create(['id_event' => $this->event->id_event, 'nama_kanal' => 'Grup Lama', 'jenis_kanal' => 'WhatsApp', 'url' => 'https://chat.whatsapp.com/lama', 'status' => 'Nonaktif']);
 
         $this->getJson("/api/public/events/{$this->event->id_event}/communication-channels")->assertOk()

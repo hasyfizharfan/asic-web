@@ -129,5 +129,6 @@
             <p x-show="invoice.status_pembayaran === 'Terverifikasi'" class="rounded-xl bg-[#E2ECE5] p-5 text-[17px] font-bold text-primary" x-text="isFree ? i18n.free_note : i18n.verified"></p>
         </section>
     </template>
+    @include('participant._group', ['group' => $group])
 </main>
 @endsection

@@ -23,6 +23,7 @@ return [
         'invalid_body' => 'The link has expired or is incomplete. Request a new code to verify your email.',
     ],
     'code' => [
+        'help' => 'Need help? WhatsApp the committee:',
         'title' => 'Enter your verification code', 'sent_to' => 'We sent a 6-digit code to', 'label' => '6-digit verification code',
         'wrong' => 'The code is wrong or has expired.', 'checking' => 'Checking the code…', 'ok' => 'Email verified', 'enter' => 'Enter code', 'open' => 'Request a new code',
     ],
