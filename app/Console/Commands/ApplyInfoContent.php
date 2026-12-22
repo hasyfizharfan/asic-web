@@ -9,6 +9,7 @@ use App\Models\Faq;
 use App\Models\LegalDocument;
 use App\Models\Speaker;
 use App\Support\InfoContent;
+use App\Support\NearbyPlaces;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -53,6 +54,7 @@ class ApplyInfoContent extends Command
                     'pertanyaan_id' => $questionId, 'jawaban_id' => $answerId, 'jawaban_en' => $answerEn, 'kategori' => $category, 'status' => 'Dipublikasikan', 'urutan' => $i,
                 ]);
             }
+            NearbyPlaces::install($event->id_event);
             $this->legal();
             $this->archive();
             DB::table('app_setting')->updateOrInsert(['key' => self::DONE_KEY], ['value' => json_encode(['at' => now()->toDateTimeString()]), 'created_at' => now(), 'updated_at' => now()]);

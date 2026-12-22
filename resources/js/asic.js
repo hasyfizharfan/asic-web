@@ -3,6 +3,7 @@ import Alpine from 'alpinejs';
 import QRCode from 'qrcode';
 import { registerMotion } from './motion.js';
 import { registerRoll } from './roll.js';
+import guidedTour from './tour.js';
 import certificateStudio from './studio/certificate.js';
 import letterStudio from './studio/letters.js';
 import { cropperComponent, registerCropper } from './cropper.js';
@@ -635,6 +636,7 @@ if (!window._alpineStarted && window.Alpine) {
     window.Alpine.data('certificateStudio', certificateStudio);
     window.Alpine.data('letterStudio', letterStudio);
     window.Alpine.data('cropper', cropperComponent);
+    window.Alpine.data('guidedTour', guidedTour);
     window.Alpine.start();
 }
 

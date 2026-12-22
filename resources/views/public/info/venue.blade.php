@@ -24,8 +24,11 @@
     @endif
 @endif
 @if($blocks->isNotEmpty())
-    <div class="mt-12">@foreach([...$blocks->get('pickup', []), ...$blocks->get('accommodation', [])] as $block)@include('public.info._block', ['block' => $block, 'linkLabel' => $block->section === 'accommodation' ? $N['visit'] : null])@endforeach</div>
+    <div class="mt-12">@foreach($blocks as $block)@include('public.info._block', ['block' => $block])@endforeach</div>
 @elseif(! $place)
     @include('public.info._empty')
+@endif
+@if($publicPages['accommodation'] ?? false)
+    <a href="{{ route('public.accommodation') }}" class="mt-6 flex items-center justify-between gap-4 rounded-[18px] bg-[#E2ECE5] p-6 text-[#0A4527] hover:bg-[#d3e1d7]"><span><b class="block text-xl leading-tight">{{ $N['stay'] }}</b><span class="mt-1 block text-[17px] text-[#2f3d33]">{{ $N['stay_lead'] }}</span></span><span class="material-symbols-outlined asic-arrow" aria-hidden="true">arrow_forward</span></a>
 @endif
 @endsection

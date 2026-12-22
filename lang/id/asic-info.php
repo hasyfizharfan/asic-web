@@ -6,7 +6,7 @@ return [
     'nav_label' => 'Informasi',
     'groups' => ['participants' => 'Untuk peserta', 'conference' => 'Tentang ASIC', 'legal' => 'Ketentuan'],
     'nav' => [
-        'downloads' => 'Unduhan', 'guidelines' => 'Panduan presentasi', 'faq' => 'Tanya jawab', 'venue' => 'Lokasi dan penginapan', 'travel' => 'Visa dan perjalanan',
+        'downloads' => 'Unduhan', 'guidelines' => 'Panduan presentasi', 'faq' => 'Tanya jawab', 'venue' => 'Lokasi acara', 'accommodation' => 'Akomodasi', 'travel' => 'Visa dan perjalanan',
         'archive' => 'Arsip konferensi', 'gallery' => 'Galeri', 'sponsorship' => 'Sponsorship dan pameran', 'contact' => 'Kontak',
         'terms' => 'Syarat dan ketentuan', 'privacy' => 'Kebijakan privasi', 'ethics' => 'Etika publikasi',
     ],
@@ -14,7 +14,8 @@ return [
         'downloads' => ['Unduhan', 'Template dan panduan untuk abstrak, presentasi, dan makalah lengkap.'],
         'guidelines' => ['Panduan presentasi', 'Ketentuan untuk presenter oral (luring atau daring) dan poster (luring).'],
         'faq' => ['Tanya jawab', 'Jawaban singkat tentang pendaftaran, abstrak, pembayaran, presentasi, dan publikasi.'],
-        'venue' => ['Lokasi dan penginapan', 'Tempat acara, cara menuju lokasi, dan pilihan menginap.'],
+        'venue' => ['Lokasi acara', 'Tempat acara, ruangan, dan cara menuju lokasi.'],
+        'accommodation' => ['Akomodasi', 'Hotel di lokasi acara, hotel lain di dekatnya, dan tempat menukar uang.'],
         'travel' => ['Visa dan perjalanan', 'Persiapan bagi peserta dari luar Indonesia dan luar Padang.'],
         'archive' => ['Arsip konferensi', 'Tema, pembicara, publikasi, dan dokumentasi ASIC sejak 2018.'],
         'gallery' => ['Galeri', 'Dokumentasi ASIC dari edisi ke edisi.'],
@@ -50,7 +51,13 @@ return [
     'venue' => [
         'place' => 'Tempat', 'date' => 'Tanggal', 'format' => 'Format', 'hybrid' => 'Hybrid: hadir langsung atau lewat Zoom', 'map' => 'Peta lokasi', 'open_map' => 'Buka di Google Maps',
         'rooms' => 'Ruangan', 'room_list' => [['Ballroom', 'Pembukaan, sesi pleno, dan penutupan'], ['Ruang A–F', 'Sesi paralel luring'], ['Zoom', 'Sesi paralel daring']],
-        'visit' => 'Situs hotel',
+        'stay' => 'Cari penginapan', 'stay_lead' => 'Hotel di lokasi acara, hotel lain di dekatnya, dan tempat menukar uang.',
+    ],
+    'accommodation' => [
+        'card' => 'Hotel dekat lokasi acara dan penukaran uang.', 'at_venue' => 'Hotel tempat acara berlangsung', 'map' => 'Lihat peta', 'route' => 'Rute', 'website' => 'Situs', 'offer' => 'Harga khusus peserta:',
+        'backup_title' => 'Hotel lain di dekat lokasi', 'backup_lead' => 'Pilihan bila hotel acara penuh atau Anda mencari harga lain. Pesan langsung ke hotel, karena harga dan sisa kamar bisa berubah.',
+        'exchange_title' => 'Penukaran uang', 'exchange_lead' => 'Hubungi dulu untuk memastikan jam buka dan kurs, lalu bawa paspor. Gunakan tempat penukaran yang berizin Bank Indonesia.',
+        'distance' => 'Sekitar :km km dari lokasi acara', 'distance_note' => 'Jarak dihitung lurus di peta. Tekan Rute untuk melihat jarak dan waktu tempuh sebenarnya.',
     ],
     'link' => 'Buka situs',
     'archive' => [

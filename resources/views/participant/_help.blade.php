@@ -5,7 +5,7 @@
     $message = __('asic-participant.portal.help.message', ['name' => $participant?->full_name ?: auth()->user()->email]).(($reg ?? null) ? ' '.__('asic-participant.portal.help.message_reg', ['id' => $reg->id_registration]) : '');
 @endphp
 @if($people->isNotEmpty() || $email)
-<section class="grow rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
+<section data-tour="help" class="grow rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
     <h2 class="text-lg font-bold">{{ __('asic-participant.portal.help.title') }}</h2>
     <ul class="mt-1 divide-y divide-surface-container-high">
         @foreach($people as $person)

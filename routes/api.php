@@ -281,7 +281,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('announcements/{id_announcement}', [AnnouncementController::class, 'show'])->whereNumber('id_announcement')->name('announcements.show');
             Route::get('communication-channels', [CommunicationChannelController::class, 'manageIndex'])->name('channels.index');
             Route::get('communication-channels/{id_channel}', [CommunicationChannelController::class, 'show'])->whereNumber('id_channel')->name('channels.show');
-            foreach (['event-content', 'important-dates', 'faqs', 'contacts', 'sponsorship-packages'] as $contentType) {
+            foreach (['event-content', 'important-dates', 'faqs', 'contacts', 'nearby-places', 'sponsorship-packages'] as $contentType) {
                 Route::get($contentType, [ContentItemController::class, 'index'])->defaults('content_type', $contentType)->name($contentType.'.index');
                 Route::get($contentType.'/{content_id}', [ContentItemController::class, 'show'])->whereNumber('content_id')->defaults('content_type', $contentType)->name($contentType.'.show');
             }
@@ -311,7 +311,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::post('communication-channels', [CommunicationChannelController::class, 'store'])->name('channels.store');
             Route::patch('communication-channels/{id_channel}', [CommunicationChannelController::class, 'update'])->whereNumber('id_channel')->name('channels.update');
             Route::delete('communication-channels/{id_channel}', [CommunicationChannelController::class, 'destroy'])->whereNumber('id_channel')->name('channels.destroy');
-            foreach (['event-content', 'important-dates', 'faqs', 'contacts', 'sponsorship-packages'] as $contentType) {
+            foreach (['event-content', 'important-dates', 'faqs', 'contacts', 'nearby-places', 'sponsorship-packages'] as $contentType) {
                 Route::patch($contentType.'/reorder', [ContentItemController::class, 'reorder'])->defaults('content_type', $contentType)->name($contentType.'.reorder');
                 Route::post($contentType, [ContentItemController::class, 'store'])->defaults('content_type', $contentType)->name($contentType.'.store');
                 Route::patch($contentType.'/{content_id}', [ContentItemController::class, 'update'])->whereNumber('content_id')->defaults('content_type', $contentType)->name($contentType.'.update');

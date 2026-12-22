@@ -316,7 +316,7 @@
                 @foreach($venueBlocks as $block)<p class="mt-2 max-w-xl text-sm text-white/80">{{ $block->localized('isi') }}</p>@endforeach
                 <div class="mt-5 flex flex-wrap gap-3">
                     <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(config('asic.venue_map_query') ?: ($event?->lokasi ?: __('asic-landing.hero_info.venue_default'))) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-[#06291A] hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[18px]">map</span>{{ $L['open_map'] }}</a>
-                    @foreach(['venue', 'travel'] as $page)
+                    @foreach(['venue', 'accommodation', 'travel'] as $page)
                         @if($pages[$page] ?? false)<a href="{{ route('public.'.$page) }}" class="inline-flex items-center rounded-full px-5 py-2.5 text-sm font-bold ring-1 ring-white/50 hover:bg-white/10">{{ __('asic-public.nav.'.$page) }}</a>@endif
                     @endforeach
                 </div>

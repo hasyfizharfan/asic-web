@@ -33,6 +33,8 @@
     </div>
 
     <div class="flex items-center gap-2 sm:gap-3">
+        <button type="button" data-tour="tour" @click="$dispatch('asic-tour')" class="grid h-10 w-10 place-items-center rounded-2xl text-on-surface hover:bg-surface-container-low" aria-label="{{ __('asic-tour.ui.button') }}" title="{{ __('asic-tour.ui.button') }}"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">help</span></button>
+
         {{-- KF-30: lonceng notifikasi popup (notifikasi milik pengguna sendiri) --}}
         <x-layout.notification-bell :all-url="$bellUrl" :staff="$role !== 'participant'" />
 

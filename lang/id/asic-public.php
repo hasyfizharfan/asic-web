@@ -3,7 +3,7 @@
 return [
     'nav' => [
         'home' => 'Beranda',
-        'venue' => 'Lokasi & penginapan',
+        'venue' => 'Lokasi acara', 'accommodation' => 'Akomodasi',
         'guidelines' => 'Panduan presentasi',
         'faq' => 'FAQ',
         'contact' => 'Kontak',

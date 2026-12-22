@@ -64,6 +64,7 @@
     <x-ui.toast />
     <x-ui.pdf-viewer />
     <x-ui.image-cropper />
+    <x-ui.tour :role="$role" />
     @stack('scripts')
 </body>
 </html>

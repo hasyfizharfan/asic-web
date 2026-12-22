@@ -76,7 +76,7 @@
     <template x-if="registration">
         <section class="grid items-start gap-5" :class="isOnline ? '' : 'lg:grid-cols-2'">
             {{-- QR pribadi: hanya peserta luring, ditunjukkan ke panitia di meja registrasi ulang --}}
-            <article x-show="!isOnline" class="rounded-2xl border-2 border-[#E9B41A] bg-[#FFFBEE] p-6">
+            <article data-tour="qr-own" x-show="!isOnline" class="rounded-2xl border-2 border-[#E9B41A] bg-[#FFFBEE] p-6">
                 <p class="flex items-center gap-2 text-[15px] font-bold text-[#7a5d00]"><span class="grid h-7 w-7 place-items-center rounded-lg bg-current"><span class="text-[15px] text-white">{{ 1 }}</span></span>{{ $t('show_when') }}</p>
                 <h2 class="mt-3 flex items-center gap-2.5 text-2xl font-bold"><span class="material-symbols-outlined text-[30px]" aria-hidden="true">badge</span>{{ $t('show_title') }}</h2>
                 <p class="mt-1 text-on-surface-variant">{{ $t('show_body') }}@if($papers->count() > 1) {{ __('asic-papers.one_qr') }}@endif</p>
@@ -87,7 +87,7 @@
                 </div>
             </article>
             {{-- Absen sesi: peserta memindai QR sesi yang ditampilkan panitia --}}
-            <article class="rounded-2xl border-2 border-primary bg-surface-container-lowest p-6">
+            <article data-tour="qr-scan" class="rounded-2xl border-2 border-primary bg-surface-container-lowest p-6">
                 <p class="flex items-center gap-2 text-[15px] font-bold text-primary"><span class="grid h-7 w-7 place-items-center rounded-lg bg-current"><span class="text-[15px] text-white"><span x-text="isOnline ? 1 : 2">2</span></span></span>{{ $t('scan_when') }}</p>
                 <h2 class="mt-3 flex items-center gap-2.5 text-2xl font-bold"><span class="material-symbols-outlined text-[30px]" aria-hidden="true">photo_camera</span>{{ $t('scan_title') }}</h2>
                 <p class="mt-1 text-on-surface-variant">{{ $t('scan_body') }}</p>

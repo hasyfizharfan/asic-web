@@ -99,7 +99,7 @@
     <h1 class="font-bold">{{ str_replace(':name', $participant?->full_name ?: auth()->user()->email, $t['hello']) }}</h1>
 
     @if(! $reg)
-        <section class="relative overflow-hidden rounded-3xl bg-[#06291A] p-7 text-white sm:p-10">
+        <section data-tour="next" class="relative overflow-hidden rounded-3xl bg-[#06291A] p-7 text-white sm:p-10">
             <img src="{{ asset('images/asic/editions/2024.jpg') }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-30">
             <div class="relative max-w-xl">
                 <h2 class="text-3xl font-bold leading-tight sm:text-4xl">{{ $t['start_title'] }}</h2>
@@ -112,7 +112,7 @@
         @if($journey['cancelled'])<p role="alert" class="rounded-2xl bg-error-container p-4 font-bold text-on-error-container">{{ $t['cancelled'] }}</p>@endif
 
         {{-- Langkah berikutnya --}}
-        <section class="relative overflow-hidden rounded-3xl text-white {{ $alert ? 'bg-[#7a1712]' : 'bg-[#06291A]' }}">
+        <section data-tour="next" class="relative overflow-hidden rounded-3xl text-white {{ $alert ? 'bg-[#7a1712]' : 'bg-[#06291A]' }}">
             <img src="{{ asset('images/asic/editions/2024-talk.jpg') }}" alt="" class="absolute inset-y-0 right-0 h-full w-full object-cover opacity-40 sm:w-3/5">
             <div class="absolute inset-0 bg-gradient-to-r {{ $alert ? 'from-[#7a1712] via-[#7a1712]/95 to-[#7a1712]/50' : 'from-[#06291A] via-[#06291A]/95 to-[#06291A]/40' }}" aria-hidden="true"></div>
             <div class="relative flex flex-col gap-8 p-7 sm:p-9 md:flex-row md:items-center md:justify-between">
@@ -139,7 +139,7 @@
         @include('participant._group', ['group' => $group])
 
         {{-- Empat tahap --}}
-        <ol class="grid gap-3 sm:grid-cols-2 {{ count($phases) > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3' }}">
+        <ol data-tour="stages" class="grid gap-3 sm:grid-cols-2 {{ count($phases) > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3' }}">
             @foreach($phases as $key => $phase)
                 @php
                     $state = $phase['state'];
@@ -183,6 +183,9 @@
                 @if($next = $milestones->first())
                     @php [, $nextLabel] = \App\Support\DateTimeline::split((string) $next->localized('label')); @endphp
                     <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5"><h2 class="text-lg font-bold">{{ $nextLabel }}</h2><p class="text-[16px] text-on-surface-variant">{{ \App\Support\DateRange::short($next->tanggal_mulai, $next->tanggal_selesai) }}</p></section>
+                @endif
+                @if($showStay)
+                    <a href="{{ route('public.accommodation') }}" target="_blank" rel="noopener" class="flex items-center justify-between gap-3 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 hover:border-primary"><span><b class="block text-lg leading-tight">{{ __('asic-info.venue.stay') }}</b><span class="mt-0.5 block text-[16px] text-on-surface-variant">{{ __('asic-info.accommodation.card') }}</span></span><span class="material-symbols-outlined shrink-0 text-primary" aria-hidden="true">hotel</span></a>
                 @endif
                 @include('participant._help')
             </div>

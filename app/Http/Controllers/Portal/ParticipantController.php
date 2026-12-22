@@ -70,6 +70,7 @@ class ParticipantController extends Controller
             'milestones' => $content->importantDates($event)
                 ->reject(fn ($d) => DateTimeline::isInternal($d) || ($d->tanggal_selesai ?? $d->tanggal_mulai)?->copy()->endOfDay()->isPast())->take(4),
             'contacts' => $content->contacts($event),
+            'showStay' => $current?->attendance_mode === 'Luring' && $content->places($content->activeEvent())->isNotEmpty(),
             'latestNotifications' => NotificationResource::collection($request->user()->notifications()->latest()->take(3)->get())->resolve(),
         ]);
     }

@@ -10,7 +10,7 @@
 @if($active = $registrations->where('registration_status', 'Terdaftar')->sortBy(fn ($r) => $r->id_parent ? 1 : 0)->first())
     <main class="mx-auto max-w-3xl space-y-5">
         <h1 class="font-bold">{{ $t['title'] }}</h1>
-        <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+        <section data-tour="reg-summary" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <p class="flex items-center gap-2.5 text-xl font-bold text-primary"><span class="material-symbols-outlined text-[28px]" aria-hidden="true">check_circle</span>{{ $t['done_title'] }}</p>
             <dl class="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
                 @foreach([[$t['event'], $active->event?->nama_event], [$t['period'], $active->registrationPeriod?->nama_periode], [$t['step_type'], $t['types'][$active->participation_type]['title'] ?? $active->participation_type], [$t['category'], $t['categories'][$active->registration_type] ?? $active->registration_type], [$t['mode'], $t['modes'][$active->attendance_mode] ?? $active->attendance_mode], [$t['publication'], $t['publications'][$active->publication_option] ?? $active->publication_option], [$t['trip']['title'], $active->field_trip === null ? null : ($active->field_trip ? $t['trip']['join'] : $t['trip']['skip'])]] as [$label, $value])
@@ -20,7 +20,7 @@
             <p class="mt-6 flex items-center gap-2 border-t border-surface-container-high pt-4 text-[15px] text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock</span>{{ $t['done_locked'] }}@php($mail = config('asic.contact_email') ?: 'asic@agr.unand.ac.id') <a href="mailto:{{ $mail }}" class="font-bold text-primary underline">{{ $mail }}</a></p>
         </section>
         @if($paperBlock === null)
-            <section class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+            <section data-tour="paper-add" class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
                 <div class="min-w-0 max-w-md flex-1 basis-72"><h2 class="text-xl font-bold">{{ __('asic-papers.add_title') }}</h2><p class="mt-1 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_body', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p></div>
                 <a href="{{ route('portal.participant.abstract', ['baru' => 1]) }}" class="inline-flex h-12 items-center gap-2 rounded-xl border border-primary px-6 font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>{{ __('asic-papers.add_cta') }}</a>
             </section>
@@ -130,7 +130,7 @@
         </section>
 
         {{-- 2. Jenis partisipasi --}}
-        <fieldset class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
+        <fieldset data-tour="reg-type" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
             <legend class="sr-only">{{ $t['step_type'] }}</legend>
             <h2 class="flex items-center gap-2 text-lg font-bold" aria-hidden="true"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">2</span>{{ $t['step_type'] }}</h2>
             <div class="mt-4 grid gap-3 px-2 sm:grid-cols-3" x-jelly="participationType" data-swell="0.04" data-barge="2">
@@ -148,7 +148,7 @@
         </fieldset>
 
         {{-- 3. Kategori, kehadiran, publikasi --}}
-        <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
+        <section data-tour="reg-options" class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5 sm:p-6">
             <h2 class="flex items-center gap-2 text-lg font-bold"><span class="flex h-7 w-7 items-center justify-center rounded-2xl bg-primary text-sm text-white">3</span>{{ $t['step_options'] }}</h2>
             @foreach([['category', 'registration_type', 'type', $t['category'], $t['categories']], ['attendanceMode', 'attendance_mode', 'mode', $t['mode'], $t['modes']], ['publicationOption', 'tujuan_publikasi', 'pub', $t['publication'], $t['publications']]] as [$model, $field, $key, $label, $labels])
                 <fieldset class="mt-5">
@@ -187,7 +187,7 @@
         </section>
 
         {{-- Ringkasan --}}
-        <section class="sticky bottom-4 z-10 flex flex-col gap-4 rounded-2xl border border-primary/30 bg-surface-container-lowest p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between">
+        <section data-tour="reg-submit" class="sticky bottom-4 z-10 flex flex-col gap-4 rounded-2xl border border-primary/30 bg-surface-container-lowest p-5 shadow-lg sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">{{ $t['total'] }}</p>
                 <p class="font-mono text-2xl font-bold text-primary" x-text="!selectedFee ? i18n.fee_unavailable : (Number(selectedFee.final_amount) + addOnTotal > 0 ? money(Number(selectedFee.final_amount) + addOnTotal) : i18n.free)"></p>
