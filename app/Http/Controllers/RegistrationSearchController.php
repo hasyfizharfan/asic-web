@@ -23,10 +23,12 @@ class RegistrationSearchController extends Controller
     {
         $term = trim($request->validated('q'));
         $registrations = Registration::query()
-            ->with(['participant.userAccount', 'event', 'invoice', 'abstractSubmission'])
+            ->with(['participant.userAccount', 'event', 'invoice', 'abstractSubmission', 'extraPapers'])
+            ->main()
             ->where(function ($query) use ($term) {
                 if (ctype_digit($term)) {
-                    $query->where('id_registration', (int) $term);
+                    // Nomor abstrak tambahan tetap menemukan orangnya.
+                    $query->where('id_registration', (int) $term)->orWhereHas('extraPapers', fn ($paper) => $paper->where('id_registration', (int) $term));
                 }
                 $query->orWhereHas('participant', function ($participant) use ($term) {
                     $participant->where('first_name', 'like', '%'.$term.'%')

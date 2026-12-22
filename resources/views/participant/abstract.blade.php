@@ -4,7 +4,7 @@
 @section('content')
 <main class="mx-auto max-w-3xl space-y-6" x-data="{
     i18n: @js($t), registrations: [], registration: null, abstractSubmission: null,
-    loading: true, submitting: false, loadError: '', fieldErrors: {}, editing: false,
+    loading: true, submitting: false, loadError: '', fieldErrors: {}, editing: false, adding: @js($adding), quotes: @js($quotes), publication: '',
     get revising() { return this.abstractSubmission?.status_abstrak === 'Revisi' && (!this.abstractSubmission.batas_revisi || new Date(String(this.abstractSubmission.batas_revisi).slice(0, 10) + 'T23:59:59+07:00') > new Date()); },
     get canReplace() { return this.abstractSubmission?.status_abstrak === 'Diajukan' || this.revising; },
     startEdit() {
@@ -18,9 +18,10 @@
         this.loading = false;
         if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; return; }
         this.registrations = response.data?.data?.data || [];
-        const requested = new URLSearchParams(window.location.search).get('id_registration');
+        const requested = @js((string) ($registration?->id_registration ?? ''));
+        // Kirim abstrak lain: formulir kosong, dikirim sebagai registrasi baru di bawah registrasi utama.
         this.registration = this.registrations.find(row => String(row.id_registration) === String(requested)) || this.registrations[0] || null;
-        this.abstractSubmission = this.registration?.abstract_submission || null;
+        this.abstractSubmission = this.adding ? null : this.registration?.abstract_submission || null;
         if (!this.registration) this.loadError = this.i18n.no_registration;
         // Pilihan awal mengikuti jenis peserta yang didaftarkan.
         else if (!this.abstractSubmission && this.registration.participation_type === 'Poster Presenter' && this.registration.attendance_mode === 'Luring') this.$nextTick(() => { this.$refs.absForm.metode_presentasi.value = 'Poster'; });
@@ -28,17 +29,21 @@
     async submit(event) {
         this.fieldErrors = {};
         this.submitting = true;
-        const response = await window.asicApi.upload('/api/registrations/' + this.registration.id_registration + '/abstract', new FormData(event.target));
+        const response = await window.asicApi.upload('/api/registrations/' + this.registration.id_registration + (this.adding ? '/papers' : '/abstract'), new FormData(event.target));
         this.submitting = false;
         if (!response.ok) { this.fieldErrors = response.errors || {}; window.asicApi.showToast(response.error || this.i18n.submit_failed); return; }
+        if (this.adding) { window.location.assign(@js(route('portal.participant.abstract')) + '?id_registration=' + response.data.data.id_registration); return; }
         this.editing = false; event.target.reset();
         await this.load();
         window.asicApi.showToast(response.data?.message || this.i18n.submitted, 'success');
     }
 }">
     <header>
-        <h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1>
+        @if($adding)<a href="{{ route('portal.participant.abstract', ['id_registration' => $registration->id_registration]) }}" class="mb-2 inline-flex items-center gap-1.5 text-[16px] font-bold text-primary hover:underline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>{{ __('asic-papers.back') }}</a>@endif
+        <h1 class="text-2xl font-bold text-on-surface">{{ $adding ? __('asic-papers.form_title') : $t['heading'] }}</h1>
+        @if($adding)<p class="mt-2 text-[17px] text-on-surface-variant">{{ __('asic-papers.form_lead') }}</p>@endif
     </header>
+    @unless($adding)@include('participant._papers', ['route' => 'portal.participant.abstract'])@endunless
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <section x-show="registration" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
@@ -67,7 +72,7 @@
                 </div>
             </div>
         </template>
-        <div x-show="!abstractSubmission" class="rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]">{{ __('asic-participant.flow.abstract_payment_note') }}</div>
+        <div x-show="!abstractSubmission && !adding" class="rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]">{{ __('asic-participant.flow.abstract_payment_note') }}</div>
         <p x-show="!abstractSubmission || editing"><a href="{{ route('public.downloads') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>{{ __('asic-documents.public.title') }}</a></p>
         <form x-show="!abstractSubmission || editing" x-ref="absForm" class="space-y-4" @submit.prevent="submit($event)">
             <h2 x-show="editing" class="font-bold">{{ $t['replace'] }}</h2>
@@ -86,6 +91,16 @@
                 <span x-show="registration?.attendance_mode === 'Daring'" class="mt-1 block font-normal text-on-surface-variant">{{ __('asic-api.messages.poster_onsite_only') }}</span>
             </label>
             <p x-show="fieldErrors.metode_presentasi" x-text="fieldErrors.metode_presentasi?.[0]" class="text-sm text-error"></p>
+            @if($adding)
+                <label class="block text-sm font-semibold">{{ __('asic-papers.publication') }}
+                    <select name="publication_option" required x-model="publication" class="mt-1 block w-full rounded-xl border-surface-container-highest">
+                        <option value="">{{ __('asic-papers.publication_choose') }}</option>
+                        @foreach($quotes as $option => $quote)<option value="{{ $option }}">{{ __('asic-participant.portal.reg.publications')[$option] ?? $option }}</option>@endforeach
+                    </select>
+                </label>
+                <div x-show="publication" class="rounded-xl bg-[#E9F6EE] px-4 py-3" aria-live="polite" style="display: none"><p class="text-[18px] font-bold text-primary" x-text="@js(__('asic-papers.price')).replace(':amount', quotes[publication] ? window.asicMoney(quotes[publication].amount, quotes[publication].currency) : '-')"></p><p class="mt-0.5 text-[15px]">{{ __('asic-papers.price_note') }}</p></div>
+                <p x-show="fieldErrors.publication_option" x-text="fieldErrors.publication_option?.[0]" class="text-sm text-error"></p>
+            @endif
             <label class="block text-sm font-semibold">{{ $t['field_keywords'] }}
                 <input name="kata_kunci" maxlength="255" placeholder="{{ $t['keywords_ph'] }}" class="mt-1 block w-full rounded-xl border-surface-container-highest">
             </label>
@@ -100,5 +115,17 @@
             </div>
         </form>
     </section>
+    @if(! $adding && $paperBlock === null)
+        <section class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+            <div class="min-w-0 max-w-md flex-1 basis-72">
+                <h2 class="text-xl font-bold">{{ __('asic-papers.add_title') }}</h2>
+                <p class="mt-1 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_body', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>
+                <p class="mt-1 text-[16px] font-bold">{{ __('asic-papers.add_left', ['n' => $papersLeft]) }}</p>
+            </div>
+            <a href="{{ route('portal.participant.abstract', ['baru' => 1]) }}" class="inline-flex h-12 items-center gap-2 rounded-xl border border-primary px-6 text-[16px] font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>{{ __('asic-papers.add_cta') }}</a>
+        </section>
+    @elseif(! $adding && $paperBlock === 'limit')
+        <p class="text-[16px] text-on-surface-variant">{{ __('asic-papers.limit', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>
+    @endif
 </main>
 @endsection

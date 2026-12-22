@@ -8,7 +8,7 @@
 
 @section('content')
 <main class="space-y-5" x-data="{
-    rows: [], counts: {}, total: 0, page: 1, last: 1, loading: true, error: '', timer: null, seq: 0, more: false,
+    rows: [], counts: {}, total: 0, people: null, page: 1, last: 1, loading: true, error: '', timer: null, seq: 0, more: false,
     f: { search: '', id_event: '{{ $events->first()?->id_event }}', sort: 'newest', ...@js($empty) },
     async init() { await this.load(); },
     get params() { return Object.fromEntries(Object.entries(this.f).filter(([, v]) => v !== '' && v !== null)); },
@@ -20,7 +20,7 @@
         if (run !== this.seq) return;
         this.loading = false;
         if (!r.ok) { this.error = r.error || @js($d['failed']); return; }
-        this.rows = r.data.data; this.counts = r.data.counts; this.total = r.data.pagination.total; this.last = r.data.pagination.last_page;
+        this.rows = r.data.data; this.counts = r.data.counts; this.total = r.data.pagination.total; this.people = r.data.people; this.last = r.data.pagination.last_page;
     },
     changed(wait = 0) { clearTimeout(this.timer); this.timer = setTimeout(() => { this.page = 1; this.load(); }, wait); },
     pick(value) { this.f['{{ $main }}'] = this.f['{{ $main }}'] === value ? '' : value; this.changed(); },
@@ -73,7 +73,7 @@
                             @foreach($columns as $c)
                                 <td class="px-4 py-3 {{ $loop->first ? 'sticky left-0 z-10 bg-surface-container-lowest group-hover:bg-[#F1F6F2]' : '' }}">
                                     @switch($c)
-                                        @case('person')<b class="block min-w-[11rem] max-w-[15rem] text-[16px] leading-snug" x-text="row.person.name"></b><span class="block max-w-[15rem] text-on-surface-variant" x-text="row.person.sub"></span>@break
+                                        @case('person')<b class="block min-w-[11rem] max-w-[15rem] text-[16px] leading-snug" x-text="row.person.name"></b><span class="block max-w-[15rem] text-on-surface-variant" x-text="row.person.sub"></span><span x-show="row.person.tag" x-text="row.person.tag" class="mt-0.5 block text-[14px] font-bold text-primary"></span>@break
                                         @case('contact')<a :href="'mailto:' + row.contact.email" class="block text-primary hover:underline" x-text="row.contact.email"></a><span class="whitespace-nowrap text-on-surface-variant" x-text="row.contact.phone || ''"></span>@break
                                         @case('type')<b class="block whitespace-nowrap" x-text="row.type.label"></b><span class="whitespace-nowrap text-on-surface-variant" x-text="row.type.mode + ', ' + row.type.category"></span>@break
                                         @case('title')<b class="block min-w-[17rem] max-w-[26rem] leading-snug" x-text="row.title"></b>@break
@@ -92,7 +92,7 @@
             </table>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-surface-container-highest p-4 text-[15px]">
-            <span class="text-on-surface-variant" role="status" x-text="@js($d['count']).replace(':total', total)"></span>
+            <span class="text-on-surface-variant" role="status" x-text="(people !== null && people < total ? @js($d['count_people']) : @js($d['count'])).replace(':total', total).replace(':people', people)"></span>
             <div x-show="last > 1" class="flex items-center gap-3"><button type="button" @click="go(page - 1)" :disabled="page <= 1" class="h-10 rounded-xl border border-surface-container-highest px-4 font-bold disabled:opacity-40">{{ $d['prev'] }}</button><span class="tabular-nums" x-text="page + ' / ' + last"></span><button type="button" @click="go(page + 1)" :disabled="page >= last" class="h-10 rounded-xl border border-surface-container-highest px-4 font-bold disabled:opacity-40">{{ $d['next'] }}</button></div>
         </div>
     </section>

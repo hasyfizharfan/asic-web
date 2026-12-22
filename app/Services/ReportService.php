@@ -52,8 +52,10 @@ class ReportService
 
     public function registrations(array $f): array
     {
-        $q = $this->regFilter(Registration::query(), $f);
-        $q->when(! empty($f['status']), fn ($x) => $x->where('registration.registration_status', $f['status']));
+        $all = $this->regFilter(Registration::query(), $f);
+        $all->when(! empty($f['status']), fn ($x) => $x->where('registration.registration_status', $f['status']));
+        // Satu orang satu hitungan; abstrak tambahan (id_parent) hanya ikut pada tujuan publikasi, karena itu per makalah.
+        $q = $all->clone()->main();
 
         $byPeriod = $q->clone()->join('registration_period as p', 'p.id_period', '=', 'registration.id_period')
             ->select('p.nama_periode as k', DB::raw('count(*) as total'))->groupBy('p.nama_periode')->orderBy('p.nama_periode')->get()
@@ -65,14 +67,14 @@ class ReportService
             'by_registration_type' => $this->countBy($q, 'registration_type'),
             'by_attendance_mode' => $this->countBy($q, 'attendance_mode'),
             'by_participation_type' => $this->countBy($q, 'participation_type'),
-            'by_publication_option' => $this->countBy($q, 'publication_option'),
+            'by_publication_option' => $this->countBy($all, 'publication_option'),
             'by_period' => $byPeriod,
         ];
     }
 
     public function participants(array $f): array
     {
-        $q = $this->regFilter(Registration::query(), $f);
+        $q = $this->regFilter(Registration::query()->main(), $f);
         $q->when(! empty($f['status']), fn ($x) => $x->where('registration.registration_status', $f['status']));
 
         $matrix = $q->clone()->join('registration_period as p', 'p.id_period', '=', 'registration.id_period')
@@ -198,9 +200,10 @@ class ReportService
         $query = Attendance::query()
             ->join('event_session as s', 's.id_session', '=', 'attendance.id_session')
             ->join('event as e', 'e.id_event', '=', 's.id_event')
+            ->join('registration as r', 'r.id_registration', '=', 'attendance.id_registration')
             ->when(! empty($f['id_event']), fn ($q) => $q->where('s.id_event', $f['id_event']))
             ->select('s.id_session', 's.nama_sesi', 's.waktu', 'e.id_event', 'e.nama_event',
-                DB::raw('count(attendance.id_attendance) as check_ins'),
+                DB::raw('count(distinct r.id_participant) as check_ins'),
                 DB::raw("sum(case when attendance.status_presentasi = 'Sudah' then 1 else 0 end) as presentations_completed"))
             ->groupBy('s.id_session', 's.nama_sesi', 's.waktu', 'e.id_event', 'e.nama_event')
             ->orderBy('s.waktu');
@@ -231,11 +234,11 @@ class ReportService
             $r->id_registration, $r->participant?->full_name, $r->participant?->userAccount?->email, $r->participant?->institution,
             $r->participant?->country, $r->participant?->phone, $r->event?->nama_event, $r->registrationPeriod?->nama_periode,
             $r->registration_type, $r->attendance_mode, $r->participation_type, $r->publication_option,
-            $r->registration_status, (string) $r->registration_date, $r->invoice?->status_pembayaran ?? '-',
+            $r->registration_status, (string) $r->registration_date, $r->invoice?->status_pembayaran ?? '-', $r->id_parent,
         ])->all();
 
         return [['ID Registrasi', 'Nama', 'Email', 'Instansi', 'Negara', 'Telepon', 'Event', 'Periode', 'Kategori', 'Mode Kehadiran',
-            'Jenis Partisipasi', 'Opsi Publikasi', 'Status Registrasi', 'Tanggal Registrasi', 'Status Pembayaran'], $rows];
+            'Jenis Partisipasi', 'Opsi Publikasi', 'Status Registrasi', 'Tanggal Registrasi', 'Status Pembayaran', 'ID Registrasi Utama'], $rows];
     }
 
     public function abstractRows(array $f): array

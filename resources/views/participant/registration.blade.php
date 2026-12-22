@@ -7,7 +7,7 @@
 @endphp
 
 @section('content')
-@if($active = $registrations->firstWhere('registration_status', 'Terdaftar'))
+@if($active = $registrations->where('registration_status', 'Terdaftar')->sortBy(fn ($r) => $r->id_parent ? 1 : 0)->first())
     <main class="mx-auto max-w-3xl space-y-5">
         <h1 class="font-bold">{{ $t['title'] }}</h1>
         <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
@@ -19,6 +19,12 @@
             </dl>
             <p class="mt-6 flex items-center gap-2 border-t border-surface-container-high pt-4 text-[15px] text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock</span>{{ $t['done_locked'] }}@php($mail = config('asic.contact_email') ?: 'asic@agr.unand.ac.id') <a href="mailto:{{ $mail }}" class="font-bold text-primary underline">{{ $mail }}</a></p>
         </section>
+        @if($paperBlock === null)
+            <section class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+                <div class="min-w-0 max-w-md flex-1 basis-72"><h2 class="text-xl font-bold">{{ __('asic-papers.add_title') }}</h2><p class="mt-1 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_body', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p></div>
+                <a href="{{ route('portal.participant.abstract', ['baru' => 1]) }}" class="inline-flex h-12 items-center gap-2 rounded-xl border border-primary px-6 font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>{{ __('asic-papers.add_cta') }}</a>
+            </section>
+        @endif
     </main>
 @else
 <div class="mx-auto max-w-4xl space-y-6" x-data="{

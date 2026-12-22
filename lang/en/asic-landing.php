@@ -92,7 +92,7 @@ return [
         'alt_jamgadang' => 'Jam Gadang, Bukittinggi', 'alt_farmer' => 'A farmer in a rice field',
         'theme_label' => 'ASIC 2027 theme', 'theme_default' => 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
         'cfa_card_title' => 'Share your research at an international forum.',
-        'fees_lead' => 'Choose your attendance mode and currency. Prices follow the period currently in effect.',
+        'fees_lead' => 'Choose your attendance mode and currency. Prices follow the period currently in effect. Second and third abstracts: 50% off the registration fee.',
         'currency' => 'Currency', 'domestic' => 'Indonesia', 'international' => 'International',
         'base_note' => 'Without publication', 'until' => 'valid until', 'with_proceedings' => 'With proceedings', 'with_journal' => 'With journal', 'period_price' => ':name price',
         'normal_price' => 'Regular price',

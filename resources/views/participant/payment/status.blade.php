@@ -6,6 +6,7 @@
     @forelse($registrations as $item)
         <article class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
             <h2 class="font-bold">{{ $item->event?->nama_event ?? 'ASIC' }} · {{ __('asic-participant.portal.registration_no', ['id' => $item->id_registration]) }}</h2>
+            @if($registrations->count() > 1 && $item->abstractSubmission)<p class="mt-1 text-[16px]">{{ $item->abstractSubmission->judul_abstrak }}</p>@endif
             @if($item->invoice)
                 <p class="mt-2 text-sm">Invoice {{ $item->invoice->nomor_invoice }} · {{ \App\Support\StatusLabel::of($item->invoice->status_pembayaran) }}</p>
                 <p class="mt-1 text-sm">Total {{ \App\Support\Currency::format($item->invoice->total_tagihan, $item->invoice->mata_uang) }}</p>

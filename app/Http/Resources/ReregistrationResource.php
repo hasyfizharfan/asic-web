@@ -22,7 +22,7 @@ class ReregistrationResource extends JsonResource
                 'full_name' => $this->participant?->full_name,
                 'institution' => $this->participant?->institution,
             ],
-            'invoice' => ['status_pembayaran' => $this->invoice?->status_pembayaran],
+            'invoice' => ['status_pembayaran' => ($this->paidFamily()->first() ?? $this->resource)->invoice?->status_pembayaran],
         ];
     }
 }

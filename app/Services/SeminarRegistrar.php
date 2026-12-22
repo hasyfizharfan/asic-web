@@ -102,7 +102,7 @@ class SeminarRegistrar
     public function existing(Participant $participant, int $idEvent): ?Registration
     {
         return Registration::where('id_participant', $participant->id_participant)
-            ->where('id_event', $idEvent)->where('registration_status', 'Terdaftar')->first();
+            ->where('id_event', $idEvent)->where('registration_status', 'Terdaftar')->orderByRaw('id_parent is not null')->orderBy('id_registration')->first();
     }
 
     /** @param array<string, mixed> $data isian yang sudah lolos rules() */

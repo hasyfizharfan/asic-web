@@ -31,7 +31,7 @@ class StatusChanged extends Notification implements ShouldQueue
 
     public const KINDS = [
         'loa_issued', 'invoice_issued', 'receipt_issued', 'rejection_issued', 'certificate_issued',
-        'invoice_extended', 'invoice_expired', 'invoice_repriced', 'registration_cancelled',
+        'invoice_extended', 'invoice_expired', 'invoice_repriced', 'invoice_full_price', 'registration_cancelled',
         'payment_valid', 'payment_invalid',
         'abstract_accepted', 'abstract_revision', 'abstract_rejected',
         'reregistered',
@@ -45,7 +45,7 @@ class StatusChanged extends Notification implements ShouldQueue
 
     /** Kabar yang biasanya memancing pertanyaan: email memuat tautan tanya ke panitia terkait. */
     private const ASK = [
-        'payment_invalid' => 'payment_rejected', 'invoice_expired' => 'payment_expired', 'registration_cancelled' => 'cancelled',
+        'payment_invalid' => 'payment_rejected', 'invoice_expired' => 'payment_expired', 'invoice_full_price' => 'payment_info', 'registration_cancelled' => 'cancelled',
         'abstract_revision' => 'abstract_revision', 'rejection_issued' => 'abstract_rejected',
     ];
 

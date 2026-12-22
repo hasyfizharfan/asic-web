@@ -59,6 +59,9 @@
             <div><dt class="text-sm text-on-surface-variant">{{ $t['status'] }}</dt><dd x-text="asicStatus(invoice?.status_pembayaran) + (ext.registration_status === 'Dibatalkan' ? ' · ' + i18n.cancelled : '')"></dd></div>
             <div><dt class="text-sm text-on-surface-variant">{{ $t['due'] }}</dt><dd x-text="asicDate(invoice?.tanggal_jatuh_tempo_baru || invoice?.tanggal_jatuh_tempo)"></dd></div>
             <div><dt class="text-sm text-on-surface-variant">{{ $t['extensions'] }}</dt><dd x-text="ext.count + ' / ' + ext.max + (ext.early_bird ? ' · ' + i18n.early_bird : '')"></dd></div>
+            <template x-if="invoice?.abstrak_tambahan">
+                <div class="sm:col-span-2"><dt class="text-sm text-on-surface-variant">{{ __('asic-papers.treasurer_kind') }}</dt><dd class="font-semibold">{{ __('asic-papers.treasurer_extra') }}</dd><dd x-show="invoice.full_invoice_pending" class="mt-1.5 rounded-xl bg-[#FEF6D8] px-4 py-2.5 font-bold text-[#5c4600]" x-text="@js(__('asic-papers.treasurer_wait')).replace(':number', invoice.full_invoice_pending)"></dd></div>
+            </template>
             <template x-if="latestProof">
                 <div><dt class="text-sm text-on-surface-variant">{{ $t['method'] }}</dt><dd class="font-semibold" x-text="methods[latestProof.metode_pembayaran] || '—'"></dd></div>
             </template>

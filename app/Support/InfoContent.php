@@ -43,6 +43,11 @@ class InfoContent
             'The exhibition runs alongside the poster session on day two, 4 August 2027, 11:35–12:30 WIB, at Hotel Santika Premiere Padang. Show your agricultural products, technology and services directly to participants.', null],
     ];
 
+    /** Dipasang juga oleh migrasi 2026_12_23_100003 ke situs yang isinya sudah terpasang. */
+    public const FAQ_THREE_PAPERS = ['Abstrak', 'Berapa abstrak yang boleh saya kirim?', 'How many abstracts can I submit?',
+        'Sampai tiga. Setiap abstrak yang diterima mendapat LoA dan invoice sendiri. Abstrak pertama yang diterima dibayar penuh, sedangkan berikutnya mendapat diskon 50% dari biaya registrasi. Biaya publikasi tetap penuh. Abstrak yang ditolak tidak dihitung.',
+        'Up to three. Each accepted abstract gets its own LoA and invoice. The first one accepted is paid in full, and each one after that gets 50% off the registration fee. The publication fee stays the same. Rejected abstracts do not count towards the limit.'];
+
     /** [kategori, pertanyaan id, en, jawaban id, en]; empat pertama tampil di beranda. */
     public const FAQS = [
         ['Umum', 'Apakah boleh hadir secara daring?', 'Can I attend online?',
@@ -59,6 +64,7 @@ class InfoContent
             "1. Buat akun dan isi formulir pendaftaran.\n2. Masukkan kode 6 angka yang dikirim ke email Anda.\n3. Presenter mengirim abstrak. Non-presenter langsung menerima LoA dan invoice.\n4. Bayar sesuai invoice, lalu unggah bukti pembayaran.", "1. Create an account and complete the registration form.\n2. Enter the 6-digit code sent to your email.\n3. Presenters submit an abstract. Non-presenters receive their LoA and invoice straight away.\n4. Pay the invoice and upload your proof of payment."],
         ['Umum', 'Kode verifikasi tidak masuk ke email saya. Apa yang harus dilakukan?', 'I have not received the verification code. What should I do?',
             'Periksa folder Spam atau Promosi lebih dulu. Kode berlaku 30 menit dan bisa dikirim ulang dari halaman verifikasi. Bila tetap tidak masuk, hubungi panitia.', 'Check your Spam or Promotions folder first. The code is valid for 30 minutes and you can request a new one on the verification page. If it still does not arrive, contact the committee.'],
+        self::FAQ_THREE_PAPERS,
         ['Abstrak', 'Apa ketentuan penulisan abstrak?', 'What are the abstract requirements?',
             "- Bahasa Inggris, satu paragraf, maksimal 250 kata\n- Maksimal 5 kata kunci\n- Memuat latar belakang, tujuan, metode, hasil, dan kesimpulan\n- Berkas Word (DOCX atau DOC), maksimal 10 MB\n\nGunakan template abstrak di halaman Unduhan.", "- Written in English, one paragraph, 250 words at most\n- 5 keywords at most\n- Covers background, aims, methods, results and conclusion\n- Word file (DOCX or DOC), 10 MB at most\n\nUse the abstract template on the Downloads page."],
         ['Abstrak', 'Topik apa saja yang diterima?', 'Which topics are accepted?',

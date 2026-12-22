@@ -57,6 +57,12 @@ class ParticipantDirectory
         return $page->through(fn (Registration $r) => $this->row($view, $r));
     }
 
+    /** Banyak orang di balik baris yang tampil (satu orang bisa punya sampai tiga abstrak). */
+    public function people(string $view, array $f): int
+    {
+        return $this->filtered($view, $f)->distinct()->count('id_participant');
+    }
+
     /** Jumlah per nilai saringan utama, dengan saringan lain tetap berlaku. @return array<string, int> */
     public function counts(string $view, array $f): array
     {
@@ -76,7 +82,7 @@ class ParticipantDirectory
         $heads = [];
         foreach ($columns as $c) {
             array_push($heads, ...match ($c) {
-                'person' => array_map(fn ($k) => __("asic-directory.export.$k"), ['id', 'name', 'institution', 'country']),
+                'person' => array_map(fn ($k) => __("asic-directory.export.$k"), ['id', 'name', 'institution', 'country', 'main']),
                 'contact' => array_map(fn ($k) => __("asic-directory.export.$k"), ['email', 'phone']),
                 'type' => array_map(fn ($k) => __("asic-directory.export.$k"), ['type', 'mode', 'category']),
                 'amount' => array_map(fn ($k) => __("asic-directory.export.$k"), ['amount', 'currency']),
@@ -90,7 +96,7 @@ class ParticipantDirectory
                 $out = [];
                 foreach ($columns as $c) {
                     array_push($out, ...match ($c) {
-                        'person' => [$r->id_registration, $row['person']['name'], $r->participant?->institution, $r->participant?->country],
+                        'person' => [$r->id_registration, $row['person']['name'], $r->participant?->institution, $r->participant?->country, $r->id_parent],
                         'contact' => [$row['contact']['email'], $row['contact']['phone']],
                         'type' => [$row['type']['label'], $row['type']['mode'], $row['type']['category']],
                         'amount' => [$r->invoice ? (float) $r->invoice->total_tagihan : null, $r->invoice?->mata_uang],
@@ -161,7 +167,7 @@ class ParticipantDirectory
             $q->whereHas('abstractSubmission', fn ($a) => $a->where('metode_presentasi', $v));
         }
         if (($v = $value('trip')) !== null) {
-            $v === '1' ? $q->where('field_trip', true) : $q->where(fn ($w) => $w->whereNull('field_trip')->orWhere('field_trip', false));
+            $v === '1' ? $q->where('field_trip', true) : $q->main()->where(fn ($w) => $w->whereNull('field_trip')->orWhere('field_trip', false));
         }
         $exists = function (string $table, string $column, string $match, bool $want) use ($q): void {
             $q->{$want ? 'whereExists' : 'whereNotExists'}(fn ($s) => $s->from($table)->whereColumn("$table.id_registration", 'registration.id_registration')->where($column, $match));
@@ -234,7 +240,7 @@ class ParticipantDirectory
         $p = $r->participant;
 
         return $row + [
-            'person' => ['name' => $p?->full_name ?: '-', 'sub' => collect([$p?->institution, $p?->country])->filter()->implode(', ')],
+            'person' => ['name' => $p?->full_name ?: '-', 'sub' => collect([$p?->institution, $p?->country])->filter()->implode(', '), 'tag' => $r->id_parent ? __('asic-papers.tag', ['id' => $r->id_parent]) : null],
             'contact' => ['email' => $p?->userAccount?->email, 'phone' => $p?->phone],
             'type' => ['label' => __('asic-directory.types')[$r->participation_type] ?? $r->participation_type, 'mode' => StatusLabel::of($r->attendance_mode), 'category' => __('asic-participant.portal.reg.categories')[$r->registration_type] ?? $r->registration_type],
             'mode' => StatusLabel::of($r->attendance_mode),
@@ -244,7 +250,7 @@ class ParticipantDirectory
             'payment' => $status($i?->status_pembayaran, __('asic-directory.no_invoice')),
             'due' => $i && ! in_array($i->status_pembayaran, ['Terverifikasi'], true) ? $date($i->tanggal_jatuh_tempo_baru ?? $i->tanggal_jatuh_tempo) : '–',
             'trip' => $r->field_trip === null ? '–' : $flag($r->field_trip, 'trip'),
-            'reregistered' => $r->attendance_mode === 'Luring' ? $flag($r->reregistered_at !== null, 'reregistered') : '–',
+            'reregistered' => $r->attendance_mode === 'Luring' && ! $r->id_parent ? $flag($r->reregistered_at !== null, 'reregistered') : '–',
             'sessions' => (int) $r->sessions_count,
             'presented' => $presenter ? $flag((int) $r->presented_count > 0, 'presented') : '–',
             'slides' => $presenter ? $flag($file !== null, 'uploaded') : '–',

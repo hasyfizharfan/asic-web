@@ -51,7 +51,7 @@ class EventSessionController extends Controller
     {
         $event = Event::findOrFail($id_event);
         $sessions = EventSession::where('id_event', $id_event)
-            ->withCount('attendances')
+            ->withAttendeeCount()
             ->orderBy('waktu', 'asc')
             ->get();
 
@@ -225,7 +225,7 @@ class EventSessionController extends Controller
     )]
     public function attendees(int $id_session): JsonResponse
     {
-        $session = EventSession::with(['attendances.registration.participant.userAccount'])
+        $session = EventSession::with(['attendances.registration.participant.userAccount', 'attendances.registration.abstractSubmission:id_abstract,id_registration,judul_abstrak'])
             ->findOrFail($id_session);
 
         return response()->json([

@@ -226,7 +226,7 @@ class DocumentService
             'Invoice' => $invoice ? [
                 'items' => $items(), 'total' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'payment_qr_info' => $invoice->payment_qr_info,
                 'invoice_due' => ($invoice->tanggal_jatuh_tempo_baru ?? $invoice->tanggal_jatuh_tempo)?->toDateString(),
-                'revision_note' => preg_match('/-r\d{14}\.pdf$/', $document->file_document) ? self::revisionNote('previous', $reg->registrationPeriod?->nama_periode) : null,
+                'revision_note' => preg_match('/-r\d{14}\.pdf$/', $document->file_document) ? $invoice->catatan_revisi ?? self::revisionNote('previous', $reg->registrationPeriod?->nama_periode) : null,
             ] : null,
             'Receipt' => $invoice ? [
                 'invoice_nomor' => $invoice->nomor_invoice, 'amount' => $invoice->total_tagihan, 'currency' => $invoice->mata_uang ?? 'IDR', 'items' => $items(), 'verified_at' => $document->tanggal_terbit,

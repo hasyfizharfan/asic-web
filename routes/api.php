@@ -27,6 +27,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyNotificationController;
 use App\Http\Controllers\MyProfileController;
+use App\Http\Controllers\PaperController;
 use App\Http\Controllers\ParticipantDirectoryController;
 use App\Http\Controllers\ParticipantFileController;
 use App\Http\Controllers\PasswordResetController;
@@ -149,6 +150,9 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::post('/registrations/{id_registration}/abstract', [AbstractController::class, 'store'])
         ->middleware('permission:submit_abstract')
         ->name('api.registrations.abstract.store');
+    Route::post('/registrations/{id_registration}/papers', [PaperController::class, 'store'])
+        ->whereNumber('id_registration')->middleware('permission:submit_abstract')
+        ->name('api.registrations.papers.store');
     Route::get('/registrations/{id_registration}/abstract/download', [AbstractController::class, 'download'])
         ->middleware('permission:view_abstracts,view_only')
         ->name('api.registrations.abstract.download');
