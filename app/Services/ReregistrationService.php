@@ -20,20 +20,23 @@ class ReregistrationService
      */
     public function register(Event $event, Registration $registration, UserAccount $actor, bool $trial = false): array
     {
-        $registration->loadMissing('invoice');
+        // QR dan registrasi ulang satu per orang; satu abstrak yang sudah dibayar sudah cukup.
+        $registration = $registration->root();
+        $registration->loadMissing(['invoice', 'participant']);
+        $paid = $registration->paidFamily();
 
         $reject = fn (int $status, string $key) => ['status' => $status, 'message' => __('asic-api.reregistration.'.$key), 'registration' => $registration];
 
         if ((int) $registration->id_event !== (int) $event->id_event) {
             return $reject(Response::HTTP_UNPROCESSABLE_ENTITY, 'event_mismatch');
         }
-        if ($registration->registration_status !== 'Terdaftar') {
+        if ($registration->registration_status !== 'Terdaftar' && $paid->isEmpty()) {
             return $reject(Response::HTTP_FORBIDDEN, 'not_registered');
         }
         if ($registration->attendance_mode !== 'Luring') {
             return $reject(Response::HTTP_UNPROCESSABLE_ENTITY, 'online_rejected');
         }
-        if ($registration->invoice?->status_pembayaran !== 'Terverifikasi') {
+        if ($paid->isEmpty()) {
             return $reject(Response::HTTP_FORBIDDEN, 'payment_unverified');
         }
         if ($trial) {

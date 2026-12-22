@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -57,6 +59,7 @@ class Registration extends Model
     protected $hidden = ['qr_attendance_token'];
 
     protected $fillable = [
+        'id_parent',
         'reregistered_at',
         'reregistered_by',
         'id_participant',
@@ -92,6 +95,39 @@ class Registration extends Model
     public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class, 'id_participant', 'id_participant');
+    }
+
+    /** Abstrak ke-2 dan ke-3 peserta yang sama (K-20). */
+    public function extraPapers(): HasMany
+    {
+        return $this->hasMany(self::class, 'id_parent', 'id_registration');
+    }
+
+    /** Registrasi utama orang ini: pemilik QR, registrasi ulang, field trip, dan layanan tambahan. */
+    public function root(): self
+    {
+        return $this->id_parent ? (self::query()->find($this->id_parent) ?? $this) : $this;
+    }
+
+    /** Semua registrasi milik orang yang sama pada event ini: registrasi utama dan abstrak tambahannya. */
+    public function family(): Builder
+    {
+        $root = $this->id_parent ?? $this->id_registration;
+
+        return self::query()->where(fn (Builder $q) => $q->where('id_registration', $root)->orWhere('id_parent', $root));
+    }
+
+    /** Registrasi aktif yang pembayarannya terverifikasi. Satu saja cukup untuk hadir. @return Collection<int, self> */
+    public function paidFamily(): Collection
+    {
+        return $this->family()->with(['invoice', 'participant'])->where('registration_status', 'Terdaftar')
+            ->whereHas('invoice', fn (Builder $q) => $q->where('status_pembayaran', 'Terverifikasi'))->orderBy('id_registration')->get();
+    }
+
+    /** Satu baris per orang: abstrak tambahan tidak ikut dihitung. */
+    public function scopeMain(Builder $query): void
+    {
+        $query->whereNull($this->getTable().'.id_parent');
     }
 
     /**

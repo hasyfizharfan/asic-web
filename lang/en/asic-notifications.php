@@ -10,6 +10,7 @@ return [
         'invoice_extended' => ['title' => 'Invoice due date extended', 'body' => 'The payment deadline for registration #:id has been extended to :due.'],
         'invoice_expired' => ['title' => 'Invoice expired', 'body' => 'The invoice for registration #:id has expired. Contact the committee if you need help.'],
         'invoice_repriced' => ['title' => 'Invoice updated to the regular rate', 'body' => 'The early bird payment deadline for registration #:id has passed, so the invoice now uses the regular rate (:total). Please pay by :due.'],
+        'invoice_full_price' => ['title' => 'Invoice changed to the full price', 'body' => 'Your full-price registration was cancelled, so the invoice for registration #:id no longer has the 50% discount. The total is now :total. Please pay by :due.'],
         'registration_cancelled' => ['title' => 'Registration cancelled', 'body' => 'Registration #:id has been cancelled because payment was not received by the last extended deadline. Contact the secretariat if you have questions.'],
         'payment_valid' => ['title' => 'Payment verified', 'body' => 'The treasurer has verified the payment for registration #:id.'],
         'payment_invalid' => ['title' => 'Payment proof rejected', 'body' => 'The payment proof for registration #:id was rejected: :reason. Please upload a correct proof.'],

@@ -135,6 +135,7 @@
             </div>
         </section>
 
+        @include('participant._papers', ['route' => 'portal.participant.dashboard'])
         @include('participant._group', ['group' => $group])
 
         {{-- Empat tahap --}}
@@ -176,6 +177,9 @@
                 </ul>
             </section>
             <div class="flex flex-col gap-3">
+                @if($paperBlock === null)
+                    <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5"><h2 class="text-lg font-bold">{{ __('asic-papers.add_title') }}</h2><p class="mt-0.5 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_left', ['n' => $papersLeft]) }}</p><a href="{{ route('portal.participant.abstract', ['baru' => 1]) }}" class="mt-2 inline-flex items-center gap-1.5 font-bold text-primary hover:underline">{{ __('asic-papers.add_cta') }}<span class="material-symbols-outlined asic-arrow text-[19px]" aria-hidden="true">arrow_forward</span></a></section>
+                @endif
                 @if($next = $milestones->first())
                     @php [, $nextLabel] = \App\Support\DateTimeline::split((string) $next->localized('label')); @endphp
                     <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5"><h2 class="text-lg font-bold">{{ $nextLabel }}</h2><p class="text-[16px] text-on-surface-variant">{{ \App\Support\DateRange::short($next->tanggal_mulai, $next->tanggal_selesai) }}</p></section>
@@ -184,14 +188,6 @@
             </div>
         </div>
 
-        @if($registrations->count() > 1)
-            <section class="space-y-2">
-                <h2 class="text-lg font-bold">{{ $t['my_registrations'] }}</h2>
-                @foreach($registrations as $item)
-                    <p class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-container-highest bg-surface-container-lowest px-5 py-3"><b>{{ $item->event?->nama_event ?? 'ASIC 2027' }} · #{{ $item->id_registration }}</b><a class="text-[15px] font-bold text-primary hover:underline" href="{{ route('portal.participant.documents', ['id_registration' => $item->id_registration]) }}">{{ $t['documents'] }}</a></p>
-                @endforeach
-            </section>
-        @endif
     @endif
 </main>
 @endsection

@@ -30,6 +30,8 @@ class Invoice extends Model
         'tanggal_invoice',
         'tanggal_jatuh_tempo',
         'total_tagihan',
+        'abstrak_tambahan',
+        'catatan_revisi',
         'payment_qr_info',
         'status_pembayaran',
         'jumlah_perpanjangan',
@@ -44,6 +46,7 @@ class Invoice extends Model
             'tanggal_jatuh_tempo' => 'date',
             'tanggal_jatuh_tempo_baru' => 'date',
             'total_tagihan' => 'decimal:2',
+            'abstrak_tambahan' => 'boolean',
             'jumlah_perpanjangan' => 'integer',
         ];
     }

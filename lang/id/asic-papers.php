@@ -1,0 +1,30 @@
+<?php
+
+/** Satu peserta sampai tiga abstrak (App\Services\PaperFamily). */
+return [
+    'mine' => 'Abstrak Anda',
+    'choose' => 'Pilih abstrak',
+    'no_title' => 'Belum dikirim',
+    'cancelled' => 'Dibatalkan',
+    'add_title' => 'Punya makalah lain?',
+    'add_body' => 'Anda bisa mengirim sampai :max abstrak. Yang pertama diterima dibayar penuh, berikutnya diskon 50% dari biaya registrasi.',
+    'add_left' => 'Sisa :n abstrak lagi.',
+    'add_cta' => 'Kirim abstrak lain',
+    'limit' => 'Anda sudah mengirim :max abstrak, jumlah paling banyak untuk satu peserta.',
+    'form_title' => 'Kirim abstrak lain',
+    'form_lead' => 'Bila diterima, abstrak ini mendapat LoA dan invoice sendiri. Abstrak yang diterima pertama dibayar penuh, berikutnya memakai harga diskon di bawah.',
+    'publication' => 'Tujuan publikasi',
+    'publication_choose' => 'Pilih tujuan publikasi',
+    'price' => 'Harga abstrak tambahan: :amount',
+    'price_note' => 'Diskon 50% hanya untuk biaya registrasi. Biaya publikasi tetap penuh.',
+    'back' => 'Kembali',
+    'discounted' => 'Abstrak tambahan: biaya registrasi sudah dipotong 50%.',
+    'pay_first_title' => 'Bayar invoice utama dulu',
+    'pay_first_body' => 'Harga diskon ini berlaku setelah registrasi #:id dibayar penuh. Unggah bukti bayarnya dulu, lalu lanjutkan ke invoice ini.',
+    'pay_first_cta' => 'Buka invoice utama',
+    'one_qr' => 'Satu QR berlaku untuk semua abstrak Anda.',
+    'tag' => 'Abstrak tambahan dari #:id',
+    'treasurer_kind' => 'Jenis invoice',
+    'treasurer_extra' => 'Abstrak tambahan, biaya registrasi 50%',
+    'treasurer_wait' => 'Verifikasi invoice :number (harga penuh) lebih dulu.',
+];

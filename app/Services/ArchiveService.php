@@ -44,10 +44,11 @@ class ArchiveService
         $registrations = Registration::where('id_event', $event->id_event)->where('registration_status', 'Terdaftar');
 
         return [
-            'registrations' => (clone $registrations)->count(),
-            'presenters' => (clone $registrations)->whereIn('participation_type', ['Oral Presenter', 'Poster Presenter'])->count(),
+            // Orang, bukan makalah: abstrak tambahan peserta yang sama tidak dihitung lagi.
+            'registrations' => (clone $registrations)->main()->count(),
+            'presenters' => (clone $registrations)->main()->whereIn('participation_type', ['Oral Presenter', 'Poster Presenter'])->count(),
             'accepted_abstracts' => AbstractSubmission::where('status_abstrak', 'Diterima')->whereIn('id_registration', (clone $registrations)->select('id_registration'))->count(),
-            'attendees' => Attendance::where('status_kehadiran', 'Hadir')->whereIn('id_registration', (clone $registrations)->select('id_registration'))->distinct('id_registration')->count('id_registration'),
+            'attendees' => (clone $registrations)->whereIn('id_registration', Attendance::where('status_kehadiran', 'Hadir')->select('id_registration'))->distinct()->count('id_participant'),
         ];
     }
 

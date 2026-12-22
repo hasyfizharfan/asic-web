@@ -92,7 +92,7 @@ return [
         'alt_jamgadang' => 'Jam Gadang, Bukittinggi', 'alt_farmer' => 'Petani di tengah sawah',
         'theme_label' => 'Tema ASIC 2027', 'theme_default' => 'Integrating Smart Farming into Sustainable Agriculture: Innovation, Collaboration, and Resilience',
         'cfa_card_title' => 'Bagikan riset Anda di forum internasional.',
-        'fees_lead' => 'Pilih mode kehadiran dan mata uang. Harga tampil sesuai periode yang sedang berlaku.',
+        'fees_lead' => 'Pilih mode kehadiran dan mata uang. Harga tampil sesuai periode yang sedang berlaku. Abstrak ke-2 dan ke-3: diskon 50% biaya registrasi.',
         'currency' => 'Mata uang', 'domestic' => 'Indonesia', 'international' => 'Internasional',
         'base_note' => 'Tanpa publikasi', 'until' => 'berlaku s.d.', 'with_proceedings' => 'Dengan prosiding', 'with_journal' => 'Dengan jurnal', 'period_price' => 'Harga :name',
         'normal_price' => 'Harga normal',

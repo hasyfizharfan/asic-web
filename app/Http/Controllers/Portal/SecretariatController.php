@@ -37,11 +37,11 @@ class SecretariatController extends Controller
             'role' => 'secretariat',
             'roleName' => $user->role?->nama_role ?? Role::ROLE_SEKRETARIAT,
             'userName' => $user->email,
-            'registrationStatuses' => Registration::query()->select('registration_status as status', DB::raw('COUNT(*) as total'))
+            'registrationStatuses' => Registration::query()->main()->select('registration_status as status', DB::raw('COUNT(*) as total'))
                 ->groupBy('registration_status')->orderBy('registration_status')->get(),
             'abstractPending' => AbstractSubmission::where('status_abstrak', 'Diajukan')->count(),
             'abstractDocumentsPending' => $undocumentedAccepted + $undocumentedRejected,
-            'nextSessions' => EventSession::query()->with('event:id_event,nama_event')->withCount('attendances')
+            'nextSessions' => EventSession::query()->with('event:id_event,nama_event')->withAttendeeCount()
                 ->where('waktu', '>=', now())->orderBy('waktu')->limit(5)->get(),
             'draftAnnouncements' => Announcement::where('status', 'Draft')->count(),
             'latestAbstracts' => AbstractSubmission::query()->with(['registration.participant'])

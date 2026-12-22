@@ -19,11 +19,11 @@ return [
         'payment' => 'Pembayaran', 'abstract' => 'Status abstrak', 'type' => 'Jenis peserta', 'mode' => 'Kehadiran', 'category' => 'Kategori', 'currency' => 'Mata uang', 'publication' => 'Publikasi',
         'scope' => 'Tema', 'method' => 'Metode', 'trip' => 'Field trip', 'presented' => 'Presentasi', 'certificate' => 'Sertifikat', 'uploaded' => 'Slide',
     ],
-    'export' => ['id' => 'No. Registrasi', 'name' => 'Nama', 'institution' => 'Institusi', 'country' => 'Negara', 'email' => 'Email', 'phone' => 'Telepon', 'type' => 'Jenis', 'mode' => 'Kehadiran', 'category' => 'Kategori', 'amount' => 'Tagihan', 'currency' => 'Mata uang'],
+    'export' => ['main' => 'Registrasi utama', 'id' => 'No. Registrasi', 'name' => 'Nama', 'institution' => 'Institusi', 'country' => 'Negara', 'email' => 'Email', 'phone' => 'Telepon', 'type' => 'Jenis', 'mode' => 'Kehadiran', 'category' => 'Kategori', 'amount' => 'Tagihan', 'currency' => 'Mata uang'],
     'types' => ['Oral Presenter' => 'Presenter oral', 'Poster Presenter' => 'Presenter poster', 'Listener' => 'Non-presenter'],
     'trip' => ['1' => 'Ikut', '0' => 'Tidak ikut'], 'presented' => ['1' => 'Sudah', '0' => 'Belum'], 'certificate' => ['1' => 'Terbit', '0' => 'Belum'], 'uploaded' => ['1' => 'Sudah kirim', '0' => 'Belum kirim'], 'reregistered' => ['1' => 'Sudah', '0' => 'Belum'],
     'no_invoice' => 'Belum ada invoice', 'no_abstract' => 'Belum kirim', 'all' => 'Semua', 'filter' => 'Saring', 'reset' => 'Hapus saringan', 'event' => 'Edisi', 'open' => 'Buka',
     'sort' => 'Urutkan', 'sorts' => ['newest' => 'Terbaru', 'oldest' => 'Terlama', 'name' => 'Nama A–Z'], 'sort_title' => 'Judul A–Z',
     'export_excel' => 'Ekspor Excel', 'download' => 'Unduh slide', 'zip' => 'Unduh semua slide', 'zip_empty' => 'Belum ada slide yang cocok dengan saringan ini.',
-    'loading' => 'Memuat data…', 'empty' => 'Tidak ada data yang cocok.', 'failed' => 'Data gagal dimuat.', 'count' => ':total data', 'prev' => 'Sebelumnya', 'next' => 'Berikutnya',
+    'loading' => 'Memuat data…', 'empty' => 'Tidak ada data yang cocok.', 'failed' => 'Data gagal dimuat.', 'count' => ':total data', 'count_people' => ':total data dari :people orang', 'prev' => 'Sebelumnya', 'next' => 'Berikutnya',
 ];

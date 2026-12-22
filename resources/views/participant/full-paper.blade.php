@@ -1,6 +1,6 @@
 @php
     $t = trans('asic-participant.portal.full_paper');
-    $reg = $registrations->firstWhere('registration_status', 'Terdaftar') ?? $registration;
+    $reg = $registration;
     $ready = $reg && $reg->isPresenter() && $reg->abstractSubmission?->status_abstrak === 'Diterima';
     $files = $reg?->participantFiles->where('jenis_file', 'Presentasi')->sortByDesc('id_file')->values() ?? collect();
     $publication = $reg?->isPresenter() && in_array($reg->publication_option, \App\Support\SubmissionLinks::OPTIONS, true) ? $reg->publication_option : null;
@@ -12,6 +12,7 @@
 @section('content')
 <main class="mx-auto max-w-3xl space-y-6">
     <h1 class="font-bold">{{ $t['title'] }}</h1>
+    @include('participant._papers', ['route' => 'portal.participant.full-paper', 'papers' => $papers->filter(fn ($r) => $r->abstractSubmission?->status_abstrak === 'Diterima')->values()])
     @if(! $ready)
         <p role="status" class="flex gap-3 rounded-2xl border border-[#f5e3a3] bg-[#FEF6D8] p-5 text-[17px] text-[#5c4700]"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">info</span>{{ $reg && ! $reg->isPresenter() ? $t['listener_note'] : $t['not_accepted_note'] }}</p>
     @else

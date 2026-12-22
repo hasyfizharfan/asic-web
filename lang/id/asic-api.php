@@ -168,6 +168,18 @@ return [
     'settings' => [
         'saved' => 'Informasi pembayaran tersimpan. Berlaku untuk invoice dan receipt yang terbit berikutnya.',
     ],
+    'papers' => [
+        'sent' => 'Abstrak tambahan berhasil dikirim.',
+        'listener' => 'Peserta non-presenter tidak mengirim abstrak.',
+        'cancelled' => 'Registrasi Anda sudah dibatalkan. Hubungi sekretariat.',
+        'first' => 'Kirim abstrak pertama Anda dulu.',
+        'limit' => 'Anda sudah mengirim :max abstrak, jumlah paling banyak untuk satu peserta.',
+        'closed' => 'Pendaftaran sedang ditutup, jadi abstrak baru belum bisa dikirim.',
+        'no_fee' => 'Tarif untuk tujuan publikasi ini belum tersedia. Pilih yang lain atau hubungi sekretariat.',
+        'publication_required' => 'Tujuan publikasi wajib dipilih.',
+        'pay_full_first' => 'Bayar invoice registrasi #:id (harga penuh) dulu. Harga diskon berlaku setelah itu.',
+        'verify_full_first' => 'Verifikasi dulu invoice :number (harga penuh) milik peserta ini, baru invoice abstrak tambahannya.',
+    ],
     'periods' => [
         'saved' => 'Periode pendaftaran tersimpan.',
         'deleted' => 'Periode pendaftaran dihapus.',

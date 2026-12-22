@@ -168,6 +168,18 @@ return [
     'settings' => [
         'saved' => 'Payment information saved. It applies to invoices and receipts issued from now on.',
     ],
+    'papers' => [
+        'sent' => 'Your additional abstract has been submitted.',
+        'listener' => 'Non-presenters do not submit abstracts.',
+        'cancelled' => 'Your registration has been cancelled. Please contact the secretariat.',
+        'first' => 'Submit your first abstract first.',
+        'limit' => 'You have submitted :max abstracts, the maximum for one participant.',
+        'closed' => 'Registration is closed at the moment, so new abstracts cannot be submitted.',
+        'no_fee' => 'No fee is available for this publication target yet. Choose another one or contact the secretariat.',
+        'publication_required' => 'Please choose a publication target.',
+        'pay_full_first' => 'Pay the invoice of registration #:id (full price) first. The discounted price applies after that.',
+        'verify_full_first' => 'Verify invoice :number (full price) of this participant first, then the additional abstract invoice.',
+    ],
     'periods' => [
         'saved' => 'Registration period saved.',
         'deleted' => 'Registration period deleted.',

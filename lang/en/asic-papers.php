@@ -1,0 +1,30 @@
+<?php
+
+/** One participant, up to three abstracts (App\Services\PaperFamily). */
+return [
+    'mine' => 'Your abstracts',
+    'choose' => 'Choose an abstract',
+    'no_title' => 'Not submitted yet',
+    'cancelled' => 'Cancelled',
+    'add_title' => 'Have another paper?',
+    'add_body' => 'You can submit up to :max abstracts. The first one accepted is paid in full; each one after that gets 50% off the registration fee.',
+    'add_left' => 'You can still submit :n more.',
+    'add_cta' => 'Submit another abstract',
+    'limit' => 'You have submitted :max abstracts, the maximum for one participant.',
+    'form_title' => 'Submit another abstract',
+    'form_lead' => 'If accepted, this abstract gets its own LoA and invoice. The first abstract accepted is paid in full; later ones use the discounted price below.',
+    'publication' => 'Publication target',
+    'publication_choose' => 'Choose a publication target',
+    'price' => 'Additional abstract price: :amount',
+    'price_note' => 'The 50% discount applies to the registration fee only. The publication fee stays the same.',
+    'back' => 'Back',
+    'discounted' => 'Additional abstract: 50% off the registration fee is already applied.',
+    'pay_first_title' => 'Pay your main invoice first',
+    'pay_first_body' => 'This discounted price applies once registration #:id is paid in full. Upload that payment proof first, then come back to this invoice.',
+    'pay_first_cta' => 'Open main invoice',
+    'one_qr' => 'One QR code covers all your abstracts.',
+    'tag' => 'Additional abstract of #:id',
+    'treasurer_kind' => 'Invoice type',
+    'treasurer_extra' => 'Additional abstract, 50% registration fee',
+    'treasurer_wait' => 'Verify invoice :number (full price) first.',
+];

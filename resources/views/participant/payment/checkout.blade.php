@@ -8,9 +8,9 @@
 @section('content')
 <main class="mx-auto max-w-3xl space-y-6" x-data="{
     i18n: @js($t), loading: true, submitting: false, loadError: '', notice: '', fieldErrors: {},
-    registration: null, invoice: null,
+    registration: null, invoice: null, payFirst: @js($payFirst !== null),
     async init() {
-        const requestedId = new URLSearchParams(window.location.search).get('id_registration');
+        const requestedId = @js((string) ($registration?->id_registration ?? ''));
         const response = await window.asicApi.get('/api/registrations');
         if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; this.loading = false; return; }
         const registrations = response.data?.data?.data || [];
@@ -58,6 +58,14 @@
     <header class="space-y-1">
         <h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1>
     </header>
+    @include('participant._papers', ['route' => 'portal.participant.payment.checkout'])
+    @if($payFirst)
+        <section class="rounded-2xl border border-[#E9B41A] bg-[#FEF6D8] p-6 text-[#4d3b00]">
+            <h2 class="text-xl font-bold">{{ __('asic-papers.pay_first_title') }}</h2>
+            <p class="mt-1 text-[16px]">{{ __('asic-papers.pay_first_body', ['id' => $payFirst->id_registration]) }}</p>
+            <a href="{{ route('portal.participant.payment.checkout', ['id_registration' => $payFirst->id_registration]) }}" class="mt-4 inline-flex h-12 items-center gap-2 rounded-xl bg-[#06291A] px-6 font-bold text-white hover:bg-primary">{{ __('asic-papers.pay_first_cta') }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
+        </section>
+    @endif
 
     <div x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-5 text-sm">{{ $t['loading'] }}</div>
     <div x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-5 text-sm text-on-error-container"></div>
@@ -73,12 +81,13 @@
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['due'] }}</dt><dd class="text-[19px] font-bold" x-text="asicDate(invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo)"></dd></div>
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['invoice_no'] }}</dt><dd class="text-[19px] font-bold" x-text="invoice.nomor_invoice"></dd></div>
             </dl>
+            <p x-show="invoice.abstrak_tambahan" class="flex items-center gap-2 rounded-xl bg-[#E9F6EE] px-4 py-3 text-[16px] font-bold text-primary"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">sell</span>{{ __('asic-papers.discounted') }}</p>
             <div x-show="!cancelled && invoice.status_pembayaran === 'Ditolak'" role="alert" class="rounded-xl bg-error-container p-5 text-on-error-container">
                 <p class="text-xl font-bold">{{ __('asic-participant.portal.dashboard.actions.payment_rejected.title') }}</p>
                 <p x-show="rejection" class="mt-1 text-[17px]"><b>{{ __('asic-participant.portal.ask.reason') }}:</b> <span x-text="rejection"></span></p>
                 <x-ui.ask topic="payment_rejected" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" class="mt-4" />
             </div>
-            <div x-show="!isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
+            <div x-show="!payFirst && !isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
                 <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
                 <p x-show="!hasBank && !paymentInfo.paypal_account && !invoice.payment_qr_info" x-text="i18n.contact_treasurer"></p>
@@ -111,7 +120,7 @@
             <div x-show="cancelled"><x-ui.ask topic="cancelled" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
             <p x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container">{{ $t['expired'] }}</p>
             <div x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)"><x-ui.ask topic="payment_expired" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
-            <template x-if="!cancelled && (invoice.status_pembayaran === 'Menunggu Pembayaran' || invoice.status_pembayaran === 'Ditolak')">
+            <template x-if="!payFirst && !cancelled && (invoice.status_pembayaran === 'Menunggu Pembayaran' || invoice.status_pembayaran === 'Ditolak')">
                 <form class="space-y-4 border-t border-surface-container-highest pt-5" @submit.prevent="uploadProof($event)">
                     <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">2</span>{{ $t['upload_title'] }}</h2>
                     <p class="font-bold">{{ $t['amount_note'] }}</p>

@@ -7,6 +7,7 @@ use App\Models\Invoice;
 use App\Models\PaymentProof;
 use App\Models\Role;
 use App\Models\UserAccount;
+use App\Services\PaperFamily;
 use App\Services\StaffNotifier;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -58,6 +59,10 @@ class PaymentProofController extends Controller
             $due = $invoice->tanggal_jatuh_tempo_baru ?? $invoice->tanggal_jatuh_tempo;
             if ($due && Carbon::parse($due)->endOfDay()->isPast()) {
                 return ['error' => Response::HTTP_UNPROCESSABLE_ENTITY, 'message' => __('asic-api.messages.batas_waktu_pembayaran_invoice_sudah_terlewat')];
+            }
+
+            if ($full = app(PaperFamily::class)->waitsForFull($invoice)) {
+                return ['error' => Response::HTTP_UNPROCESSABLE_ENTITY, 'message' => __('asic-api.papers.pay_full_first', ['id' => $full->id_registration])];
             }
 
             $path = $request->file('file_bukti')->store('payment-proofs/'.$invoice->id_invoice, 'local');

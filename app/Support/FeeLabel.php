@@ -10,6 +10,8 @@ class FeeLabel
 {
     public const DISCOUNT = 'Discount';
 
+    public const EXTRA_ABSTRACT = 'Additional abstract: 50% off the registration fee';
+
     private const MODES = ['Daring' => 'Online', 'Luring' => 'Onsite'];
 
     private const PUBLICATIONS = ['Prosiding' => 'Proceedings', 'Jurnal' => 'Journal', 'Tidak' => 'None'];

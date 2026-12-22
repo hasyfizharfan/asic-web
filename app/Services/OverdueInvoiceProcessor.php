@@ -23,7 +23,7 @@ class OverdueInvoiceProcessor
 {
     public const OPEN_STATUSES = ['Menunggu Pembayaran', 'Ditolak'];
 
-    public function __construct(private DocumentService $documents, private InvoiceIssuer $issuer) {}
+    public function __construct(private DocumentService $documents, private InvoiceIssuer $issuer, private PaperFamily $papers) {}
 
     public static function maxExtensions(): int
     {
@@ -91,6 +91,7 @@ class OverdueInvoiceProcessor
             if ((int) $inv->jumlah_perpanjangan >= self::maxExtensions()) {
                 $inv->registration->update(['registration_status' => 'Dibatalkan']);
                 app(StatusNotifier::class)->notify($inv->registration, 'registration_cancelled', 'registration_cancelled:'.$inv->id_registration);
+                $this->afterCancelled($inv);
 
                 return 'cancelled';
             }
@@ -116,7 +117,29 @@ class OverdueInvoiceProcessor
         return $counts;
     }
 
-    private function reprice(Invoice $inv, RegistrationFee $fee): void
+    /**
+     * Invoice penuh batal: orangnya tetap terdaftar lewat abstrak lain yang masih aktif, dan invoice potongan
+     * tertua menjadi invoice penuh. Potongan 50% hanya berlaku bila ada satu abstrak yang dibayar penuh.
+     */
+    private function afterCancelled(Invoice $cancelled): void
+    {
+        $registration = $cancelled->registration;
+        $family = $registration->family()->pluck('id_registration');
+        $this->papers->promoteIfCancelled($registration);
+        if ($cancelled->abstrak_tambahan) {
+            return;
+        }
+        $next = Invoice::with('registration')->whereIn('id_registration', $family)->where('abstrak_tambahan', true)
+            ->where('status_pembayaran', '!=', 'Terverifikasi')
+            ->whereHas('registration', fn ($q) => $q->where('registration_status', 'Terdaftar'))
+            ->orderBy('id_invoice')->lockForUpdate()->first();
+        if ($next && ($fee = RegistrationFee::find($next->id_fee)) && $this->papers->fullInvoice($next->registration) === null) {
+            $next->abstrak_tambahan = false;
+            $this->reprice($next, $fee, 'invoice_full_price');
+        }
+    }
+
+    private function reprice(Invoice $inv, RegistrationFee $fee, string $kind = 'invoice_repriced'): void
     {
         /** @var Registration $reg */
         $reg = Registration::with(['registrationAddOns.addOn', 'registrationPeriod'])->findOrFail($inv->id_registration);
@@ -124,9 +147,13 @@ class OverdueInvoiceProcessor
         $reg->update(['id_period' => $fee->id_period]);
         $reg->load('registrationPeriod');
 
-        $items = $this->issuer->lineItems($reg, $fee);
+        $items = $this->issuer->lineItems($reg, $fee, (bool) $inv->abstrak_tambahan);
         $total = max(0.0, round(array_sum(array_column($items, 'subtotal')), 2));
         $due = now()->addDays((int) config('asic.invoice_due_days', 7))->toDateString();
+
+        $note = $kind === 'invoice_full_price'
+            ? 'Revised invoice: the full-price registration was cancelled, so the 50% discount for an additional abstract no longer applies.'
+            : DocumentService::revisionNote($oldPeriod ?: 'early bird', $reg->registrationPeriod?->nama_periode);
 
         $inv->invoiceDetails()->delete();
         foreach ($items as $item) {
@@ -135,16 +162,15 @@ class OverdueInvoiceProcessor
         $inv->update([
             'id_fee' => $fee->id_fee, 'total_tagihan' => $total, 'tanggal_invoice' => now(),
             'tanggal_jatuh_tempo' => $due, 'tanggal_jatuh_tempo_baru' => null, 'jumlah_perpanjangan' => 0,
-            'status_pembayaran' => 'Menunggu Pembayaran',
+            'status_pembayaran' => 'Menunggu Pembayaran', 'catatan_revisi' => $note,
         ]);
 
-        $note = DocumentService::revisionNote($oldPeriod ?: 'early bird', $reg->registrationPeriod?->nama_periode);
         $document = $this->documents->reissue($reg, 'Invoice', [
             'items' => $items, 'total' => $total, 'invoice_due' => $due, 'currency' => $inv->mata_uang,
             'payment_qr_info' => $inv->payment_qr_info, 'revision_note' => $note,
         ], $inv->nomor_invoice);
 
-        app(StatusNotifier::class)->notify($reg, 'invoice_repriced', 'document:'.$document->id_document.':repriced:'.$inv->id_invoice.':'.$fee->id_fee, [
+        app(StatusNotifier::class)->notify($reg, $kind, 'document:'.$document->id_document.':'.($kind === 'invoice_repriced' ? 'repriced' : 'full').':'.$inv->id_invoice.':'.$fee->id_fee, [
             'due' => $due, 'total' => Money::money($total, $inv->mata_uang).' '.$inv->mata_uang,
         ]);
     }

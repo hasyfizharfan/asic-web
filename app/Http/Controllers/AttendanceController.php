@@ -12,6 +12,7 @@ use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -73,7 +74,8 @@ class AttendanceController extends Controller
         /** @var UserAccount $user */
         $user = Auth::user();
 
-        if (! $registration->invoice || $registration->invoice->status_pembayaran !== 'Terverifikasi') {
+        $paid = $registration->paidFamily();
+        if ($paid->isEmpty()) {
             return response()->json([
                 'success' => false,
                 'message' => __('asic-api.messages.presensi_ditolak_invoice_belum_tersedia_atau_statu'),
@@ -90,25 +92,15 @@ class AttendanceController extends Controller
             return response()->json(['success' => false, 'message' => __('asic-api.messages.presensi_hanya_dapat_dilakukan_selama_jadwal_sesi')], Response::HTTP_FORBIDDEN);
         }
 
-        $attendance = Attendance::firstOrNew([
-            'id_registration' => $registration->id_registration,
-            'id_session' => $session->id_session,
-        ]);
-
-        $isNewCheckIn = ! $attendance->exists || $attendance->status_kehadiran !== 'Hadir';
-
-        $attendance->status_kehadiran = 'Hadir';
-        if (! $attendance->exists || ! $attendance->status_presentasi) {
-            $attendance->status_presentasi = 'Belum';
+        // Yang sudah tercatat hadir dibiarkan (jam check-in pertama tidak berubah).
+        $existing = Attendance::whereIn('id_registration', $paid->modelKeys())->where('id_session', $session->id_session)->where('status_kehadiran', 'Hadir')->get();
+        $missing = $paid->whereNotIn('id_registration', $existing->pluck('id_registration'));
+        $isNewCheckIn = $missing->isNotEmpty();
+        if ($isNewCheckIn) {
+            $this->saveFamilyAttendance($missing, $registration, $session);
         }
-        if (! $attendance->tanggal_generate) {
-            $attendance->tanggal_generate = now();
-        }
-        if (! $attendance->tanggal_check_in) {
-            $attendance->tanggal_check_in = now();
-        }
-
-        $attendance->save();
+        $rows = Attendance::whereIn('id_registration', $paid->modelKeys())->where('id_session', $session->id_session)->orderBy('id_registration')->get();
+        $attendance = $rows->firstWhere('id_registration', $registration->id_registration) ?? $rows->firstOrFail();
 
         return response()->json([
             'success' => true,
@@ -151,16 +143,19 @@ class AttendanceController extends Controller
 
         // KF-13: QR kehadiran pribadi hanya untuk peserta Luring, Terdaftar, dan Terverifikasi.
         // Peserta Daring mencatat kehadiran lewat QR sesi (submitSessionQr).
-        if ($registration->registration_status !== 'Terdaftar') {
+        $paid = $registration->paidFamily();
+        if ($registration->registration_status !== 'Terdaftar' && $paid->isEmpty()) {
             return response()->json(['success' => false, 'message' => __('asic-api.attendance.not_registered')], Response::HTTP_FORBIDDEN);
         }
         if (! $registration->isLuring()) {
             return response()->json(['success' => false, 'message' => __('asic-api.attendance.qr_offline_only')], Response::HTTP_FORBIDDEN);
         }
-        if (! $registration->invoice || $registration->invoice->status_pembayaran !== 'Terverifikasi') {
+        if ($paid->isEmpty()) {
             return response()->json(['success' => false, 'message' => __('asic-api.attendance.payment_unverified')], Response::HTTP_FORBIDDEN);
         }
 
+        // Satu QR per orang, disimpan di registrasi utama.
+        $registration = $registration->root();
         if (! $registration->qr_attendance_token) {
             $registration->qr_attendance_token = Str::random(64);
             $registration->save();
@@ -231,21 +226,20 @@ class AttendanceController extends Controller
             ->where('id_participant', $participant->id_participant)
             ->where('id_event', $session->id_event)
             ->where('registration_status', 'Terdaftar')
-            ->orderByDesc('registration_date')
+            ->orderByRaw('id_parent is not null')->orderByDesc('registration_date')
             ->first();
-        if (! $registration || ! $registration->invoice || $registration->invoice->status_pembayaran !== 'Terverifikasi') {
+        $paid = $registration?->paidFamily();
+        if (! $paid || $paid->isEmpty()) {
             return response()->json(['success' => false, 'message' => __('asic-api.messages.pendaftaran_aktif_dengan_pembayaran_terverifikasi')], Response::HTTP_FORBIDDEN);
         }
 
-        $attendance = DB::transaction(function () use ($registration, $session): ?Attendance {
+        $attendance = DB::transaction(function () use ($registration, $paid, $session): ?Attendance {
             Registration::whereKey($registration->id_registration)->lockForUpdate()->firstOrFail();
 
-            if (Attendance::where('id_registration', $registration->id_registration)
-                ->where('id_session', $session->id_session)->exists()) {
-                return null;
-            }
+            $recorded = Attendance::whereIn('id_registration', $paid->modelKeys())->where('id_session', $session->id_session)->pluck('id_registration');
+            $missing = $paid->whereNotIn('id_registration', $recorded);
 
-            return $this->saveAttendance($registration, $session);
+            return $missing->isEmpty() ? null : $this->saveFamilyAttendance($missing, $registration, $session);
         });
 
         if (! $attendance) {
@@ -261,8 +255,8 @@ class AttendanceController extends Controller
 
     private function checkInRegistration(Registration $registration, int $id_session): JsonResponse
     {
-        $registration->loadMissing('invoice');
-        if (! $registration->invoice || $registration->invoice->status_pembayaran !== 'Terverifikasi') {
+        $paid = $registration->paidFamily();
+        if ($paid->isEmpty()) {
             return response()->json(['success' => false, 'message' => __('asic-api.messages.qr_tidak_memenuhi_syarat_pembayaran_harus_terverif')], Response::HTTP_FORBIDDEN);
         }
         $session = EventSession::with('event')->findOrFail($id_session);
@@ -273,9 +267,22 @@ class AttendanceController extends Controller
             return response()->json(['success' => false, 'message' => __('asic-api.messages.presensi_hanya_dapat_dilakukan_selama_jadwal_sesi')], Response::HTTP_FORBIDDEN);
         }
 
-        $attendance = $this->saveAttendance($registration, $session);
+        $attendance = $this->saveFamilyAttendance($paid, $registration, $session);
 
         return response()->json(['success' => true, 'message' => __('asic-api.messages.check_in_qr_peserta_berhasil_dicatat'), 'data' => $attendance], Response::HTTP_OK);
+    }
+
+    /**
+     * Sekali pindai mencatat hadir untuk semua abstrak yang sudah dibayar, supaya status presentasi
+     * dan sertifikat tiap abstrak bisa diisi. Hitungan orang tetap satu.
+     *
+     * @param  Collection<int, Registration>  $paid
+     */
+    private function saveFamilyAttendance(Collection $paid, Registration $scanned, EventSession $session): Attendance
+    {
+        $rows = $paid->map(fn (Registration $r) => $this->saveAttendance($r, $session));
+
+        return $rows->firstWhere('id_registration', $scanned->id_registration) ?? $rows->first();
     }
 
     private function saveAttendance(Registration $registration, EventSession $session): Attendance
@@ -434,8 +441,10 @@ class AttendanceController extends Controller
         }
 
         $attendances = Attendance::with('eventSession')
-            ->where('id_registration', $id_registration)
-            ->get();
+            ->whereIn('id_registration', $registration->family()->select('id_registration'))
+            ->get()
+            // Satu baris per sesi; abstrak yang sedang dibuka didahulukan.
+            ->sortByDesc(fn (Attendance $a) => (int) $a->id_registration === $id_registration)->unique('id_session')->sortBy('id_attendance')->values();
 
         return response()->json([
             'success' => true,

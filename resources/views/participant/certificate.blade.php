@@ -8,7 +8,7 @@
         const response = await window.asicApi.get('/api/registrations');
         if (!response.ok) { this.error = response.error || this.i18n.load_failed; this.loading = false; return; }
         this.registrations = response.data?.data?.data || [];
-        const selected = new URLSearchParams(window.location.search).get('id_registration');
+        const selected = @js((string) ($registration?->id_registration ?? ''));
         this.registration = this.registrations.find(r => String(r.id_registration) === String(selected)) || this.registrations[0] || null;
         if (!this.registration) { this.error = this.i18n.no_registration; this.loading = false; return; }
         await this.load();
@@ -29,6 +29,7 @@
     }
 }">
     <header><h1 class="text-2xl font-bold text-on-surface">{{ $t['heading'] }}</h1><p class="mt-1 text-sm text-on-surface-variant">{{ $t['subtitle'] }}</p></header>
+    @include('participant._papers', ['route' => 'portal.participant.certificate', 'papers' => $papers->filter(fn ($r) => $r->abstractSubmission?->status_abstrak === 'Diterima')->values()])
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="error" x-text="error" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <p x-show="message" x-text="message" role="status" class="rounded-xl bg-secondary-container p-4 text-sm text-on-secondary-container"></p>

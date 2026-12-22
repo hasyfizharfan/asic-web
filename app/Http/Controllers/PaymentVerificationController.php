@@ -10,6 +10,7 @@ use App\Models\PaymentVerification;
 use App\Models\UserAccount;
 use App\Services\DocumentService;
 use App\Services\OverdueInvoiceProcessor;
+use App\Services\PaperFamily;
 use App\Services\StatusNotifier;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,7 @@ class PaymentVerificationController extends Controller
             'early_bird' => app(OverdueInvoiceProcessor::class)->isEarlyBird($invoice),
             'registration_status' => $invoice->registration?->registration_status,
         ];
+        $data['full_invoice_pending'] = app(PaperFamily::class)->waitsForFull($invoice, ['Terverifikasi'])?->nomor_invoice;
         $data['proofs_files'] = $invoice->paymentProofs->map(fn ($p) => [
             'id_payment_proof' => $p->id_payment_proof,
             'file_url' => route('api.payment-proofs.file', $p->id_payment_proof),
@@ -158,6 +160,9 @@ class PaymentVerificationController extends Controller
             }
 
             $valid = $input['hasil_verifikasi'] === 'Valid';
+            if ($valid && ($full = app(PaperFamily::class)->waitsForFull($invoice, ['Terverifikasi']))) {
+                return ['error' => Response::HTTP_CONFLICT, 'message' => __('asic-api.papers.verify_full_first', ['number' => $full->nomor_invoice])];
+            }
             $verification = PaymentVerification::create([
                 'id_payment_proof' => $proof->id_payment_proof,
                 'id_treasurer' => $user->id_user,

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  */
 class InvoiceIssuer
 {
-    public function __construct(private DocumentService $documents) {}
+    public function __construct(private DocumentService $documents, private PaperFamily $papers) {}
 
     /**
      * @return array{status: 'issued'|'exists'|'skipped', invoice: ?Invoice, reason: ?string}
@@ -28,6 +28,8 @@ class InvoiceIssuer
     public function issueFor(Registration $registration): array
     {
         return DB::transaction(function () use ($registration) {
+            // Registrasi utama dikunci dulu: dua abstrak yang diterima bersamaan tidak boleh sama-sama dianggap yang pertama.
+            Registration::whereKey($registration->id_parent ?? $registration->getKey())->lockForUpdate()->first();
             $reg = Registration::with(['registrationAddOns.addOn'])
                 ->whereKey($registration->getKey())->lockForUpdate()->firstOrFail();
 
@@ -54,9 +56,13 @@ class InvoiceIssuer
             if (! $fee) {
                 return $this->skipped("Tarif {$currency} untuk kombinasi event/periode/kategori/mode/publikasi belum dikonfigurasi.");
             }
-            // Add-on (mis. Field Trip) kini punya tarif IDR dan USD; subtotal sudah dihitung dalam mata uang peserta saat registrasi.
+            $extra = $this->papers->fullInvoice($reg) !== null;
+            if ($extra && $this->papers->discount($fee, $reg->participation_type) === null) {
+                return $this->skipped("Tarif {$currency} tanpa publikasi belum diisi, sehingga potongan 50% abstrak tambahan tidak bisa dihitung.");
+            }
 
-            $items = $this->lineItems($reg, $fee);
+            // Add-on (mis. Field Trip) kini punya tarif IDR dan USD; subtotal sudah dihitung dalam mata uang peserta saat registrasi.
+            $items = $this->lineItems($reg, $fee, $extra);
             $total = max(0.0, round(array_sum(array_column($items, 'subtotal')), 2));
 
             $template = $this->documents->resolveTemplate($reg->id_event, 'Invoice');
@@ -73,6 +79,7 @@ class InvoiceIssuer
                 'tanggal_invoice' => now(),
                 'tanggal_jatuh_tempo' => $free ? now()->toDateString() : $due,
                 'total_tagihan' => $total,
+                'abstrak_tambahan' => $extra,
                 'mata_uang' => $currency,
                 'payment_qr_info' => $free ? null : PaymentSettings::current()['qr_info'],
                 'status_pembayaran' => $free ? 'Terverifikasi' : 'Menunggu Pembayaran',
@@ -94,12 +101,14 @@ class InvoiceIssuer
 
     /**
      * Rincian biaya invoice dari satu tarif (dipakai saat terbit dan saat pindah ke tarif reguler).
+     * $extra: abstrak tambahan, biaya registrasinya 50% dan tanpa layanan tambahan (sudah ada di invoice penuh).
      *
      * @return list<array{jenis_biaya: string, deskripsi: ?string, jumlah: int, harga_satuan: float, subtotal: float}>
      */
-    public function lineItems(Registration $reg, RegistrationFee $fee): array
+    public function lineItems(Registration $reg, RegistrationFee $fee, bool $extra = false): array
     {
-        $reg->loadMissing('registrationAddOns.addOn');
+        // Layanan tambahan melekat ke orangnya (registrasi utama), jadi ikut invoice penuh walau abstrak yang diterima bukan yang pertama dikirim.
+        $addOns = $extra ? [] : $reg->root()->loadMissing('registrationAddOns.addOn')->registrationAddOns;
         $items = [[
             'jenis_biaya' => FeeLabel::registration($reg->registration_type, $reg->attendance_mode),
             'deskripsi' => FeeLabel::publication($reg->publication_option),
@@ -113,7 +122,13 @@ class InvoiceIssuer
                 'jumlah' => 1, 'harga_satuan' => -(float) $fee->discount, 'subtotal' => -(float) $fee->discount,
             ];
         }
-        foreach ($reg->registrationAddOns as $line) {
+        if ($extra && ($cut = (float) $this->papers->discount($fee, $reg->participation_type)) > 0) {
+            $items[] = [
+                'jenis_biaya' => FeeLabel::EXTRA_ABSTRACT, 'deskripsi' => null,
+                'jumlah' => 1, 'harga_satuan' => -$cut, 'subtotal' => -$cut,
+            ];
+        }
+        foreach ($addOns as $line) {
             $qty = max(1, (int) $line->jumlah);
             $items[] = [
                 'jenis_biaya' => FeeLabel::addOn($line->addOn?->nama_add_on),

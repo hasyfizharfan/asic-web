@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -92,6 +93,16 @@ class EventSession extends Model
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class, 'id_session', 'id_session');
+    }
+
+    /** Jumlah orang yang hadir; peserta dengan beberapa abstrak dihitung satu kali. */
+    public function scopeWithAttendeeCount(Builder $query): void
+    {
+        $query->select('event_session.*')->selectSub(
+            Attendance::query()->join('registration', 'registration.id_registration', '=', 'attendance.id_registration')
+                ->whereColumn('attendance.id_session', 'event_session.id_session')->selectRaw('count(distinct registration.id_participant)'),
+            'attendances_count'
+        );
     }
 
     /**

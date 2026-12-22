@@ -42,6 +42,8 @@ class ParticipantDirectoryController extends Controller
 
         return response()->json([
             'success' => true, 'data' => $page->items(), 'counts' => $this->directory->counts($view, $f),
+            // Tim Abstrak menilai tanpa tahu siapa penulisnya, jadi jumlah orang tidak dikirim.
+            'people' => $view === 'reviewer' ? null : $this->directory->people($view, $f),
             'pagination' => ['total' => $page->total(), 'current_page' => $page->currentPage(), 'last_page' => $page->lastPage()],
         ]);
     }

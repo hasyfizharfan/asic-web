@@ -26,7 +26,7 @@
         const response = await window.asicApi.get('/api/registrations');
         if (!response.ok) { this.loadError = response.error || this.i18n.load_failed; this.loading = false; return; }
         this.registrations = response.data?.data?.data || [];
-        const selectedId = new URLSearchParams(window.location.search).get('id_registration');
+        const selectedId = @js((string) ($registration?->id_registration ?? ''));
         this.registration = this.registrations.find(row => String(row.id_registration) === String(selectedId)) || this.registrations[0] || null;
         if (!this.registration) { this.loadError = this.i18n.no_registration; this.loading = false; return; }
         const [qr, history] = await Promise.all([
@@ -79,7 +79,7 @@
             <article x-show="!isOnline" class="rounded-2xl border-2 border-[#E9B41A] bg-[#FFFBEE] p-6">
                 <p class="flex items-center gap-2 text-[15px] font-bold text-[#7a5d00]"><span class="grid h-7 w-7 place-items-center rounded-lg bg-current"><span class="text-[15px] text-white">{{ 1 }}</span></span>{{ $t('show_when') }}</p>
                 <h2 class="mt-3 flex items-center gap-2.5 text-2xl font-bold"><span class="material-symbols-outlined text-[30px]" aria-hidden="true">badge</span>{{ $t('show_title') }}</h2>
-                <p class="mt-1 text-on-surface-variant">{{ $t('show_body') }}</p>
+                <p class="mt-1 text-on-surface-variant">{{ $t('show_body') }}@if($papers->count() > 1) {{ __('asic-papers.one_qr') }}@endif</p>
                 <p x-show="!isOnline && !qrToken && !loading" class="mt-4 rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]" x-text="qrBlocked || i18n.not_ready"></p>
                 <div x-show="qrToken" class="mt-4 space-y-3 text-center">
                     <canvas x-ref="qr" class="mx-auto rounded-xl bg-white p-2" width="220" height="220" :aria-label="i18n.personal_qr" role="img"></canvas>

@@ -27,7 +27,7 @@ class RegistrationSearchResource extends JsonResource
                 'country' => $this->participant?->country,
             ],
             'invoice' => [
-                'status_pembayaran' => $this->invoice?->status_pembayaran,
+                'status_pembayaran' => ($this->extraPapers->isEmpty() ? $this->resource : ($this->paidFamily()->first() ?? $this->resource))->invoice?->status_pembayaran,
             ],
             'abstract' => [
                 'judul_abstrak' => $this->abstractSubmission?->judul_abstrak,
