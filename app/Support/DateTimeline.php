@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 /**
  * Menyusun tanggal penting menjadi linimasa: status tiap ruas, posisi hari ini, dan agenda yang sedang/akan berjalan.
- * Tanggal berlabel "Kelompok: agenda" (mis. "Gelombang I: Pengiriman abstrak") digabung dalam satu ruas.
+ * Tanggal berlabel "Kelompok: agenda" (mis. "Early Bird: Pengiriman abstrak") digabung dalam satu ruas.
  * Posisi dihitung dari tanggal mulai ruas: 2,5 berarti di tengah antara ruas ke-3 dan ke-4 (indeks mulai dari 0).
  */
 final class DateTimeline
@@ -17,6 +17,14 @@ final class DateTimeline
 
     /** Kelompok kegiatan panitia sendiri: ada di linimasa, tetapi tidak ditonjolkan ke peserta. */
     private const INTERNAL = 'Persiapan';
+
+    /** Kelompok perpanjangan masa abstrak: berstatus Draft sampai panitia mengumumkannya lewat Konten Website. */
+    public const EXTENSION = 'Perpanjangan';
+
+    public static function isExtension(object $date): bool
+    {
+        return self::group($date) === self::EXTENSION;
+    }
 
     public static function isInternal(object $date): bool
     {

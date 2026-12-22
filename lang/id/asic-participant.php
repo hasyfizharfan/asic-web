@@ -164,6 +164,21 @@ return [
             'load_failed' => 'Dokumen gagal dimuat.', 'empty' => 'Belum ada dokumen yang diterbitkan.', 'number' => 'Nomor', 'issued' => 'Terbit', 'registration' => 'Registrasi', 'download' => 'Unduh PDF',
         ],
         'group' => ['title' => 'Gabung grup peserta', 'body' => 'Info jadwal dan pengumuman panitia dibagikan di grup ini.', 'join_wa' => 'Gabung grup WhatsApp', 'join' => 'Gabung grup', 'open' => 'Buka grup'],
+        'ask' => [
+            'treasurer' => 'Tanya Bendahara', 'secretariat' => 'Tanya Sekretariat', 'copy' => 'Salin', 'copied' => 'Tersalin', 'reason' => 'Alasan',
+            'intro' => 'Halo Panitia ASIC 2027, saya :name (registrasi #:id).',
+            'topics' => [
+                'payment_rejected' => 'Bukti bayar saya untuk invoice :invoice ditolak. Boleh dibantu, apa yang perlu saya perbaiki?',
+                'payment_expired' => 'Batas bayar invoice :invoice sudah lewat. Apakah bisa diperpanjang?',
+                'payment_info' => 'Saya ingin bertanya tentang cara membayar invoice :invoice.',
+                'cancelled' => 'Registrasi saya dibatalkan karena pembayaran. Apa yang bisa saya lakukan?',
+                'refund' => 'Saya ingin bertanya tentang pengembalian biaya publikasi.',
+                'invoice_waiting' => 'Abstrak saya sudah diterima, tetapi invoice belum terbit. Boleh dibantu cek?',
+                'abstract_rejected' => 'Abstrak saya belum diterima. Saya ingin bertanya tentang keputusannya.',
+                'abstract_revision' => 'Saya diminta merevisi abstrak dan ingin bertanya tentang catatannya.',
+                'certificate' => 'Sertifikat saya belum bisa diunduh. Boleh dibantu cek?',
+            ],
+        ],
         'help' => ['title' => 'Butuh bantuan?', 'message' => 'Halo Panitia ASIC 2027, saya :name.', 'message_reg' => 'Nomor registrasi saya #:id.'],
         'dashboard' => [
             'free' => 'Gratis',

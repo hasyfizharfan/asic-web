@@ -26,6 +26,6 @@
             @endforeach
         </ol>
     @endif
-    <a href="{{ route('auth.participant.login') }}" class="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-bold text-white transition hover:bg-[#0F6238]">{{ $V['sign_in'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+    <a href="{{ route('auth.participant.login') }}" class="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-bold text-white transition hover:bg-[#0F6238]">{{ $V['sign_in'] }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
 </div>
 @endsection

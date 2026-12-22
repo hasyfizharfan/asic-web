@@ -94,6 +94,21 @@
         if (!response.ok) { this.error = response.error || this.i18n.save_failed; return; }
         await this.load();
     },
+    // Perpanjangan masa abstrak: tanggalnya disiapkan lebih dulu, lalu ditampilkan sekaligus saat diumumkan.
+    extBusy: false, extWarning: '',
+    get extRows() { return this.tab === 'important-dates' ? this.rows.filter(r => String(r.label_id || '').startsWith(@js(\App\Support\DateTimeline::EXTENSION.':'))) : []; },
+    get extLive() { return this.extRows.some(r => r.status === 'Dipublikasikan'); },
+    async toggleExtension() {
+        const visible = !this.extLive;
+        if (visible && !window.confirm(this.i18n.extension.confirm)) return;
+        this.extBusy = true; this.extWarning = '';
+        const response = await window.asicApi.patch('/api/content/important-dates/extension', { id_event: Number(this.idEvent), visible });
+        this.extBusy = false;
+        if (!response.ok) { this.error = response.error || this.i18n.save_failed; return; }
+        this.extWarning = response.data?.warning || '';
+        window.asicApi.showToast(response.data?.message, 'success');
+        await this.load();
+    },
     async move(index, delta) {
         const other = this.rows[index + delta]; const row = this.rows[index];
         if (!other) return;
@@ -143,6 +158,19 @@
     <p x-show="!loading && !error && rows.length === 0" class="rounded-xl border p-8 text-center text-sm text-on-surface-variant">{{ $m['empty'] }}</p>
 
     <p x-show="tab === 'sponsorship-inquiries'" class="max-w-3xl text-[16px] text-on-surface-variant">{{ $m['inquiry_help'] }}</p>
+    {{-- Pemicu perpanjangan masa abstrak --}}
+    <section x-show="extRows.length" style="display: none" class="rounded-2xl border p-5" :class="extLive ? 'border-primary bg-[#E2ECE5]' : 'border-surface-container-highest bg-surface-container-lowest'">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="min-w-0">
+                <h2 class="text-lg font-bold">{{ $m['extension']['title'] }}</h2>
+                <p class="mt-0.5 text-[16px] text-on-surface-variant" x-text="extLive ? i18n.extension.live : i18n.extension.off"></p>
+                <p class="mt-1 text-[16px] font-bold" x-text="extRows.length ? asicDate(extRows[0].tanggal_mulai) + ' – ' + asicDate(extRows[0].tanggal_selesai || extRows[0].tanggal_mulai) : ''"></p>
+            </div>
+            <button type="button" @click="toggleExtension()" :disabled="extBusy" :aria-busy="extBusy" class="inline-flex h-11 shrink-0 items-center gap-2 rounded-xl px-5 font-bold disabled:opacity-60" :class="extLive ? 'border border-primary text-primary' : 'bg-primary text-white'"><span x-text="extLive ? i18n.extension.hide : i18n.extension.show"></span></button>
+        </div>
+        <p x-show="extWarning" x-text="extWarning" role="alert" class="mt-4 rounded-xl bg-[#FEF6D8] p-4 text-[16px] font-bold text-[#5c4600]"></p>
+    </section>
+
     {{-- Permintaan sponsor: hanya status & catatan internal yang dapat diubah --}}
     <div x-show="tab === 'sponsorship-inquiries' && rows.length" class="space-y-3">
         <template x-for="row in rows" :key="row.id_inquiry">

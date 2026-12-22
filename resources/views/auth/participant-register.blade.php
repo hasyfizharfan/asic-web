@@ -192,7 +192,7 @@
 
             <div class="asic-reveal" :class="step <= total ? 'is-open' : ''"><div class="-mx-1 px-1"><div class="flex items-center pb-1 pt-6">
                 <button type="button" @click="back()" aria-label="{{ $W['back'] }}" :disabled="step === 1" class="asic-back flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border text-primary hover:border-primary" :class="step > 1 ? 'is-open' : ''"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span></button>
-                <button type="submit" :disabled="busy || (step === 3 && loading)" class="{{ $primaryBtn }} flex-1"><span x-text="busy ? i18n.sending : (step < total ? i18n.next : (withSeminar ? i18n.finish_seminar : i18n.finish))">{{ $W['next'] }}</span><span x-show="!busy" class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></button>
+                <button type="submit" :disabled="busy || (step === 3 && loading)" :aria-busy="busy" class="{{ $primaryBtn }} flex-1"><span x-text="busy ? i18n.sending : (step < total ? i18n.next : (withSeminar ? i18n.finish_seminar : i18n.finish))">{{ $W['next'] }}</span><span x-show="!busy" class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></button>
             </div></div></div>
         </form>
     </div>

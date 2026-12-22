@@ -14,6 +14,7 @@ use App\Http\Controllers\CommunicationChannelController;
 use App\Http\Controllers\ContentItemController;
 use App\Http\Controllers\ContentPhotoController;
 use App\Http\Controllers\ContentSponsorController;
+use App\Http\Controllers\DateExtensionController;
 use App\Http\Controllers\DigitalSignatureController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\DocumentTemplateController;
@@ -289,6 +290,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
             Route::get('legal-documents/{id_legal}', [LegalDocumentController::class, 'show'])->whereNumber('id_legal')->name('legal-documents.show');
         });
         Route::middleware('permission:manage_website_content')->group(function () {
+            Route::patch('important-dates/extension', [DateExtensionController::class, 'update'])->name('important-dates.extension');
             Route::put('submission-links', [SubmissionLinkController::class, 'update'])->name('submission-links.update');
             Route::post('events', [EventController::class, 'store'])->name('events.store');
             Route::patch('events/{id_event}', [EventController::class, 'update'])->whereNumber('id_event')->name('events.update');

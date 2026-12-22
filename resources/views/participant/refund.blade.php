@@ -25,7 +25,7 @@
         <ol class="mt-3 list-decimal space-y-1.5 pl-5 text-sm text-on-surface-variant">
             @foreach($t['how_steps'] as $step)<li>{{ $step }}</li>@endforeach
         </ol>
-        <a href="{{ route('public.contact') }}" class="mt-4 inline-flex min-h-10 items-center gap-2 rounded-2xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[18px]">support_agent</span>{{ $t['contact'] }}</a>
+        <x-ui.ask topic="refund" :params="['id' => auth()->user()->participant?->registrations()->max('id_registration') ?? '-']" class="mt-4" />
     </section>
 </main>
 @endsection

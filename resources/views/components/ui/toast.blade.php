@@ -16,8 +16,8 @@
             
             <span class="material-symbols-outlined text-[20px] shrink-0"
                   :class="{
-                      'text-primary': item.type === 'success',
-                      'text-error': item.type === 'error',
+                      'text-primary asic-toast-success': item.type === 'success',
+                      'text-error asic-toast-error': item.type === 'error',
                       'text-secondary': item.type === 'warning',
                       'text-on-surface-variant': item.type === 'info'
                   }"

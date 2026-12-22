@@ -17,7 +17,7 @@ final class OfficialContent
     ];
 
     /**
-     * Gelombang I dan II memakai tarif early bird, gelombang III tarif reguler (perlu dikonfirmasi panitia).
+     * Tarif early bird berlaku sampai akhir masa perpanjangan (8 Mei), setelah itu tarif reguler. Tanggal perpanjangan baru ditampilkan setelah diumumkan panitia (lihat DateTimeline::EXTENSION).
      * Early bird dibuka sejak data dipasang supaya alur pendaftaran bisa diuji; pembukaan resminya 7 Februari 2027.
      */
     public const PERIODS = [
@@ -79,15 +79,15 @@ final class OfficialContent
     public const DATES = [
         ['Persiapan: Finalisasi pembicara dan susunan acara', 'Preparation: Finalization of the speaker list and program', '2026-12-01', '2026-12-30'],
         ['Persiapan: Sosialisasi konferensi', 'Preparation: Conference promotion', '2027-01-02', '2027-02-06'],
-        ['Gelombang I (Waiver): Pengiriman abstrak', 'Wave I (Waiver): Abstract submission', '2027-02-07', '2027-03-14'],
-        ['Gelombang I (Waiver): LoA dan invoice', 'Wave I (Waiver): LoA and invoice', '2027-03-15', '2027-03-31'],
-        ['Gelombang I (Waiver): Konfirmasi dan pembayaran', 'Wave I (Waiver): Confirmation and payment', '2027-04-01', '2027-04-07'],
-        ['Gelombang II (Extension): Pengiriman abstrak', 'Wave II (Extension): Abstract submission', '2027-04-08', '2027-05-08'],
-        ['Gelombang II (Extension): LoA dan invoice', 'Wave II (Extension): LoA and invoice', '2027-05-09', '2027-05-16'],
-        ['Gelombang II (Extension): Konfirmasi dan pembayaran', 'Wave II (Extension): Confirmation and payment', '2027-05-17', '2027-05-24'],
-        ['Gelombang III (Regular): Pengiriman abstrak', 'Wave III (Regular): Abstract submission', '2027-05-25', '2027-06-25'],
-        ['Gelombang III (Regular): LoA dan invoice', 'Wave III (Regular): LoA and invoice', '2027-06-26', '2027-07-03'],
-        ['Gelombang III (Regular): Konfirmasi dan pembayaran', 'Wave III (Regular): Confirmation and payment', '2027-07-04', '2027-07-11'],
+        ['Early Bird: Pengiriman abstrak', 'Early Bird: Abstract submission', '2027-02-07', '2027-03-14'],
+        ['Early Bird: LoA dan invoice', 'Early Bird: LoA and invoice', '2027-03-15', '2027-03-31'],
+        ['Early Bird: Konfirmasi dan pembayaran', 'Early Bird: Confirmation and payment', '2027-04-01', '2027-04-07'],
+        ['Perpanjangan: Pengiriman abstrak', 'Extension: Abstract submission', '2027-04-08', '2027-05-08'],
+        ['Perpanjangan: LoA dan invoice', 'Extension: LoA and invoice', '2027-05-09', '2027-05-16'],
+        ['Perpanjangan: Konfirmasi dan pembayaran', 'Extension: Confirmation and payment', '2027-05-17', '2027-05-24'],
+        ['Regular: Pengiriman abstrak', 'Regular: Abstract submission', '2027-05-25', '2027-06-25'],
+        ['Regular: LoA dan invoice', 'Regular: LoA and invoice', '2027-06-26', '2027-07-03'],
+        ['Regular: Konfirmasi dan pembayaran', 'Regular: Confirmation and payment', '2027-07-04', '2027-07-11'],
         ['Konferensi: Hari konferensi (hybrid)', 'Conference: Conference days (hybrid)', '2027-08-03', '2027-08-04'],
         ['Konferensi: Batas kirim PPT dan poster', 'Conference: Deadline for slides and posters', '2027-08-03', null],
         ['Publikasi: Pengiriman makalah lengkap', 'Publication: Full paper submission', '2027-08-04', '2027-08-11'],

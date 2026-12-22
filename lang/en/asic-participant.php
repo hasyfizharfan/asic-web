@@ -164,6 +164,21 @@ return [
             'load_failed' => 'Failed to load documents.', 'empty' => 'No documents have been issued yet.', 'number' => 'Number', 'issued' => 'Issued', 'registration' => 'Registration', 'download' => 'Download PDF',
         ],
         'group' => ['title' => 'Join the participant group', 'body' => 'Schedule updates and announcements are shared in this group.', 'join_wa' => 'Join the WhatsApp group', 'join' => 'Join the group', 'open' => 'Open the group'],
+        'ask' => [
+            'treasurer' => 'Ask the Treasurer', 'secretariat' => 'Ask the Secretariat', 'copy' => 'Copy', 'copied' => 'Copied', 'reason' => 'Reason',
+            'intro' => 'Hello ASIC 2027 Committee, I am :name (registration #:id).',
+            'topics' => [
+                'payment_rejected' => 'My payment proof for invoice :invoice was rejected. Could you tell me what I need to fix?',
+                'payment_expired' => 'The due date of invoice :invoice has passed. Can it be extended?',
+                'payment_info' => 'I have a question about how to pay invoice :invoice.',
+                'cancelled' => 'My registration was cancelled because of the payment. What can I do?',
+                'refund' => 'I have a question about a publication fee refund.',
+                'invoice_waiting' => 'My abstract has been accepted, but the invoice has not been issued. Could you check?',
+                'abstract_rejected' => 'My abstract was not accepted. I have a question about the decision.',
+                'abstract_revision' => 'I was asked to revise my abstract and have a question about the notes.',
+                'certificate' => 'I cannot download my certificate yet. Could you check?',
+            ],
+        ],
         'help' => ['title' => 'Need help?', 'message' => 'Hello ASIC 2027 committee, this is :name.', 'message_reg' => 'My registration number is #:id.'],
         'dashboard' => [
             'free' => 'Free',

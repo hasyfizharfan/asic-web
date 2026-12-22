@@ -58,9 +58,11 @@
                     <p class="mt-1.5 whitespace-pre-line text-[16px]" x-text="abstractSubmission.latest_review?.catatan_review || ''"></p>
                 </div>
                 <div x-show="['Diterima', 'Ditolak'].includes(abstractSubmission.status_abstrak) && abstractSubmission.latest_review?.catatan_review" class="rounded-xl bg-surface-container-low p-4"><p class="font-bold">{{ $t['review_note'] }}</p><p class="mt-1 whitespace-pre-line" x-text="abstractSubmission.latest_review?.catatan_review"></p></div>
+                <template x-if="abstractSubmission.status_abstrak === 'Ditolak'"><div><x-ui.ask topic="abstract_rejected" :js="'{ id: registration?.id_registration }'" /></div></template>
                 <div class="flex flex-wrap items-center gap-2.5" x-show="!editing">
                     <button type="button" x-show="canReplace" @click="startEdit()" class="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 font-bold text-white hover:bg-primary-container"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload</span><span x-text="revising ? i18n.upload_revision : i18n.replace"></span></button>
                     <button type="button" @click="window.asicPreview('/api/registrations/' + registration.id_registration + '/abstract/download', abstractSubmission.judul_abstrak, window.asicFileKind(abstractSubmission.file_abstrak))" class="inline-flex h-11 items-center gap-2 rounded-xl border border-primary px-5 font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>{{ __('asic-common.preview') }}</button>
+                    <template x-if="abstractSubmission.status_abstrak === 'Revisi'"><x-ui.ask topic="abstract_revision" :js="'{ id: registration?.id_registration }'" class="!h-11" /></template>
                     <span x-show="!canReplace" class="inline-flex items-center gap-1.5 text-[15px] font-bold text-on-surface-variant"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">lock</span>{{ $t['locked'] }}</span>
                 </div>
             </div>
@@ -93,7 +95,7 @@
             </label>
             <p x-show="fieldErrors.file_abstrak" x-text="fieldErrors.file_abstrak?.[0]" class="text-sm text-error"></p>
             <div class="flex flex-wrap gap-2">
-                <button type="submit" :disabled="submitting" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" x-text="submitting ? i18n.submitting : i18n.submit"></button>
+                <button type="submit" :disabled="submitting" :aria-busy="submitting" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" x-text="submitting ? i18n.submitting : i18n.submit"></button>
                 <button type="button" x-show="editing" @click="editing = false; fieldErrors = {}" class="rounded-xl border border-surface-container-highest px-5 py-2.5 text-sm font-semibold">{{ $t['cancel_edit'] }}</button>
             </div>
         </form>

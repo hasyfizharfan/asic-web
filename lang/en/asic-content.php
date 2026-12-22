@@ -57,7 +57,15 @@ return [
         'privacy' => 'Privacy policy',
         'ethics' => 'Publication ethics',
     ],
+    'extension' => [
+        'shown' => 'The extension dates are now on the website.', 'hidden' => 'The extension dates are hidden.', 'none' => 'There are no dates starting with "Perpanjangan:" yet.',
+        'period_warning' => 'The extension runs until :until, but registration in Settings closes on :closes. Please update the period closing date too.',
+    ],
     'manager' => [
+        'extension' => [
+            'title' => 'Abstract deadline extension', 'off' => 'Not shown on the website yet.', 'live' => 'Now shown on the website.',
+            'show' => 'Announce the extension', 'hide' => 'Hide', 'confirm' => 'Show the extension dates on the website now?',
+        ],
         'search' => 'Search', 'no_match' => 'No matching data.', 'make_sponsor' => 'Make a sponsor', 'inquiry_help' => 'Requests from the Sponsorship page. Contact the sender by email. Once agreed, press "Make a sponsor" and upload the logo to show it on the website.',
         'eyebrow' => 'ASIC website',
         'heading' => 'Public website content',
