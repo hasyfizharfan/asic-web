@@ -6,18 +6,19 @@
         'important-dates' => [['label_id', 'text'], ['label_en', 'text'], ['tanggal_mulai', 'date'], ['tanggal_selesai', 'date']],
         'faqs' => [['pertanyaan_id', 'text'], ['pertanyaan_en', 'text'], ['jawaban_id', 'textarea'], ['jawaban_en', 'textarea'], ['kategori', 'text']],
         'contacts' => [['nama', 'text'], ['peran_id', 'text'], ['peran_en', 'text'], ['email', 'text'], ['telepon', 'text'], ['whatsapp', 'text']],
+        'nearby-places' => [['jenis', 'select', \App\Models\NearbyPlace::TYPES], ['nama', 'text'], ['alamat', 'text'], ['telepon', 'text'], ['tautan', 'text'], ['jarak_km', 'text'], ['catatan_id', 'text'], ['catatan_en', 'text'], ['harga_khusus_id', 'text'], ['harga_khusus_en', 'text']],
         'photos' => [['file', 'file'], ['caption_id', 'text'], ['caption_en', 'text']],
         'sponsors' => [['logo', 'file'], ['nama', 'text'], ['kategori', 'select', \App\Models\EventSponsor::CATEGORIES], ['tingkat', 'text'], ['url', 'text']],
         'sponsorship-packages' => [['nama', 'text'], ['deskripsi_id', 'textarea'], ['deskripsi_en', 'textarea'], ['manfaat_id', 'textarea'], ['manfaat_en', 'textarea'], ['harga_teks', 'text'], ['kuota', 'number']],
         'legal-documents' => [['jenis', 'select', \App\Models\LegalDocument::TYPES], ['versi', 'text'], ['berlaku_mulai', 'date'], ['judul_id', 'text'], ['judul_en', 'text'], ['isi_id', 'textarea'], ['isi_en', 'textarea']],
     ];
-    $titleField = ['event-content' => 'judul', 'important-dates' => 'label', 'faqs' => 'pertanyaan', 'contacts' => 'nama', 'photos' => 'caption', 'sponsors' => 'nama', 'sponsorship-packages' => 'nama', 'legal-documents' => 'judul', 'sponsorship-inquiries' => 'nama_organisasi'];
-    $keys = ['event-content' => 'id_content', 'important-dates' => 'id_date', 'faqs' => 'id_faq', 'contacts' => 'id_contact', 'photos' => 'id_photo', 'sponsors' => 'id_sponsor', 'sponsorship-packages' => 'id_package', 'sponsorship-inquiries' => 'id_inquiry', 'legal-documents' => 'id_legal'];
+    $titleField = ['event-content' => 'judul', 'important-dates' => 'label', 'faqs' => 'pertanyaan', 'contacts' => 'nama', 'nearby-places' => 'nama', 'photos' => 'caption', 'sponsors' => 'nama', 'sponsorship-packages' => 'nama', 'legal-documents' => 'judul', 'sponsorship-inquiries' => 'nama_organisasi'];
+    $keys = ['event-content' => 'id_content', 'important-dates' => 'id_date', 'faqs' => 'id_faq', 'contacts' => 'id_contact', 'nearby-places' => 'id_place', 'photos' => 'id_photo', 'sponsors' => 'id_sponsor', 'sponsorship-packages' => 'id_package', 'sponsorship-inquiries' => 'id_inquiry', 'legal-documents' => 'id_legal'];
 @endphp
 <section class="space-y-5" x-data="{
     i18n: @js($m), sections: @js(trans('asic-content.sections')), statuses: @js(trans('asic-content.statuses')), legalTypes: @js(trans('asic-content.legal_types')),
     fieldDefs: @js($fieldDefs), titleField: @js($titleField), keys: @js($keys),
-    inquiryStatuses: @js(\App\Models\SponsorshipInquiry::STATUSES), sponsorCategories: @js(trans('asic-content.sponsor_categories')),
+    inquiryStatuses: @js(\App\Models\SponsorshipInquiry::STATUSES), sponsorCategories: @js(trans('asic-content.sponsor_categories')), placeTypes: @js(trans('asic-content.place_types')),
     tab: 'event-content', events: [], idEvent: '', rows: [], q: '', packages: {}, fromInquiry: null, loading: true, error: '',
     modal: false, editing: null, form: {}, fieldErrors: {}, formError: '', saving: false,
     missingLegal: [], preview: null,
@@ -201,6 +202,7 @@
                             <img x-show="tab === 'photos' && row.url" :src="row.url" :alt="row.caption_id || row.caption_en || ''" class="mb-2 h-16 w-24 rounded-sm object-cover">
                             <p class="font-semibold" x-text="title(row)"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'event-content'" x-text="sections[row.section] || row.section"></p>
+                            <p class="text-xs text-on-surface-variant" x-show="tab === 'nearby-places'" x-text="[placeTypes[row.jenis] || row.jenis, row.alamat].filter(Boolean).join(' · ')"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'legal-documents'" x-text="(legalTypes[row.jenis] || row.jenis) + ' · v' + row.versi"></p>
                             <p class="text-xs text-on-surface-variant" x-show="tab === 'important-dates'" x-text="asicDate(row.tanggal_mulai) + (row.tanggal_selesai ? ' – ' + asicDate(row.tanggal_selesai) : '')"></p>
                             <span x-show="row.translation_complete === false" class="mt-1 inline-block rounded-2xl bg-tertiary-container px-2 py-0.5 text-[11px] font-semibold text-on-tertiary-container">{{ $m['incomplete_translation'] }}</span>
@@ -244,7 +246,7 @@
                     <div x-show="!(editing && ((type === 'file' && tab !== 'sponsors') || (tab === 'legal-documents' && (name === 'jenis' || name === 'versi'))))">
                         <label class="block space-y-1 text-sm"><span x-text="label(name)"></span>
                             <template x-if="type === 'textarea'"><textarea x-model="form[name]" :name="name" rows="5" class="w-full rounded-lg border-surface-container-highest"></textarea></template>
-                            <template x-if="type === 'select'"><select x-model="form[name]" :name="name" class="w-full rounded-lg border-surface-container-highest"><template x-for="option in options" :key="option"><option :value="option" x-text="sections[option] || legalTypes[option] || sponsorCategories[option] || option"></option></template></select></template>
+                            <template x-if="type === 'select'"><select x-model="form[name]" :name="name" class="w-full rounded-lg border-surface-container-highest"><template x-for="option in options" :key="option"><option :value="option" x-text="sections[option] || legalTypes[option] || sponsorCategories[option] || placeTypes[option] || option"></option></template></select></template>
                             <template x-if="type === 'file'"><input type="file" :name="name" accept="image/jpeg,image/png,image/webp" :data-crop="tab === 'sponsors' ? '{&quot;aspect&quot;:2,&quot;width&quot;:900,&quot;contain&quot;:true,&quot;free&quot;:true}' : '{&quot;aspect&quot;:1.5,&quot;width&quot;:1800,&quot;free&quot;:true}'" class="w-full text-sm"></template>
                             <template x-if="type === 'file' && tab === 'sponsors'"><span class="block text-xs text-on-surface-variant" x-text="editing ? i18n.logo_keep : i18n.logo_hint"></span></template>
                             <template x-if="['text', 'date', 'number'].includes(type)"><input :type="type" x-model="form[name]" :name="name" class="w-full rounded-lg border-surface-container-highest"></template>

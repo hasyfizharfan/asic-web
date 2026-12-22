@@ -33,7 +33,7 @@
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="error" x-text="error" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <p x-show="message" x-text="message" role="status" class="rounded-xl bg-secondary-container p-4 text-sm text-on-secondary-container"></p>
-    <section x-show="status" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
+    <section data-tour="cert" x-show="status" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
         <h2 class="font-bold">{{ $t['requirements'] }}</h2>
         <ul class="space-y-3 text-[17px]">
             <template x-for="check in status?.checks || []" :key="check.key">

@@ -59,7 +59,7 @@
             @endphp
             @if($group && $group !== $lastGroup)<p class="px-3 pb-1 pt-4 text-[13px] font-bold text-white/60">{{ __('asic-nav.groups.'.$group) }}</p>@endif
             @php $lastGroup = $group; @endphp
-            <a href="{{ $url }}" class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] leading-tight transition {{ $isActive ? 'bg-primary-container text-white' : 'text-white/90 hover:bg-primary-container/60 hover:text-white' }}" {!! $isActive ? 'aria-current="page"' : '' !!}>
+            <a href="{{ $url }}" @if(!empty($item['route'])) data-tour="menu:{{ $item['route'] }}" @endif class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] leading-tight transition {{ $isActive ? 'bg-primary-container text-white' : 'text-white/90 hover:bg-primary-container/60 hover:text-white' }}" {!! $isActive ? 'aria-current="page"' : '' !!}>
                 <span class="material-symbols-outlined shrink-0 text-[19px]" aria-hidden="true">{{ $item['icon'] ?? 'circle' }}</span>
                 <span class="flex-1">{{ $item['label'] ?? '' }}</span>
                 @if(!empty($item['done']))<span class="material-symbols-outlined text-[17px] text-[#E9B41A]" title="{{ __('asic-nav.done') }}" aria-label="{{ __('asic-nav.done') }}">check_circle</span>@endif

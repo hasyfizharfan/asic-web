@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class ContentItemController extends Controller
 {
-    private const TYPE_ENUM = ['event-content', 'important-dates', 'faqs', 'contacts', 'sponsorship-packages'];
+    private const TYPE_ENUM = ['event-content', 'important-dates', 'faqs', 'contacts', 'nearby-places', 'sponsorship-packages'];
 
     private function type(Request $request): string
     {

@@ -760,3 +760,16 @@ input[type="file"][required]:valid { border-color: #15803D; background: #E9F6EE;
     .asic-toast-success, .asic-toast-error, .asic-copy.is-done .material-symbols-outlined { animation: none; }
     button[aria-busy="true"]::before { animation-duration: 2.4s; }
 }
+
+/* ---------- Panduan interaktif (resources/js/tour.js) ---------- */
+.asic-tour { position: fixed; inset: 0; z-index: 90; overflow: hidden; }
+.asic-tour__spot { position: absolute; left: 0; top: 0; border-radius: 16px; box-shadow: 0 0 0 3px #E9B41A, 0 0 0 200vmax rgb(4 28 18 / .68); pointer-events: none; }
+.asic-tour__card { position: absolute; left: 0; top: 0; width: min(372px, calc(100vw - 24px)); padding: 20px 22px; border-radius: 18px; background: #fff; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .55); }
+@media (prefers-reduced-motion: no-preference) {
+    .asic-tour__card { animation: asic-tour-in .3s ease-out; }
+    .asic-tour.is-ready .asic-tour__spot { transition: transform .32s cubic-bezier(.3, .7, .2, 1), width .32s cubic-bezier(.3, .7, .2, 1), height .32s cubic-bezier(.3, .7, .2, 1); }
+    .asic-tour.is-ready .asic-tour__card { transition: transform .32s cubic-bezier(.3, .7, .2, 1); }
+}
+@keyframes asic-tour-in { from { opacity: 0; } }
+.info-prose--dark, .info-prose--dark a { color: #fff; }
+.info-prose--dark li::marker { color: #E9B41A; }

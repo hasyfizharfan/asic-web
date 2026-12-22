@@ -1,6 +1,6 @@
 {{-- Pemilih abstrak: tampil hanya bila peserta punya lebih dari satu (App\Services\PaperFamily). $papers, $registration, $route --}}
 @if($papers->count() > 1)
-    <nav aria-label="{{ __('asic-papers.choose') }}">
+    <nav data-tour="papers" aria-label="{{ __('asic-papers.choose') }}">
         <h2 class="text-lg font-bold">{{ __('asic-papers.mine') }}</h2>
         <ul class="mt-2 grid gap-2.5 {{ $papers->count() > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2' }}">
             @foreach($papers as $paper)

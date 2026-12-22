@@ -57,7 +57,7 @@ class InfoSearch
             }
         }
         $sections = [
-            'guide_detail' => 'guidelines', 'presentation_oral' => 'guidelines', 'presentation_poster' => 'guidelines', 'accommodation' => 'venue', 'pickup' => 'venue', 'venue_info' => 'venue',
+            'guide_detail' => 'guidelines', 'presentation_oral' => 'guidelines', 'presentation_poster' => 'guidelines', 'accommodation' => 'accommodation', 'pickup' => 'venue', 'venue_info' => 'venue',
             'visa' => 'travel', 'travel' => 'travel', 'sponsorship_intro' => 'sponsorship', 'exhibition_intro' => 'sponsorship',
         ];
         $landing = ['about' => 'about', 'publication' => 'publication', 'facilities' => 'fees', 'committee' => 'committee', 'scope' => 'cfa'];
@@ -70,6 +70,9 @@ class InfoSearch
         }
         foreach ($this->content->faqs($event) as $faq) {
             $add((string) $faq->localized('pertanyaan'), $nav['faq'], route('public.faq').'#faq-'.$faq->id_faq, $faq->localized('jawaban'));
+        }
+        foreach ($this->content->places($event) as $place) {
+            $add($place->nama, $nav['accommodation'], route('public.accommodation'), __('asic-content.place_types.'.$place->jenis).'. '.$place->alamat);
         }
         foreach ($this->content->importantDates($event)->reject(fn ($d) => DateTimeline::isInternal($d)) as $date) {
             $add((string) $date->localized('label'), __('asic-public.important_dates'), route('portal.landing').'#dates', DateRange::format($date->tanggal_mulai, $date->tanggal_selesai));

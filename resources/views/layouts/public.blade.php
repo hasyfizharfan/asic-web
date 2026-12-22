@@ -44,7 +44,7 @@
                         <h4 class="mb-4 text-xs font-bold uppercase tracking-wider text-white">{{ __('asic-public.nav.information') }}</h4>
                         <ul class="space-y-2.5 text-sm">
                             <li><a href="{{ route('portal.landing') }}" class="hover:text-white">{{ __('asic-public.nav.home') }}</a></li>
-                            @foreach(['downloads', 'guidelines', 'faq', 'venue', 'travel', 'archive', 'gallery', 'sponsorship', 'contact'] as $name)
+                            @foreach(['downloads', 'guidelines', 'faq', 'venue', 'accommodation', 'travel', 'archive', 'gallery', 'sponsorship', 'contact'] as $name)
                                 @if(in_array($name, ['downloads', 'archive'], true) || ($publicPages[$name] ?? false))<li><a href="{{ route('public.'.$name) }}" class="hover:text-white">{{ __('asic-info.nav.'.$name) }}</a></li>@endif
                             @endforeach
                         </ul>

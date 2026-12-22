@@ -6,7 +6,7 @@
 @props(['allUrl' => null, 'staff' => false])
 @php($b = trans('asic-notifications.bell'))
 @php($bellJs = ['failed' => $b['failed'], 'just_now' => $b['just_now'], 'unread' => $b['unread']])
-<div class="relative" x-data="{
+<div class="relative" data-tour="bell" x-data="{
     open: false, unread: 0, items: [], loaded: false, loading: false, error: false, busy: false,
     i18n: @js($bellJs),
     icons: {

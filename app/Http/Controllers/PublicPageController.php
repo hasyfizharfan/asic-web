@@ -14,7 +14,7 @@ use Illuminate\View\View;
  */
 class PublicPageController extends Controller
 {
-    public const PAGES = ['venue', 'guidelines', 'faq', 'contact', 'sponsorship', 'travel', 'gallery', 'terms', 'privacy', 'ethics'];
+    public const PAGES = ['venue', 'accommodation', 'guidelines', 'faq', 'contact', 'sponsorship', 'travel', 'gallery', 'terms', 'privacy', 'ethics'];
 
     public function __construct(private readonly PublicContent $content) {}
 
@@ -24,7 +24,8 @@ class PublicPageController extends Controller
         $event = $this->content->activeEvent();
 
         $data = match ($page) {
-            'venue' => ['blocks' => $this->content->blocks($event, ['accommodation', 'pickup'])->groupBy('section'), 'address' => $this->content->blocks($event, ['venue_info'])->first()],
+            'accommodation' => ['blocks' => $this->content->blocks($event, ['accommodation']), 'places' => $this->content->places($event)->groupBy('jenis')],
+            'venue' => ['blocks' => $this->content->blocks($event, ['pickup']), 'address' => $this->content->blocks($event, ['venue_info'])->first()],
             'guidelines' => [
                 'blocks' => $this->content->blocks($event, ['presentation_oral', 'presentation_poster', 'guide_detail'])->groupBy('section'),
                 'slidesDue' => $this->content->nextDate($event, 'Batas kirim PPT'),

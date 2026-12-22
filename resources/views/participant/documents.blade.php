@@ -23,7 +23,7 @@
     <p x-show="loading" role="status" class="rounded-xl bg-surface-container-low p-4 text-sm">{{ $t['loading'] }}</p>
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <div x-show="!loading && !loadError && documents.length === 0" class="rounded-2xl border border-surface-container-highest p-10 text-center text-sm text-on-surface-variant">{{ $t['empty'] }}</div>
-    <div class="space-y-3">
+    <div data-tour="docs" class="space-y-3">
         <template x-for="document in documents" :key="document.id_document">
             <article class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
                 <div><h2 class="font-bold" x-text="types[document.jenis_dokumen] || document.jenis_dokumen"></h2><p x-show="document.paper" x-text="document.paper" class="mt-0.5 max-w-xl text-[16px]"></p><p class="mt-1 text-xs text-on-surface-variant"><span>{{ $t['number'] }}</span> <span x-text="document.nomor_dokumen || '—'"></span> · <span>{{ $t['issued'] }}</span> <span x-text="asicDate(document.tanggal_terbit)"></span> · <span>{{ $t['registration'] }}</span> <span x-text="document.id_registration"></span></p></div>

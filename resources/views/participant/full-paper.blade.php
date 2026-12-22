@@ -34,7 +34,7 @@
                     <a href="{{ route('api.participant-files.download', $file->id_file) }}" class="inline-flex h-10 items-center gap-1.5 rounded-xl border border-primary px-4 font-bold text-primary hover:bg-white"><span class="material-symbols-outlined text-[19px]" aria-hidden="true">download</span>{{ $t['download'] }}</a>
                 </div>
             @endif
-            <form @submit.prevent="upload($event)" class="mt-5">
+            <form data-tour="ppt" @submit.prevent="upload($event)" class="mt-5">
                 <input type="hidden" name="jenis_file" value="Presentasi">
                 <label class="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-[#9aaa9e] px-5 py-8 text-center hover:border-primary focus-within:border-primary">
                     <span class="material-symbols-outlined text-[34px] text-primary" aria-hidden="true">co_present</span>
@@ -49,7 +49,7 @@
         </section>
     @endif
     @if($publication)
-        <section class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E9B41A] bg-[#FEF6D8] p-6 text-[#4d3b00]">
+        <section data-tour="paper-link" class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E9B41A] bg-[#FEF6D8] p-6 text-[#4d3b00]">
             <div class="max-w-xl"><h2 class="text-xl font-bold">{{ str_replace(':publication', __('asic-participant.portal.reg.publications.'.$publication), $t['paper_title']) }}</h2><p class="mt-1 text-[16px]">{{ $window ? str_replace(':date', $window, $t['paper_when']) : '' }} {{ $link ? $t['paper_open'] : $t['paper_soon'] }}</p></div>
             @if($link)<a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#06291A] px-6 font-bold text-white hover:bg-primary">{{ $t['paper_button'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">open_in_new</span></a>@endif
         </section>

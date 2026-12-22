@@ -60,7 +60,7 @@
     </header>
     @include('participant._papers', ['route' => 'portal.participant.payment.checkout'])
     @if($payFirst)
-        <section class="rounded-2xl border border-[#E9B41A] bg-[#FEF6D8] p-6 text-[#4d3b00]">
+        <section data-tour="pay-first" class="rounded-2xl border border-[#E9B41A] bg-[#FEF6D8] p-6 text-[#4d3b00]">
             <h2 class="text-xl font-bold">{{ __('asic-papers.pay_first_title') }}</h2>
             <p class="mt-1 text-[16px]">{{ __('asic-papers.pay_first_body', ['id' => $payFirst->id_registration]) }}</p>
             <a href="{{ route('portal.participant.payment.checkout', ['id_registration' => $payFirst->id_registration]) }}" class="mt-4 inline-flex h-12 items-center gap-2 rounded-xl bg-[#06291A] px-6 font-bold text-white hover:bg-primary">{{ __('asic-papers.pay_first_cta') }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
@@ -73,7 +73,7 @@
 
     <template x-if="invoice">
         <section class="space-y-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
-            <div class="flex flex-wrap items-start justify-between gap-4">
+            <div data-tour="pay-total" class="flex flex-wrap items-start justify-between gap-4">
                 <div><p class="text-[16px] text-on-surface-variant" x-text="['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran) ? i18n.amount : 'Total'"></p><p class="text-[40px] font-bold leading-none tabular-nums text-primary" x-text="isFree ? i18n.free : formatAmount(invoice.total_tagihan)"></p></div>
                 <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Terverifikasi': 'bg-[#15803D] text-white', 'Menunggu Verifikasi': 'bg-[#E8F0FE] text-[#1a4fa0]', 'Menunggu Pembayaran': 'bg-[#FEF6D8] text-[#7a5d00]' }[invoice.status_pembayaran] || 'bg-error-container text-on-error-container'" x-text="asicStatus(invoice.status_pembayaran)"></span>
             </div>
@@ -87,7 +87,7 @@
                 <p x-show="rejection" class="mt-1 text-[17px]"><b>{{ __('asic-participant.portal.ask.reason') }}:</b> <span x-text="rejection"></span></p>
                 <x-ui.ask topic="payment_rejected" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" class="mt-4" />
             </div>
-            <div x-show="!payFirst && !isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
+            <div data-tour="pay-method" x-show="!payFirst && !isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
                 <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
                 <p x-show="!hasBank && !paymentInfo.paypal_account && !invoice.payment_qr_info" x-text="i18n.contact_treasurer"></p>
@@ -121,7 +121,7 @@
             <p x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container">{{ $t['expired'] }}</p>
             <div x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)"><x-ui.ask topic="payment_expired" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
             <template x-if="!payFirst && !cancelled && (invoice.status_pembayaran === 'Menunggu Pembayaran' || invoice.status_pembayaran === 'Ditolak')">
-                <form class="space-y-4 border-t border-surface-container-highest pt-5" @submit.prevent="uploadProof($event)">
+                <form data-tour="pay-proof" class="space-y-4 border-t border-surface-container-highest pt-5" @submit.prevent="uploadProof($event)">
                     <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">2</span>{{ $t['upload_title'] }}</h2>
                     <p class="font-bold">{{ $t['amount_note'] }}</p>
                     <x-ui.spam-note />

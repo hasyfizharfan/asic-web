@@ -11,6 +11,7 @@ use App\Models\EventSponsor;
 use App\Models\Faq;
 use App\Models\ImportantDate;
 use App\Models\LegalDocument;
+use App\Models\NearbyPlace;
 use App\Models\SponsorshipPackage;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Schema;
@@ -69,6 +70,13 @@ class PublicContent
         return ContactPerson::query()->where('status', 'Dipublikasikan')
             ->where(fn ($q) => $q->whereNull('id_event')->when($event, fn ($w) => $w->orWhere('id_event', $event->id_event)))
             ->orderBy('urutan')->orderBy('id_contact')->get();
+    }
+
+    /** Penginapan dan penukaran uang di sekitar lokasi acara. @return Collection<int, NearbyPlace> */
+    public function places(?Event $event): Collection
+    {
+        return $event && Schema::hasTable('nearby_place') ? NearbyPlace::query()->where('id_event', $event->id_event)->where('status', 'Dipublikasikan')
+            ->orderBy('urutan')->orderBy('id_place')->get() : new Collection;
     }
 
     /** KF-32: kanal komunikasi aktif berakses Publik. Grup khusus peserta tidak pernah lewat sini. */
@@ -132,7 +140,7 @@ class PublicContent
         $pages += ['downloads' => true, 'archive' => true];
 
         return array_filter(array_map(fn (array $keys) => array_values(array_filter($keys, fn ($key) => ($pages[$key] ?? false) || $key === $active)), [
-            'participants' => ['downloads', 'guidelines', 'faq', 'venue', 'travel'],
+            'participants' => ['downloads', 'guidelines', 'faq', 'venue', 'accommodation', 'travel'],
             'conference' => ['archive', 'gallery', 'sponsorship', 'contact'],
             'legal' => ['terms', 'privacy', 'ethics'],
         ]));
@@ -153,7 +161,8 @@ class PublicContent
         $has = fn (array $s) => count(array_intersect($s, $sections)) > 0;
 
         return [
-            'venue' => $has(['accommodation', 'pickup']) || (bool) $event?->lokasi,
+            'venue' => $has(['pickup']) || (bool) $event?->lokasi,
+            'accommodation' => $has(['accommodation']) || $this->places($event)->isNotEmpty(),
             'guidelines' => $has(['presentation_oral', 'presentation_poster', 'guide_detail']),
             'faq' => $this->faqs($event)->isNotEmpty(),
             'contact' => $this->contacts($event)->isNotEmpty() || $this->channels($event)->isNotEmpty(),

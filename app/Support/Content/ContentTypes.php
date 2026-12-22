@@ -6,6 +6,7 @@ use App\Models\ContactPerson;
 use App\Models\EventContent;
 use App\Models\Faq;
 use App\Models\ImportantDate;
+use App\Models\NearbyPlace;
 use App\Models\SponsorshipPackage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,7 @@ final class ContentTypes
             'important-dates' => ['model' => ImportantDate::class, 'key' => 'id_date', 'event_required' => true, 'order' => ['tanggal_mulai', 'urutan', 'id_date']],
             'faqs' => ['model' => Faq::class, 'key' => 'id_faq', 'event_required' => false, 'order' => ['urutan', 'id_faq']],
             'contacts' => ['model' => ContactPerson::class, 'key' => 'id_contact', 'event_required' => false, 'order' => ['urutan', 'id_contact']],
+            'nearby-places' => ['model' => NearbyPlace::class, 'key' => 'id_place', 'event_required' => true, 'order' => ['urutan', 'id_place']],
             'sponsorship-packages' => ['model' => SponsorshipPackage::class, 'key' => 'id_package', 'event_required' => true, 'order' => ['urutan', 'id_package']],
         ];
     }
@@ -75,6 +77,15 @@ final class ContentTypes
                 'email' => [...$p, 'nullable', 'email', 'max:150'],
                 'telepon' => [...$p, 'nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]+$/'],
                 'whatsapp' => [...$p, 'nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]+$/'],
+            ],
+            'nearby-places' => [
+                'jenis' => [...$req, Rule::in(NearbyPlace::TYPES)],
+                'nama' => [...$req, 'string', 'max:150'],
+                'alamat' => $text(255),
+                'telepon' => [...$p, 'nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s]+$/'],
+                'tautan' => [...$p, 'nullable', 'string', 'max:500', 'regex:/^https:\/\/[^\s<>"]+$/i'],
+                'jarak_km' => [...$p, 'nullable', 'numeric', 'min:0', 'max:999'],
+                'catatan_id' => $text(300), 'catatan_en' => $text(300), 'harga_khusus_id' => $text(300), 'harga_khusus_en' => $text(300),
             ],
             'sponsorship-packages' => [
                 'nama' => [...$req, 'string', 'max:150'],

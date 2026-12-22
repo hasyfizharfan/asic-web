@@ -48,7 +48,7 @@
     <p x-show="loadError" x-text="loadError" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container"></p>
     <section x-show="registration" class="space-y-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-5">
         <template x-if="abstractSubmission">
-            <div class="space-y-4">
+            <div data-tour="abs-status" class="space-y-4">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <p class="min-w-0 flex-1 text-[22px] font-bold leading-snug" x-text="abstractSubmission.judul_abstrak"></p>
                     <span class="rounded-2xl px-4 py-1.5 text-[16px] font-bold" :class="{ 'Diterima': 'bg-[#15803D] text-white', 'Ditolak': 'bg-error-container text-on-error-container' }[abstractSubmission.status_abstrak] || (abstractSubmission.status_abstrak === 'Revisi' ? 'bg-[#FEF6D8] text-[#7a5d00]' : 'bg-[#E8F0FE] text-[#1a4fa0]')" x-text="asicStatus(abstractSubmission.status_abstrak)"></span>
@@ -74,7 +74,7 @@
         </template>
         <div x-show="!abstractSubmission && !adding" class="rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]">{{ __('asic-participant.flow.abstract_payment_note') }}</div>
         <p x-show="!abstractSubmission || editing"><a href="{{ route('public.downloads') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-bold text-primary underline underline-offset-4"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>{{ __('asic-documents.public.title') }}</a></p>
-        <form x-show="!abstractSubmission || editing" x-ref="absForm" class="space-y-4" @submit.prevent="submit($event)">
+        <form data-tour="abs-form" x-show="!abstractSubmission || editing" x-ref="absForm" class="space-y-4" @submit.prevent="submit($event)">
             <h2 x-show="editing" class="font-bold">{{ $t['replace'] }}</h2>
             <label class="block text-sm font-semibold">{{ $t['field_title'] }}
                 <input name="judul_abstrak" required maxlength="255" class="mt-1 block w-full rounded-xl border-surface-container-highest">
@@ -116,7 +116,7 @@
         </form>
     </section>
     @if(! $adding && $paperBlock === null)
-        <section class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+        <section data-tour="paper-add" class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <div class="min-w-0 max-w-md flex-1 basis-72">
                 <h2 class="text-xl font-bold">{{ __('asic-papers.add_title') }}</h2>
                 <p class="mt-1 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_body', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>

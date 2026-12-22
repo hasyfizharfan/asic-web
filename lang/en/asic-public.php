@@ -3,7 +3,7 @@
 return [
     'nav' => [
         'home' => 'Home',
-        'venue' => 'Venue & accommodation',
+        'venue' => 'Venue', 'accommodation' => 'Accommodation',
         'guidelines' => 'Presentation guidelines',
         'faq' => 'FAQ',
         'contact' => 'Contact',

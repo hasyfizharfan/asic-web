@@ -27,6 +27,14 @@ class ContentItemRequest extends FormRequest
         return $this->isMethod('patch');
     }
 
+    /** Jarak boleh ditulis dengan koma, mis. 1,5. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('jarak_km'))) {
+            $this->merge(['jarak_km' => str_replace(',', '.', $this->input('jarak_km'))]);
+        }
+    }
+
     public function rules(): array
     {
         return ContentTypes::rules($this->type(), $this->partial());

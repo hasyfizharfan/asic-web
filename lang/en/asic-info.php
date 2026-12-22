@@ -6,7 +6,7 @@ return [
     'nav_label' => 'Information',
     'groups' => ['participants' => 'For participants', 'conference' => 'About ASIC', 'legal' => 'Policies'],
     'nav' => [
-        'downloads' => 'Downloads', 'guidelines' => 'Presentation guidelines', 'faq' => 'Questions and answers', 'venue' => 'Venue and accommodation', 'travel' => 'Visa and travel',
+        'downloads' => 'Downloads', 'guidelines' => 'Presentation guidelines', 'faq' => 'Questions and answers', 'venue' => 'Venue', 'accommodation' => 'Accommodation', 'travel' => 'Visa and travel',
         'archive' => 'Past conferences', 'gallery' => 'Gallery', 'sponsorship' => 'Sponsorship and exhibition', 'contact' => 'Contact',
         'terms' => 'Terms and conditions', 'privacy' => 'Privacy policy', 'ethics' => 'Publication ethics',
     ],
@@ -14,7 +14,8 @@ return [
         'downloads' => ['Downloads', 'Templates and guidelines for abstracts, presentations and full papers.'],
         'guidelines' => ['Presentation guidelines', 'What to prepare for oral (onsite or online) and poster (onsite) presentations.'],
         'faq' => ['Questions and answers', 'Short answers about registration, abstracts, payment, presentations and publication.'],
-        'venue' => ['Venue and accommodation', 'Where the conference takes place, how to get there and where to stay.'],
+        'venue' => ['Venue', 'Where the conference takes place, the rooms and how to get there.'],
+        'accommodation' => ['Accommodation', 'The conference hotel, other hotels nearby and places to exchange money.'],
         'travel' => ['Visa and travel', 'What to prepare if you are coming from outside Indonesia or Padang.'],
         'archive' => ['Past conferences', 'Themes, speakers, publications and photos of ASIC since 2018.'],
         'gallery' => ['Gallery', 'ASIC in pictures, edition by edition.'],
@@ -50,7 +51,13 @@ return [
     'venue' => [
         'place' => 'Venue', 'date' => 'Date', 'format' => 'Format', 'hybrid' => 'Hybrid: in person or on Zoom', 'map' => 'Venue map', 'open_map' => 'Open in Google Maps',
         'rooms' => 'Rooms', 'room_list' => [['Ballroom', 'Opening, plenary sessions and closing'], ['Rooms A–F', 'Onsite parallel sessions'], ['Zoom', 'Online parallel session']],
-        'visit' => 'Hotel website',
+        'stay' => 'Find a place to stay', 'stay_lead' => 'The conference hotel, other hotels nearby and places to exchange money.',
+    ],
+    'accommodation' => [
+        'card' => 'Hotels near the venue and currency exchange.', 'at_venue' => 'The conference hotel', 'map' => 'View map', 'route' => 'Directions', 'website' => 'Website', 'offer' => 'Special rate for participants:',
+        'backup_title' => 'Other hotels nearby', 'backup_lead' => 'Options if the conference hotel is full or you are looking for a different price. Book directly with the hotel, as rates and availability change.',
+        'exchange_title' => 'Currency exchange', 'exchange_lead' => 'Call first to check opening hours and rates, and bring your passport. Use a money changer licensed by Bank Indonesia.',
+        'distance' => 'About :km km from the venue', 'distance_note' => 'Distances are measured in a straight line. Use Directions for the actual distance and travel time.',
     ],
     'link' => 'Visit website',
     'archive' => [
