@@ -39,7 +39,7 @@
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[24px] text-[#E9B41A]" aria-hidden="true">calendar_month</span>{{ $heroDates }}</li>
             <li class="flex items-center gap-3"><span class="material-symbols-outlined text-[24px] text-[#E9B41A]" aria-hidden="true">location_on</span>Padang, Indonesia</li>
         </ul>
-        <a href="{{ route('auth.participant.register') }}" data-expand class="asic-after mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-[#E9B41A] px-7 py-3.5 text-[16px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+        <a href="{{ route('auth.participant.register') }}" data-expand class="asic-after mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-[#E9B41A] px-7 py-3.5 text-[16px] font-bold text-[#041C12] transition-colors hover:bg-white">{{ __('asic-landing.btn_register') }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
     </div>
 
     @if($asic['countdown_target'])

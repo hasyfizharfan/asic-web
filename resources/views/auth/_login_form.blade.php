@@ -16,7 +16,7 @@
             <a href="{{ route('password.request', ['portal' => request()->route()?->defaults['portal'] ?? 'participant']) }}" class="font-semibold text-primary hover:underline">{{ __('asic-auth.forgot_password') }}</a>
         </div>
         <button type="submit" class="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-bold text-white transition hover:bg-[#0F6238] active:scale-[.98] disabled:opacity-60">
-            {{ __('asic-auth.sign_in_btn') }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span>
+            {{ __('asic-auth.sign_in_btn') }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span>
         </button>
     </form>
 </div>

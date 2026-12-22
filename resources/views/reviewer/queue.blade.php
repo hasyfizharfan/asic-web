@@ -50,7 +50,7 @@
                 <li><a :href="'{{ url('/reviewer/abstracts') }}/' + item.id" class="flex flex-wrap items-center gap-x-5 gap-y-2 px-5 py-3.5 hover:bg-surface-container-low">
                     <span class="min-w-0 flex-1 basis-72"><b class="block text-[17px] leading-snug" x-text="item.title"></b><span class="text-[15px] text-on-surface-variant" x-text="[(@js($scopes))[item.area] || item.area, item.type].filter(Boolean).join(' · ')"></span></span>
                     <span class="rounded-xl px-3 py-1 text-[14px] font-bold" :class="{ 'Diterima': 'bg-[#15803D] text-white', 'Ditolak': 'bg-error-container text-on-error-container', 'Revisi': 'bg-[#FEF6D8] text-[#7a5d00]' }[item.status] || 'bg-[#E8F0FE] text-[#1a4fa0]'" x-text="asicStatus(item.status)"></span>
-                    <span class="inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-[15px] font-bold" :class="item.open ? 'bg-[#E9B41A] text-[#06291A]' : 'border border-surface-container-highest'"><span x-text="item.open ? i18n.open : i18n.view"></span><span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span></span>
+                    <span class="inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-[15px] font-bold" :class="item.open ? 'bg-[#E9B41A] text-[#06291A]' : 'border border-surface-container-highest'"><span x-text="item.open ? i18n.open : i18n.view"></span><span class="material-symbols-outlined asic-arrow text-[18px]" aria-hidden="true">arrow_forward</span></span>
                 </a></li>
             </template>
         </ul>

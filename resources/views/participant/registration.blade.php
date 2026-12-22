@@ -190,7 +190,7 @@
             <div class="flex gap-3">
                 <a href="{{ route('portal.participant.dashboard') }}" class="inline-flex min-h-11 items-center rounded-2xl border border-surface-container-highest px-5 text-sm font-semibold hover:border-primary">{{ $t['cancel'] }}</a>
                 <button type="submit" :disabled="submitting || !selectedFee" class="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-primary px-6 text-sm font-bold text-white hover:bg-primary-container">
-                    <span x-text="submitting ? i18n.submitting : i18n.submit"></span><span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                    <span x-text="submitting ? i18n.submitting : i18n.submit"></span><span class="material-symbols-outlined asic-arrow text-[18px]">arrow_forward</span>
                 </button>
             </div>
         </section>

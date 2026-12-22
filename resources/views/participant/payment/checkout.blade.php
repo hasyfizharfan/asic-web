@@ -50,6 +50,7 @@
     get idrEquivalent() { return this.isUsd && this.rate ? Math.ceil(Number(this.invoice.total_tagihan) * this.rate) : 0; },
     get paypalAmount() { const t = Number(this.invoice?.total_tagihan || 0); return this.paypalFee > 0 && this.paypalFee < 50 ? Math.ceil(t / (1 - this.paypalFee / 100) * 100) / 100 : t; },
     get methodOptions() { return Object.fromEntries(Object.entries(this.methods).filter(([key]) => key !== 'paypal' || this.isUsd)); },
+    get rejection() { const proofs = [...(this.invoice?.payment_proofs || [])].sort((a, b) => b.id_payment_proof - a.id_payment_proof); return this.invoice?.status_pembayaran === 'Ditolak' ? (proofs[0]?.verification?.alasan_penolakan || '') : ''; },
     get cancelled() { return this.registration?.registration_status === 'Dibatalkan'; },
     methods: @js(collect(\App\Models\PaymentProof::METHODS)->reject(fn ($m) => $m === 'paypal' && blank(\App\Support\PaymentSettings::current()['paypal_account']))->mapWithKeys(fn ($m) => [$m => __('asic-common.payment_methods.'.$m)])),
     formatAmount(value) { return window.asicMoney(value, this.invoice?.mata_uang); }
@@ -72,24 +73,30 @@
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['due'] }}</dt><dd class="text-[19px] font-bold" x-text="asicDate(invoice.tanggal_jatuh_tempo_baru || invoice.tanggal_jatuh_tempo)"></dd></div>
                 <div><dt class="text-[15px] text-on-surface-variant">{{ $t['invoice_no'] }}</dt><dd class="text-[19px] font-bold" x-text="invoice.nomor_invoice"></dd></div>
             </dl>
+            <div x-show="!cancelled && invoice.status_pembayaran === 'Ditolak'" role="alert" class="rounded-xl bg-error-container p-5 text-on-error-container">
+                <p class="text-xl font-bold">{{ __('asic-participant.portal.dashboard.actions.payment_rejected.title') }}</p>
+                <p x-show="rejection" class="mt-1 text-[17px]"><b>{{ __('asic-participant.portal.ask.reason') }}:</b> <span x-text="rejection"></span></p>
+                <x-ui.ask topic="payment_rejected" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" class="mt-4" />
+            </div>
             <div x-show="!isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
                 <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
                 <p x-show="!hasBank && !paymentInfo.paypal_account && !invoice.payment_qr_info" x-text="i18n.contact_treasurer"></p>
+                <div x-show="invoice.status_pembayaran === 'Menunggu Pembayaran'"><x-ui.ask topic="payment_info" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
                 <article x-show="hasBank" class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3">
                     <h3 class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">account_balance</span>{{ __('asic-common.payment_methods.bank') }}<span x-show="paymentInfo.bank_name" x-text="'· ' + paymentInfo.bank_name"></span></h3>
                     <p class="mt-0.5 text-xs text-on-surface-variant">{{ $t['method_bank_desc'] }}</p>
                     <p x-show="idrEquivalent" class="mt-2 rounded-lg bg-[#E2ECE5] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.idr_equivalent.replace(':idr', window.asicMoney(idrEquivalent, 'IDR')).replace(':rate', window.asicMoney(rate, 'IDR'))"></p>
                     <dl class="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                         <template x-for="[key, label] in [['account_name', @js(__('asic-participant.pay_info.account_name'))], ['account_no', @js(__('asic-participant.pay_info.account_no'))], ['swift_code', 'SWIFT'], ['branch', @js(__('asic-participant.pay_info.branch'))]]" :key="key">
-                            <div x-show="paymentInfo[key]"><dt class="text-on-surface-variant" x-text="label"></dt><dd class="break-words text-[19px] font-bold tabular-nums" x-text="paymentInfo[key]"></dd></div>
+                            <div x-show="paymentInfo[key]"><dt class="text-on-surface-variant" x-text="label"></dt><dd class="flex items-center gap-1.5 text-[19px] font-bold tabular-nums"><span class="break-words" x-text="paymentInfo[key]"></span><template x-if="['account_no', 'swift_code'].includes(key)"><button type="button" class="asic-copy" @click="window.asicCopy(paymentInfo[key], $el)" aria-label="{{ __('asic-participant.portal.ask.copy') }}"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button></template></dd></div>
                         </template>
                     </dl>
                 </article>
                 <article x-show="paymentInfo.paypal_account && isUsd" class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3">
                     <h3 class="flex items-center gap-2 font-semibold"><span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">payments</span>PayPal</h3>
                     <p class="mt-0.5 text-xs text-on-surface-variant">{{ $t['method_paypal_desc'] }}</p>
-                    <p class="mt-2 break-all text-[19px] font-bold" x-text="paymentInfo.paypal_account"></p>
+                    <p class="mt-2 flex items-center gap-1.5 text-[19px] font-bold"><span class="break-all" x-text="paymentInfo.paypal_account"></span><button type="button" class="asic-copy" @click="window.asicCopy(paymentInfo.paypal_account, $el)" aria-label="{{ __('asic-participant.portal.ask.copy') }}"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span></button></p>
                     <p x-show="paypalFee" class="mt-2 rounded-lg bg-[#E2ECE5] px-3 py-2 text-xs font-semibold text-primary" x-text="i18n.paypal_amount.replace(':amount', formatAmount(paypalAmount)).replace(':fee', paypalFee)"></p>
                 </article>
                 <article x-show="hasBank" class="rounded-lg border border-surface-container-highest bg-surface-container-lowest p-3">
@@ -101,7 +108,9 @@
                 <p x-show="internationalNote" class="whitespace-pre-line font-semibold" x-text="internationalNote"></p>
             </div>
             <p x-show="cancelled" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container">{{ $t['cancelled'] }}</p>
+            <div x-show="cancelled"><x-ui.ask topic="cancelled" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
             <p x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)" role="alert" class="rounded-xl bg-error-container p-4 text-sm text-on-error-container">{{ $t['expired'] }}</p>
+            <div x-show="!cancelled && ['Kedaluwarsa', 'Kadaluwarsa'].includes(invoice.status_pembayaran)"><x-ui.ask topic="payment_expired" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" /></div>
             <template x-if="!cancelled && (invoice.status_pembayaran === 'Menunggu Pembayaran' || invoice.status_pembayaran === 'Ditolak')">
                 <form class="space-y-4 border-t border-surface-container-highest pt-5" @submit.prevent="uploadProof($event)">
                     <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">2</span>{{ $t['upload_title'] }}</h2>
@@ -122,7 +131,7 @@
                         <textarea name="catatan_peserta" rows="2" class="mt-1 block w-full rounded-xl border-surface-container-highest"></textarea>
                     </label>
                     <p x-show="fieldErrors.catatan_peserta" x-text="fieldErrors.catatan_peserta?.[0]" class="text-sm text-error"></p>
-                    <button type="submit" :disabled="submitting" class="rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" x-text="submitting ? i18n.sending : i18n.send"></button>
+                    <button type="submit" :disabled="submitting" :aria-busy="submitting" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50" x-text="submitting ? i18n.sending : i18n.send"></button>
                 </form>
             </template>
             <p x-show="invoice.status_pembayaran === 'Menunggu Verifikasi'" class="rounded-xl bg-[#E8F0FE] p-5 text-[17px] font-bold text-[#1a4fa0]">{{ $t['waiting'] }}</p>

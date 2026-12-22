@@ -9,7 +9,7 @@
                 <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E2ECE5] text-[#0A4527]"><span class="material-symbols-outlined" aria-hidden="true">{{ $icon }}</span></span>
                 <span class="min-w-0 flex-1"><span class="block text-[18px] font-bold leading-snug text-[#182820] group-hover:text-[#0A4527]">{{ $title }}</span><span class="block text-[16px] leading-snug text-[#4A584F]">{{ $about }}</span></span>
                 <span class="hidden shrink-0 text-[16px] font-bold text-[#0A4527] underline-offset-4 group-hover:underline sm:block">{{ $C['write'] }}</span>
-                <span class="material-symbols-outlined text-[22px] text-[#0A4527]" aria-hidden="true">arrow_forward</span>
+                <span class="material-symbols-outlined asic-arrow text-[22px] text-[#0A4527]" aria-hidden="true">arrow_forward</span>
             </a></li>
         @endforeach
     </ul>

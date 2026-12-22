@@ -728,3 +728,35 @@ input::-ms-reveal { display: none; }
 .asic-roll__slot i { display: block; width: max-content; font-style: inherit; }
 .asic-was { position: relative; text-decoration: none; }
 .asic-was::after { content: ''; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: currentColor; }
+
+/* ---------- Umpan balik kecil (micro-interactions) ---------- */
+/* Tombol terasa ditekan. Papan desain (st-*) dan pilihan jelly punya geraknya sendiri. */
+:is(a.inline-flex, button.inline-flex, button[type="submit"], .icon-btn, .asic-copy) { transition-property: scale, color, background-color, border-color, box-shadow, opacity, transform, translate, filter; transition-duration: .18s; }
+:is(a.inline-flex, button.inline-flex, button[type="submit"], .icon-btn, .asic-copy):active:not(:disabled) { scale: .965; transition-duration: .06s; }
+/* Panah keluar ke kanan lalu masuk lagi dari kiri saat disorot; terdorong saat ditekan. */
+.asic-arrow { transition: translate .18s ease-out; }
+:is(a, button):is(:hover, :focus-visible) .asic-arrow { translate: 4px 0; animation: asic-arrow .5s cubic-bezier(.3, .7, .3, 1); }
+:is(a, button):active .asic-arrow { translate: 10px 0; animation: none; }
+@keyframes asic-arrow { 0% { translate: 0 0; opacity: 1; } 45% { translate: 16px 0; opacity: 0; } 46% { translate: -14px 0; opacity: 0; } 100% { translate: 4px 0; opacity: 1; } }
+/* Sedang mengirim: lingkaran berputar di dalam tombol. */
+button[aria-busy="true"] { cursor: progress; }
+button[aria-busy="true"]::before { content: ''; flex: none; width: 1.1em; height: 1.1em; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: asic-spin .7s linear infinite; }
+@keyframes asic-spin { to { rotate: 360deg; } }
+/* Berkas sudah dipilih. */
+input[type="file"][required]:valid { border-color: #15803D; background: #E9F6EE; }
+/* Pesan singkat: berhasil memantul, gagal bergetar. */
+.asic-toast-success { animation: asic-pop .45s cubic-bezier(.3, 1.6, .5, 1) .1s backwards; }
+.asic-toast-error { animation: asic-shake .4s ease-out .1s; }
+@keyframes asic-pop { from { scale: 0; } }
+/* Salin nomor rekening. */
+.asic-copy { position: relative; display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: #0A4527; cursor: pointer; }
+.asic-copy:hover { background: #E2ECE5; }
+.asic-copy .material-symbols-outlined { font-size: 21px; }
+.asic-copy.is-done { background: #15803D; color: #fff; }
+.asic-copy.is-done .material-symbols-outlined { animation: asic-pop .35s cubic-bezier(.3, 1.6, .5, 1); }
+@media (prefers-reduced-motion: reduce) {
+    :is(a, button) .asic-arrow, :is(a, button):is(:hover, :focus-visible, :active) .asic-arrow { translate: none; animation: none; }
+    :is(a.inline-flex, button.inline-flex, button[type="submit"], .icon-btn, .asic-copy):active:not(:disabled) { scale: none; }
+    .asic-toast-success, .asic-toast-error, .asic-copy.is-done .material-symbols-outlined { animation: none; }
+    button[aria-busy="true"]::before { animation-duration: 2.4s; }
+}

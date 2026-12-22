@@ -639,3 +639,17 @@ if (!window._alpineStarted && window.Alpine) {
 }
 
 registerCropper();
+
+/** Tautan tanya cepat: isi :id dan :invoice yang baru diketahui di browser. */
+window.asicAsk = (url, message, params = {}) => url + (url.startsWith('mailto:') ? '?subject=ASIC%202027&body=' : '?text=')
+    + encodeURIComponent(Object.entries(params).reduce((text, [key, value]) => text.replaceAll(':' + key, value ?? '-'), message));
+
+/** Salin teks; ikon berubah menjadi centang sebentar. */
+window.asicCopy = async (text, button) => {
+    try { await navigator.clipboard.writeText(String(text)); } catch { return; }
+    const icon = button.querySelector('.material-symbols-outlined');
+    icon.textContent = 'check'; button.classList.add('is-done');
+    clearTimeout(button.copyTimer);
+    button.copyTimer = setTimeout(() => { icon.textContent = 'content_copy'; button.classList.remove('is-done'); }, 1600);
+};
+

@@ -3,9 +3,11 @@
 namespace App\Notifications;
 
 use App\Models\CommunicationChannel;
+use App\Models\Invoice;
 use App\Models\IssuedDocument;
 use App\Models\Registration;
 use App\Support\MailGuard;
+use App\Support\QuickContact;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -40,6 +42,12 @@ class StatusChanged extends Notification implements ShouldQueue
      * (berisi lampiran), dan registrasi ulang terjadi saat peserta berada di meja panitia.
      */
     public const NO_MAIL = ['abstract_accepted', 'abstract_rejected', 'reregistered'];
+
+    /** Kabar yang biasanya memancing pertanyaan: email memuat tautan tanya ke panitia terkait. */
+    private const ASK = [
+        'payment_invalid' => 'payment_rejected', 'invoice_expired' => 'payment_expired', 'registration_cancelled' => 'cancelled',
+        'abstract_revision' => 'abstract_revision', 'rejection_issued' => 'abstract_rejected',
+    ];
 
     /** @param array<string, scalar|null> $params */
     public function __construct(
@@ -98,6 +106,10 @@ class StatusChanged extends Notification implements ShouldQueue
             $mail->line(__('asic-notifications.mail.group'))
                 ->line(new HtmlString('<a href="'.e($group->url).'" style="display:inline-block;background:#15803D;color:#ffffff;padding:12px 22px;font-weight:bold;text-decoration:none;">'.e(__('asic-notifications.mail.group_button', ['type' => $group->jenis_kanal])).'</a>'));
         }
+        if (($topic = self::ASK[$this->kind] ?? null) && ($contact = QuickContact::urlFor($topic))) {
+            $message = QuickContact::message($topic, ['name' => $name !== '' ? $name : $notifiable->email, 'id' => $this->idRegistration, 'invoice' => $this->invoiceNumber()]);
+            $mail->line(new HtmlString('<a href="'.e(QuickContact::link($contact, $message)).'">'.e(__('asic-participant.portal.ask.'.QuickContact::roleFor($topic))).'</a>'));
+        }
         if ($this->url) {
             $mail->action(__('asic-notifications.mail.open'), url($this->url));
         }
@@ -117,6 +129,11 @@ class StatusChanged extends Notification implements ShouldQueue
         }
 
         return $mail;
+    }
+
+    private function invoiceNumber(): string
+    {
+        return (string) (Invoice::where('id_registration', $this->idRegistration)->value('nomor_invoice') ?? '');
     }
 
     /** Dokumen resmi yang memicu notifikasi ini (kunci dedupe "document:{id}"). */

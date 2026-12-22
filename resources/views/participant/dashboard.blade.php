@@ -44,6 +44,17 @@
         'date' => $eventDate,
     ];
     $alert = in_array($actionKey, ['selection_failed', 'payment_rejected', 'payment_failed'], true);
+    // Masalah yang biasanya butuh jawaban panitia: tombol tanya langsung di samping tombol utama.
+    $askTopic = match (true) {
+        (bool) ($journey['cancelled'] ?? false) => 'cancelled',
+        $actionKey === 'selection_failed' => 'abstract_rejected',
+        $actionKey === 'revision' => 'abstract_revision',
+        $actionKey === 'loa_invoice' && $reg->isPresenter() => 'invoice_waiting',
+        $actionKey === 'payment_rejected' => 'payment_rejected',
+        $actionKey === 'payment_failed' => 'payment_expired',
+        $actionKey === 'certificate' => 'certificate',
+        default => null,
+    };
     $docs = $documents->where('id_registration', $reg?->id_registration)->keyBy('jenis_dokumen');
     $docButton = fn (string $type) => $docs->has($type) ? ['url' => '/api/documents/'.$docs[$type]->id_document.'/download', 'label' => $t['view_doc'][$type] ?? $type, 'title' => __('asic-documents.types.'.$type).' '.$docs[$type]->nomor_dokumen] : null;
 
@@ -93,7 +104,7 @@
             <div class="relative max-w-xl">
                 <h2 class="text-3xl font-bold leading-tight sm:text-4xl">{{ $t['start_title'] }}</h2>
                 <p class="mt-2 text-[17px] text-white/90">{{ $t['start_body'] }}</p>
-                <a href="{{ route('portal.participant.registration') }}" class="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[16px] font-bold text-[#06291A] hover:bg-white">{{ $t['start_registration'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+                <a href="{{ route('portal.participant.registration') }}" class="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[16px] font-bold text-[#06291A] hover:bg-white">{{ $t['start_registration'] }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
             </div>
         </section>
         <div class="max-w-xl">@include('participant._help')</div>
@@ -110,10 +121,11 @@
                     <h2 class="mt-1.5 text-3xl font-bold leading-tight sm:text-[38px]">{{ __('asic-participant.portal.dashboard.actions.'.$actionKey.'.title', $actionParams) }}</h2>
                     <p class="mt-2 text-[17px] text-white/90">{{ __('asic-participant.portal.dashboard.actions.'.$actionKey.'.body', $actionParams) }}</p>
                     <div class="mt-6 flex flex-wrap gap-2.5">
-                        <a href="{{ route($actionRoute, $q) }}" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[16px] font-bold text-[#06291A] hover:bg-white">{{ $t['actions'][$actionKey]['cta'] }}<span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></a>
+                        <a href="{{ route($actionRoute, $q) }}" class="inline-flex h-12 items-center gap-2 rounded-xl bg-[#E9B41A] px-6 text-[16px] font-bold text-[#06291A] hover:bg-white">{{ $t['actions'][$actionKey]['cta'] }}<span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></a>
                         @foreach(array_filter($heroDocs) as $doc)
                             <button type="button" @click="window.asicPreview(@js($doc['url']), @js($doc['title']))" class="inline-flex h-12 items-center gap-2 rounded-xl border border-white/50 px-5 text-[16px] font-bold hover:bg-white/10"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>{{ $doc['label'] }}</button>
                         @endforeach
+                        @if($askTopic)<x-ui.ask :topic="$askTopic" :params="['id' => $reg->id_registration, 'invoice' => $invoice?->nomor_invoice]" dark />@endif
                     </div>
                 </div>
                 <div class="relative hidden h-36 w-36 shrink-0 md:block" role="img" aria-label="{{ str_replace([':n', ':total'], [$doneCount, $steps->count()], $t['steps_done']) }}">

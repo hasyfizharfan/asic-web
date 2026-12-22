@@ -16,6 +16,7 @@ use App\Models\RegistrationFee;
 use App\Models\RegistrationPeriod;
 use App\Models\Speaker;
 use App\Support\Currency;
+use App\Support\DateTimeline;
 use App\Support\OfficialContent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -62,7 +63,7 @@ class ApplyOfficialContent extends Command
             $event->update(OfficialContent::EVENT);
             $this->replace('speaker', Speaker::class, $done, fn () => array_map(fn ($r) => ['id_event' => $id, 'nama_speaker' => $r[0], 'institusi' => $r[1], 'negara' => $r[2], 'deskripsi' => $r[3]], OfficialContent::SPEAKERS));
             $this->replace('schedule', EventSchedule::class, $done, fn () => array_map(fn ($r) => ['id_event' => $id, 'tanggal' => $r[0], 'waktu_mulai' => $r[1], 'waktu_selesai' => $r[2], 'nama_kegiatan' => $r[3], 'lokasi' => $r[4]], OfficialContent::PROGRAM));
-            $this->replace('date', ImportantDate::class, $done, fn () => array_map(fn ($r, $i) => ['id_event' => $id, 'label_id' => $r[0], 'label_en' => $r[1], 'tanggal_mulai' => $r[2], 'tanggal_selesai' => $r[3], 'status' => 'Dipublikasikan', 'urutan' => $i], OfficialContent::DATES, array_keys(OfficialContent::DATES)));
+            $this->replace('date', ImportantDate::class, $done, fn () => array_map(fn ($r, $i) => ['id_event' => $id, 'label_id' => $r[0], 'label_en' => $r[1], 'tanggal_mulai' => $r[2], 'tanggal_selesai' => $r[3], 'status' => DateTimeline::isExtension((object) ['label_id' => $r[0]]) ? 'Draft' : 'Dipublikasikan', 'urutan' => $i], OfficialContent::DATES, array_keys(OfficialContent::DATES)));
             $this->replace('faq', Faq::class, $done, fn () => array_map(fn ($r, $i) => ['id_event' => $id, 'pertanyaan_id' => $r[0], 'pertanyaan_en' => $r[1], 'jawaban_id' => $r[2], 'jawaban_en' => $r[3], 'kategori' => 'Umum', 'status' => 'Dipublikasikan', 'urutan' => $i], OfficialContent::FAQS, array_keys(OfficialContent::FAQS)));
             $email = config('asic.contact_email') ?: 'asic@agr.unand.ac.id';
             $this->replace('contact', ContactPerson::class, $done, fn () => [

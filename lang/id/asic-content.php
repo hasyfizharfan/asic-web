@@ -57,7 +57,15 @@ return [
         'privacy' => 'Kebijakan privasi',
         'ethics' => 'Etika publikasi',
     ],
+    'extension' => [
+        'shown' => 'Tanggal perpanjangan sudah tampil di website.', 'hidden' => 'Tanggal perpanjangan disembunyikan.', 'none' => 'Belum ada tanggal berawalan "Perpanjangan:".',
+        'period_warning' => 'Perpanjangan tertulis sampai :until, tetapi pendaftaran di Pengaturan tutup :closes. Ubah juga tanggal tutup periodenya.',
+    ],
     'manager' => [
+        'extension' => [
+            'title' => 'Perpanjangan masa abstrak', 'off' => 'Belum tampil di website.', 'live' => 'Sudah tampil di website.',
+            'show' => 'Umumkan perpanjangan', 'hide' => 'Sembunyikan', 'confirm' => 'Tampilkan tanggal perpanjangan di website sekarang?',
+        ],
         'search' => 'Cari data', 'no_match' => 'Tidak ada data yang cocok.', 'make_sponsor' => 'Jadikan sponsor', 'inquiry_help' => 'Permintaan dari halaman Sponsorship. Hubungi pengirimnya lewat email. Setelah disepakati, tekan "Jadikan sponsor" lalu unggah logonya agar tampil di website.',
         'eyebrow' => 'Website ASIC',
         'heading' => 'Konten publik website',
