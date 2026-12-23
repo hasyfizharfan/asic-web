@@ -59,6 +59,7 @@ class StatusNotifier
             'invoice_issued', 'invoice_extended', 'invoice_expired', 'invoice_repriced', 'invoice_full_price', 'registration_cancelled', 'payment_invalid' => 'portal.participant.payment.checkout',
             'abstract_accepted', 'abstract_revision', 'abstract_rejected' => 'portal.participant.abstract',
             'reregistered' => 'portal.participant.attendance',
+            'slides_request', 'slides_reminder' => 'portal.participant.full-paper',
             default => 'portal.participant.documents',
         };
 

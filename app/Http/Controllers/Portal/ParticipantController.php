@@ -14,6 +14,7 @@ use App\Services\PaperFamily;
 use App\Services\PublicContent;
 use App\Support\DateTimeline;
 use App\Support\ParticipantJourney;
+use App\Support\Slides;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -49,6 +50,7 @@ class ParticipantController extends Controller
             'registrations' => $registrations,
             'registration' => $registration,
             'papers' => $papers,
+            'slidesMissing' => Slides::missingFrom($papers),
             'paperBlock' => $registration ? $family->blocker($registration) : 'cancelled',
             'papersLeft' => $registration ? max(0, PaperFamily::MAX_PAPERS - $family->counted($registration)->count()) : 0,
             'documents' => $documents,

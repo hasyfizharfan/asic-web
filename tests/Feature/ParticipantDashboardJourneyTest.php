@@ -29,7 +29,7 @@ class ParticipantDashboardJourneyTest extends TestCase
 
         $result = $journey->evaluate($reg->fresh());
         $this->assertSame('abstract', $result['current']);
-        $this->assertSame(['account', 'abstract', 'selection', 'loa_invoice', 'payment', 'verification', 'reregistration', 'seminar', 'certificate'], array_column($result['steps'], 'key'));
+        $this->assertSame(['account', 'abstract', 'selection', 'loa_invoice', 'payment', 'verification', 'slides', 'reregistration', 'seminar', 'certificate'], array_column($result['steps'], 'key'));
 
         $this->abstractFor($reg);
         $this->assertSame('selection', $journey->evaluate($reg->fresh())['current']);

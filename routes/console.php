@@ -1,7 +1,11 @@
 <?php
 
+use App\Models\Event;
 use App\Models\EventSession;
+use App\Models\Registration;
 use App\Services\OverdueInvoiceProcessor;
+use App\Services\StatusNotifier;
+use App\Support\Slides;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +44,27 @@ Artisan::command('asic:session-qr-refresh', function () {
     $this->info("{$count} QR sesi diperbarui (isi: tautan check-in).");
 })->purpose('Perbarui gambar QR sesi agar berisi tautan check-in');
 
+// Pengingat slide: presenter oral yang belum mengirim, 7 hari lalu 2 hari sebelum batas (masing-masing satu kali per abstrak).
+Artisan::command('slides:remind', function () {
+    $sent = 0;
+    foreach (Event::where('status_event', 'Aktif')->get() as $event) {
+        $due = Slides::due($event);
+        $days = $due ? (int) today()->diffInDays($due->copy()->startOfDay(), false) : -1;
+        if ($days < 0 || $days > 7) {
+            continue;
+        }
+        $registrations = Registration::with(['event', 'invoice', 'abstractSubmission', 'participantFiles'])
+            ->where('id_event', $event->id_event)->where('registration_status', 'Terdaftar')->get();
+        foreach (Slides::missingFrom($registrations) as $registration) {
+            app(StatusNotifier::class)->notify($registration, 'slides_reminder',
+                'slides:'.$registration->id_registration.':'.$due->toDateString().':'.($days <= 2 ? 2 : 7), Slides::params($registration));
+            $sent++;
+        }
+    }
+    $this->info("{$sent} presenter belum mengirim slide.");
+})->purpose('Ingatkan presenter oral yang belum mengirim slide');
+
+Schedule::command('slides:remind')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('registration-periods:close-expired')->hourly();
 Schedule::command('invoices:process-overdue')->hourly()->withoutOverlapping();
 // Email notifikasi (QUEUE_CONNECTION=database): diproses tiap menit, berhenti saat antrean kosong.

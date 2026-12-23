@@ -203,7 +203,7 @@ return [
             'quick_access' => 'Quick access · Participant services', 'quick_access_hint' => 'All participant menus in one place.',
             'portal_badge' => 'Participant Portal', 'conference_date' => 'Conference date',
             'progress' => 'Your progress', 'cancelled' => 'This registration was cancelled. Contact the secretariat if you have questions.',
-            'steps' => ['account' => 'Create account', 'registration' => 'Conference registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
+            'steps' => ['account' => 'Create account', 'registration' => 'Conference registration', 'abstract' => 'Abstract submit', 'selection' => 'Selection', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Payment', 'verification' => 'Verification', 'slides' => 'Send slides', 'reregistration' => 'Re-registration', 'seminar' => 'Seminar', 'certificate' => 'Certificate'],
             'states' => ['done' => 'Completed', 'current' => 'In progress', 'failed' => 'Needs attention', 'upcoming' => 'Upcoming'],
             'phase' => 'Current phase', 'next_action' => 'Next action',
             'actions' => [
@@ -215,6 +215,7 @@ return [
                 'payment_rejected' => ['title' => 'Upload your payment proof again', 'body' => 'The treasurer rejected the previous one.', 'cta' => 'Upload again'],
                 'payment_failed' => ['title' => 'The payment deadline has passed', 'body' => 'Contact the committee for an extension.', 'cta' => 'View invoice'],
                 'verification' => ['title' => 'We are checking your payment', 'body' => 'Your receipt follows once it is verified.', 'cta' => 'View status'],
+                'slides' => ['title' => 'Send your presentation slides', 'body' => 'PPT or PPTX, due :slides_due.', 'cta' => 'Send slides'],
                 'reregistration' => ['title' => 'See you at the conference', 'body' => 'Show your QR when you arrive, :date.', 'cta' => 'Open QR'],
                 'seminar' => ['title' => 'Join the conference', 'body' => 'Scan the QR in every session you attend.', 'cta' => 'Open attendance'],
                 'certificate' => ['title' => 'Your certificate is not ready yet', 'body' => 'Complete your attendance first.', 'cta' => 'Check requirements'],
@@ -241,6 +242,7 @@ return [
             'field_title' => 'Abstract title', 'field_scope' => 'Scope', 'choose_scope' => 'Choose a scope', 'field_method' => 'Presentation method',
             'field_file' => 'Abstract file (Word: DOCX or DOC, max 10 MB)', 'submit' => 'Submit abstract', 'submitting' => 'Submitting…',
         ],
+        'slides' => ['title' => 'Your slides are still missing', 'due' => 'Due :date', 'cta' => 'Send slides'],
         'full_paper' => [
             'title' => 'Presentation', 'listener_note' => 'This page is for presenters. Non-presenters do not need to upload any files.', 'not_accepted_note' => 'You can upload your slides once your abstract is accepted.',
             'choose' => 'Choose a PowerPoint file', 'replace' => 'Replace with a new file', 'format' => 'PPT or PPTX, 25 MB at most', 'upload' => 'Send slides', 'uploading' => 'Sending…', 'upload_failed' => 'The file could not be sent.', 'download' => 'Download',

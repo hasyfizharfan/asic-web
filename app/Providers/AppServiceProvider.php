@@ -9,6 +9,7 @@ use App\Services\PublicContent;
 use App\Support\ParticipantJourney;
 use App\Support\PermissionMatrix;
 use App\Support\PortalNav;
+use App\Support\Slides;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -69,7 +70,8 @@ class AppServiceProvider extends ServiceProvider
                 ->reject(fn (array $item) => $roleKey === 'participant' && ! $hasPresenter && in_array($item['route'] ?? '', ['portal.participant.full-paper', 'portal.participant.abstract'], true))
                 ->map(fn (array $item) => [...$item, 'label' => __($item['label'])])->values()->all();
             $done = $roleKey === 'participant' ? ParticipantJourney::doneMenus($user?->participant) : [];
-            $nav = array_map(fn (array $item) => [...$item, 'done' => in_array($item['route'] ?? '', $done, true)], $nav);
+            $slidesDue = $hasPresenter && Slides::missingFrom(Registration::with(['abstractSubmission', 'invoice', 'participantFiles', 'event'])->where('id_participant', $user->participant->id_participant)->where('registration_status', 'Terdaftar')->get())->isNotEmpty();
+            $nav = array_map(fn (array $item) => [...$item, 'done' => in_array($item['route'] ?? '', $done, true), 'badge' => $slidesDue && ($item['route'] ?? '') === 'portal.participant.full-paper' ? __('asic-nav.todo') : null], $nav);
             $view->with(['participantNav' => $nav, 'nav' => $nav]);
         });
         View::composer('reviewer.*', function ($view): void {

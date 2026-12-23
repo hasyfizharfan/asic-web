@@ -9,6 +9,7 @@ return [
 
     'groups' => ['register' => 'Registration', 'event' => 'Conference', 'account' => 'Account & files', 'participants' => 'Participants', 'website' => 'Website', 'fees' => 'Fees', 'payments' => 'Payments', 'review' => 'Review', 'access' => 'Access', 'documents' => 'Official documents'],
     'done' => 'Done',
+    'todo' => 'To do',
     'dashboard' => 'Dashboard',
     'my_abstract' => 'My Abstract',
     'payment' => 'Payment',

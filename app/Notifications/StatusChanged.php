@@ -8,6 +8,7 @@ use App\Models\IssuedDocument;
 use App\Models\Registration;
 use App\Support\MailGuard;
 use App\Support\QuickContact;
+use App\Support\Slides;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -35,13 +36,15 @@ class StatusChanged extends Notification implements ShouldQueue
         'payment_valid', 'payment_invalid',
         'abstract_accepted', 'abstract_revision', 'abstract_rejected',
         'reregistered',
+        'slides_request', 'slides_reminder',
     ];
 
     /**
      * Tidak dikirim ke email: keputusan abstrak sudah diwakili email LoA/surat penolakan
-     * (berisi lampiran), dan registrasi ulang terjadi saat peserta berada di meja panitia.
+     * (berisi lampiran), registrasi ulang terjadi saat peserta berada di meja panitia, dan
+     * permintaan slide sudah disebut di email pembayaran terverifikasi.
      */
-    public const NO_MAIL = ['abstract_accepted', 'abstract_rejected', 'reregistered'];
+    public const NO_MAIL = ['abstract_accepted', 'abstract_rejected', 'reregistered', 'slides_request'];
 
     /** Kabar yang biasanya memancing pertanyaan: email memuat tautan tanya ke panitia terkait. */
     private const ASK = [
@@ -105,6 +108,10 @@ class StatusChanged extends Notification implements ShouldQueue
         if (in_array($this->kind, ['payment_valid', 'loa_issued'], true) && ($group = CommunicationChannel::groupFor(Registration::find($this->idRegistration)))) {
             $mail->line(__('asic-notifications.mail.group'))
                 ->line(new HtmlString('<a href="'.e($group->url).'" style="display:inline-block;background:#15803D;color:#ffffff;padding:12px 22px;font-weight:bold;text-decoration:none;">'.e(__('asic-notifications.mail.group_button', ['type' => $group->jenis_kanal])).'</a>'));
+        }
+        if ($this->kind === 'payment_valid' && ($registration = Registration::find($this->idRegistration)) && Slides::missing($registration)) {
+            $mail->line(__('asic-notifications.mail.slides', ['due' => Slides::params($registration)['due']]))
+                ->line(new HtmlString('<a href="'.e(route('portal.participant.full-paper', ['id_registration' => $this->idRegistration])).'">'.e(__('asic-notifications.mail.slides_link')).'</a>'));
         }
         if (($topic = self::ASK[$this->kind] ?? null) && ($contact = QuickContact::urlFor($topic))) {
             $message = QuickContact::message($topic, ['name' => $name !== '' ? $name : $notifiable->email, 'id' => $this->idRegistration, 'invoice' => $this->invoiceNumber()]);

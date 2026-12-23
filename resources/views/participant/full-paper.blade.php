@@ -27,6 +27,7 @@
             }
         }">
             <h2 class="text-xl font-bold">{{ $reg->abstractSubmission->judul_abstrak }}</h2>
+            @if($files->isEmpty() && \App\Support\Slides::applies($reg) && ($due = \App\Support\Slides::due($reg->event)))<p class="mt-1 text-[17px] font-bold text-[#7a5d00]">{{ __('asic-participant.portal.slides.due', ['date' => \App\Support\DateRange::short($due)]) }}</p>@endif
             @if($files->isNotEmpty())
                 @php $file = $files->first(); @endphp
                 <div class="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#E9F6EE] p-4">
