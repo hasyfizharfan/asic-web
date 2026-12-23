@@ -6,7 +6,9 @@ use App\Models\Role;
 use App\Notifications\WelcomeParticipant;
 use App\Support\MailGuard;
 use App\Support\StatusLabel;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Middleware\TrustHosts;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
@@ -135,6 +137,16 @@ class SecurityAuditFixesTest extends TestCase
             'id_role' => Role::where('nama_role', Role::ROLE_ADMIN)->value('id_role'),
             'file_ttd' => UploadedFile::fake()->createWithContent('t.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'),
         ])->assertUnprocessable()->assertJsonValidationErrors('file_ttd');
+    }
+
+    public function test_only_the_configured_host_is_trusted(): void
+    {
+        $this->assertTrue($this->app->make(Kernel::class)->hasMiddleware(TrustHosts::class));
+        config(['app.url' => 'https://asic.contoh.id']);
+        $pattern = '{'.array_values(array_filter($this->app->make(TrustHosts::class)->hosts()))[0].'}i';
+        $this->assertMatchesRegularExpression($pattern, 'asic.contoh.id');
+        $this->assertDoesNotMatchRegularExpression($pattern, 'jahat.test');
+        $this->assertDoesNotMatchRegularExpression($pattern, 'asic.contoh.id.jahat.test');
     }
 
     public function test_pages_send_a_content_security_policy(): void

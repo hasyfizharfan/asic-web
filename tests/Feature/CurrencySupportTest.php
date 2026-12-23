@@ -89,6 +89,39 @@ class CurrencySupportTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors('add_ons.0.id_add_on');
     }
 
+    /** Audit 23 Des 2026: ganti negara sebelum abstrak diterima dulu mengubah USD 25 menjadi Rp 25. */
+    public function test_add_on_is_priced_in_the_invoice_currency_after_the_country_changes(): void
+    {
+        $this->fee(['amount' => 1500000, 'discount' => 0]);
+        $this->fee(['amount' => 100, 'discount' => 0, 'mata_uang' => 'USD']);
+        $addOn = $this->addOn(350000);
+        $addOn->update(['harga_usd' => 25]);
+        $invoiceAfterMoving = function (string $suffix, string $from, string $to) use ($addOn): ?Invoice {
+            $user = $this->user(Role::ROLE_PESERTA, $suffix);
+            $participant = Participant::create(['id_user' => $user->id_user, 'first_name' => 'Aiko', 'last_name' => 'Tanaka', 'country' => $from]);
+            $id = $this->as(Role::ROLE_PESERTA, $suffix)->postJson('/api/registrations', [
+                'id_event' => $this->event->id_event, 'id_period' => $this->period->id_period, 'registration_type' => 'Regular',
+                'attendance_mode' => 'Luring', 'participation_type' => 'Oral Presenter', 'publication_option' => 'Prosiding',
+                'add_ons' => [['id_add_on' => $addOn->id_add_on, 'jumlah' => 2]],
+            ])->assertCreated()->json('data.id_registration');
+            $participant->update(['country' => $to]);
+            $registration = Registration::findOrFail($id);
+            $this->abstractFor($registration, ['status_abstrak' => 'Diterima']);
+            app(InvoiceIssuer::class)->issueFor($registration);
+
+            return Invoice::with('invoiceDetails')->where('id_registration', $id)->first();
+        };
+
+        $idr = $invoiceAfterMoving('.a', 'Japan', 'Indonesia');
+        $this->assertSame(['IDR', '2200000.00'], [$idr->mata_uang, (string) $idr->total_tagihan]);
+        $usd = $invoiceAfterMoving('.b', 'Indonesia', 'Japan');
+        $this->assertSame(['USD', '150.00'], [$usd->mata_uang, (string) $usd->total_tagihan]);
+
+        // Tarif mata uang tujuan tidak ada: invoice ditahan, bukan terbit dengan angka yang salah.
+        $addOn->update(['harga_usd' => null]);
+        $this->assertNull($invoiceAfterMoving('.c', 'Indonesia', 'Japan'));
+    }
+
     public function test_money_format_and_words_follow_currency(): void
     {
         $this->assertSame('1,500,000', Currency::plain(1500000, 'IDR'));

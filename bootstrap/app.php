@@ -21,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withCommands([MigrateAbstractFilesToPrivateDisk::class])
     ->withMiddleware(function (Middleware $middleware): void {
+        // Tautan di email (reset sandi, verifikasi) memakai alamat permintaan: hanya terima alamat sesuai APP_URL.
+        $middleware->trustHosts();
         $middleware->statefulApi();
         // Bahasa persisten dari sesi (KF-31). Untuk api, sesi tersedia lewat statefulApi (Sanctum).
         // AuthenticateSession: ganti kata sandi mengeluarkan akun dari perangkat lain. Versi Sanctum, karena portal memakai auth:sanctum.

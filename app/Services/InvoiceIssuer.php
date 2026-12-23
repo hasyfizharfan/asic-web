@@ -10,6 +10,7 @@ use App\Models\RegistrationPeriod;
 use App\Support\Currency;
 use App\Support\FeeLabel;
 use App\Support\PaymentSettings;
+use DomainException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -61,7 +62,10 @@ class InvoiceIssuer
                 return $this->skipped("Tarif {$currency} tanpa publikasi belum diisi, sehingga potongan 50% abstrak tambahan tidak bisa dihitung.");
             }
 
-            // Add-on (mis. Field Trip) kini punya tarif IDR dan USD; subtotal sudah dihitung dalam mata uang peserta saat registrasi.
+            if (! $extra && ($missing = $this->unpricedAddOn($reg, $currency)) !== null) {
+                return $this->skipped("Tarif {$currency} untuk layanan tambahan \"{$missing}\" belum diisi.");
+            }
+
             $items = $this->lineItems($reg, $fee, $extra);
             $total = max(0.0, round(array_sum(array_column($items, 'subtotal')), 2));
 
@@ -130,14 +134,27 @@ class InvoiceIssuer
         }
         foreach ($addOns as $line) {
             $qty = max(1, (int) $line->jumlah);
+            // Dihitung ulang dalam mata uang tarifnya. Subtotal saat registrasi tidak dipakai: peserta bisa ganti negara
+            // sebelum invoice terbit, dan USD 25 tidak boleh terbaca sebagai Rp 25.
+            $price = $line->addOn?->priceFor(Currency::normalize($fee->mata_uang))
+                ?? throw new DomainException("Layanan tambahan #{$line->id_add_on} tidak punya tarif {$fee->mata_uang}.");
             $items[] = [
                 'jenis_biaya' => FeeLabel::addOn($line->addOn?->nama_add_on),
                 'deskripsi' => null, 'jumlah' => $qty,
-                'harga_satuan' => round((float) $line->subtotal / $qty, 2), 'subtotal' => (float) $line->subtotal,
+                'harga_satuan' => $price, 'subtotal' => round($price * $qty, 2),
             ];
         }
 
         return $items;
+    }
+
+    /** Nama layanan tambahan pertama yang tidak punya tarif dalam mata uang ini; null bila semua ada. */
+    private function unpricedAddOn(Registration $reg, string $currency): ?string
+    {
+        $line = $reg->root()->loadMissing('registrationAddOns.addOn')->registrationAddOns
+            ->first(fn ($line) => $line->addOn?->priceFor($currency) === null);
+
+        return $line ? ($line->addOn?->nama_add_on ?? '#'.$line->id_add_on) : null;
     }
 
     private function skipped(string $reason): array

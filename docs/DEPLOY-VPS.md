@@ -35,6 +35,9 @@ npm ci && npm run build
 cp .env.example .env && php artisan key:generate
 ```
 
+`APP_URL` harus sama dengan domain yang dibuka pengguna. Permintaan ke alamat lain ditolak (400), supaya
+tautan di email tidak bisa dibelokkan. Setelah ganti domain: ubah `APP_URL`, lalu `php artisan config:cache`.
+
 Nilai penting di `.env`:
 
 ```
