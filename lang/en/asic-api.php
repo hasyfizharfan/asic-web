@@ -26,6 +26,7 @@ return [
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
         'abstract_word_only' => 'The abstract must be a Word file (.docx or .doc) so that the committee can edit it.',
+        'poster_no_slides' => 'Poster presenters do not need to upload a file. Bring your 60 × 160 cm X-banner and its stand to the conference.',
         'presentation_ppt_only' => 'The presentation must be a PowerPoint file (.ppt or .pptx).',
         'presentation_max' => 'The file can be 25 MB at most.',
         'only_presenters_present' => 'Only presenters can be marked as having presented.',

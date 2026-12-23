@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Registration;
 use App\Support\Currency;
+use App\Support\Slides;
 use App\Support\StatusLabel;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -139,7 +140,9 @@ class ParticipantDirectory
             $q->whereHas('abstractSubmission');
         }
         if ($view === 'presentations') {
-            $q->whereHas('abstractSubmission', fn ($a) => $a->where('status_abstrak', 'Diterima'))->whereIn('participation_type', ['Oral Presenter', 'Poster Presenter']);
+            $q->whereHas('abstractSubmission', fn ($a) => $a->where('status_abstrak', 'Diterima'))->whereIn('participation_type', ['Oral Presenter', 'Poster Presenter'])
+                // Poster tidak mengirim slide; hanya tampil bila berkas lamanya sudah ada.
+                ->where(fn ($w) => $w->whereHas('abstractSubmission', fn ($a) => $a->where('metode_presentasi', '!=', 'Poster'))->orWhereHas('participantFiles', fn ($p) => $p->where('jenis_file', 'Presentasi')));
         }
         $this->search($q, $view, trim((string) ($f['search'] ?? '')));
 
@@ -253,7 +256,7 @@ class ParticipantDirectory
             'reregistered' => $r->attendance_mode === 'Luring' && ! $r->id_parent ? $flag($r->reregistered_at !== null, 'reregistered') : '–',
             'sessions' => (int) $r->sessions_count,
             'presented' => $presenter ? $flag((int) $r->presented_count > 0, 'presented') : '–',
-            'slides' => $presenter ? $flag($file !== null, 'uploaded') : '–',
+            'slides' => $file !== null || Slides::applies($r) ? $flag($file !== null, 'uploaded') : '–',
             'certificate' => $flag((int) $r->certificate_count > 0, 'certificate'),
             'file' => $file ? ['name' => $file->nama_file, 'url' => route('api.participant-files.download', $file->id_file)] : null,
             'uploaded' => $file ? $date($file->tanggal_upload) : null,

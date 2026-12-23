@@ -26,6 +26,7 @@ return [
     // Pesan respons API yang sebelumnya ditulis langsung di controller (KF-31).
     'messages' => [
         'abstract_word_only' => 'Abstrak harus berupa berkas Word (.docx atau .doc) agar bisa disunting panitia.',
+        'poster_no_slides' => 'Presenter poster tidak perlu mengunggah berkas. Bawa X-banner 60 × 160 cm beserta standnya saat acara.',
         'presentation_ppt_only' => 'Berkas presentasi harus PowerPoint (.ppt atau .pptx).',
         'presentation_max' => 'Ukuran berkas maksimal 25 MB.',
         'only_presenters_present' => 'Hanya presenter yang ditandai sudah presentasi.',

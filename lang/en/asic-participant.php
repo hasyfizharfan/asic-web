@@ -247,6 +247,7 @@ return [
             'title' => 'Presentation', 'listener_note' => 'This page is for presenters. Non-presenters do not need to upload any files.', 'not_accepted_note' => 'You can upload your slides once your abstract is accepted.',
             'choose' => 'Choose a PowerPoint file', 'replace' => 'Replace with a new file', 'format' => 'PPT or PPTX, 25 MB at most', 'upload' => 'Send slides', 'uploading' => 'Sending…', 'upload_failed' => 'The file could not be sent.', 'download' => 'Download',
             'sent_at' => 'Sent :date WIB', 'name_hint' => 'Example file name: 57_Hayati_Universitas Andalas.pptx.', 'guide' => 'See the presentation guidelines',
+            'poster_note' => 'Poster presenters do not need to upload a file. Bring your 60 × 160 cm X-banner and its stand to the conference.',
             'paper_title' => 'Full paper (:publication)', 'paper_when' => 'Submitted on :date.', 'paper_soon' => 'The submission link will appear here.', 'paper_open' => 'Use the link to submit it.', 'paper_button' => 'Submit paper',
         ],
         'checkout' => [

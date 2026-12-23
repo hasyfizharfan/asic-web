@@ -89,7 +89,7 @@ final class OfficialContent
         ['Regular: LoA dan invoice', 'Regular: LoA and invoice', '2027-06-26', '2027-07-03'],
         ['Regular: Konfirmasi dan pembayaran', 'Regular: Confirmation and payment', '2027-07-04', '2027-07-11'],
         ['Konferensi: Hari konferensi (hybrid)', 'Conference: Conference days (hybrid)', '2027-08-03', '2027-08-04'],
-        ['Konferensi: Batas kirim PPT dan poster', 'Conference: Deadline for slides and posters', '2027-08-03', null],
+        ['Konferensi: Batas kirim PPT', 'Conference: Deadline for slides', '2027-08-03', null],
         ['Publikasi: Pengiriman makalah lengkap', 'Publication: Full paper submission', '2027-08-04', '2027-08-11'],
         ['Publikasi: Pemrosesan naskah', 'Publication: Manuscript processing', '2027-08-12', '2027-11-12'],
         ['Publikasi: Finalisasi dan pengiriman ke penerbit', 'Publication: Finalization and submission to the publisher', '2027-11-13', '2027-11-24'],

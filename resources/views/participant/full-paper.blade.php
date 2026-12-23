@@ -15,6 +15,11 @@
     @include('participant._papers', ['route' => 'portal.participant.full-paper', 'papers' => $papers->filter(fn ($r) => $r->abstractSubmission?->status_abstrak === 'Diterima')->values()])
     @if(! $ready)
         <p role="status" class="flex gap-3 rounded-2xl border border-[#f5e3a3] bg-[#FEF6D8] p-5 text-[17px] text-[#5c4700]"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">info</span>{{ $reg && ! $reg->isPresenter() ? $t['listener_note'] : $t['not_accepted_note'] }}</p>
+    @elseif(! \App\Support\Slides::applies($reg) && $files->isEmpty())
+        <section class="flex items-start gap-4 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-[#E2ECE5] text-primary"><span class="material-symbols-outlined" aria-hidden="true">image</span></span>
+            <div class="min-w-0"><h2 class="text-xl font-bold">{{ $reg->abstractSubmission->judul_abstrak }}</h2><p class="mt-1 text-[17px]">{{ $t['poster_note'] }} <a href="{{ route('public.guidelines') }}" class="font-bold text-primary underline">{{ $t['guide'] }}</a></p></div>
+        </section>
     @else
         <section class="rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6" x-data="{
             name: '', busy: false, error: '',

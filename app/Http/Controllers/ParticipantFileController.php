@@ -7,6 +7,7 @@ use App\Models\ParticipantFile;
 use App\Models\Registration;
 use App\Models\UserAccount;
 use App\Support\PermissionMatrix;
+use App\Support\Slides;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -149,6 +150,11 @@ class ParticipantFileController extends Controller
         }
         if ($registration->abstractSubmission?->status_abstrak !== 'Diterima') {
             return response()->json(['success' => false, 'message' => __('asic-api.messages.files_abstract_not_accepted')], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        // Poster dicetak dan dibawa sendiri (keputusan panitia, 23 Des 2026).
+        if (! Slides::applies($registration)) {
+            return response()->json(['success' => false, 'message' => __('asic-api.messages.poster_no_slides')], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $validated = $request->validated();

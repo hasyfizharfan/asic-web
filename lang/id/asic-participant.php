@@ -247,6 +247,7 @@ return [
             'title' => 'Presentasi', 'listener_note' => 'Halaman ini untuk presenter. Non-presenter tidak perlu mengunggah berkas.', 'not_accepted_note' => 'Slide bisa diunggah setelah abstrak Anda diterima.',
             'choose' => 'Pilih berkas PowerPoint', 'replace' => 'Ganti dengan berkas baru', 'format' => 'PPT atau PPTX, maksimal 25 MB', 'upload' => 'Kirim slide', 'uploading' => 'Mengirim…', 'upload_failed' => 'Berkas gagal dikirim.', 'download' => 'Unduh',
             'sent_at' => 'Terkirim :date WIB', 'name_hint' => 'Contoh nama berkas: 57_Hayati_Universitas Andalas.pptx.', 'guide' => 'Lihat panduan presentasi',
+            'poster_note' => 'Presenter poster tidak perlu mengunggah berkas. Bawa X-banner 60 × 160 cm beserta standnya saat acara.',
             'paper_title' => 'Makalah lengkap (:publication)', 'paper_when' => 'Dikirim pada :date.', 'paper_soon' => 'Tautan pengiriman akan muncul di sini.', 'paper_open' => 'Kirim lewat tautan berikut.', 'paper_button' => 'Kirim makalah',
         ],
         'checkout' => [

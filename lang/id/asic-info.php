@@ -41,7 +41,7 @@ return [
         'talk' => 'Presentasi', 'discussion' => 'Diskusi', 'minutes' => ':n menit',
         'poster_size' => '60 × 160 cm', 'poster_parts' => ['Judul, penulis, afiliasi', 'Abstrak', 'Pendahuluan', 'Metode', 'Hasil', 'Kesimpulan'],
         'poster_rules' => ['Khusus peserta luring.', 'X-banner beserta standnya disiapkan presenter.', 'Berdiri di dekat poster selama penilaian.', 'Sesi poster: 4 Agustus 2027, 11.35–12.30 WIB.'],
-        'due' => 'Batas mengirim slide dan poster', 'due_note' => 'Unggah slide lewat menu Presentasi di akun Anda. PPT atau PPTX, maksimal 25 MB.',
+        'due' => 'Batas mengirim slide', 'due_note' => 'Unggah slide lewat menu Presentasi di akun Anda. PPT atau PPTX, maksimal 25 MB. Presenter poster cukup membawa X-banner.',
         'file_name' => 'Nama berkas', 'file_name_note' => 'Nomor ID di LoA, nama belakang, lalu institusi.', 'file_parts' => ['ID LoA', 'Nama belakang', 'Institusi'],
     ],
     'faq' => [

@@ -11,6 +11,7 @@ use App\Models\Registration;
 use App\Models\RegistrationFee;
 use App\Models\Role;
 use App\Notifications\StatusChanged;
+use App\Services\ParticipantDirectory;
 use App\Support\ParticipantJourney;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -82,6 +83,21 @@ class SlidesPromptTest extends TestCase
         $this->travelTo('2027-07-30 08:00:00');
         $this->artisan('slides:remind')->assertOk();
         $this->assertArrayNotHasKey('slides_reminder', $this->kinds('unpaid') + $this->kinds('poster') + $this->kinds('listener'));
+    }
+
+    public function test_poster_presenter_brings_a_banner_and_uploads_nothing(): void
+    {
+        $poster = $this->presenter('banner', 'Terverifikasi', 'Poster Presenter');
+        $oral = $this->presenter('lisan');
+        $note = __('asic-participant.portal.full_paper.poster_note');
+        $this->as(Role::ROLE_PESERTA, 'banner')->get(route('portal.participant.full-paper'))->assertOk()->assertSee($note)->assertDontSee('name="file"', false);
+        $this->postJson("/api/registrations/{$poster->id_registration}/files", ['jenis_file' => 'Presentasi', 'file' => UploadedFile::fake()->create('a.pptx', 20)])->assertUnprocessable()->assertJsonFragment(['message' => $note]);
+        $this->as(Role::ROLE_PESERTA, 'lisan')->get(route('portal.participant.full-paper'))->assertOk()->assertDontSee($note)->assertSee('name="file"', false);
+
+        $ids = fn () => app(ParticipantDirectory::class)->query('presentations', [])->pluck('id_registration')->all();
+        $this->assertSame([$oral->id_registration], $ids());
+        $this->upload($poster);
+        $this->assertEqualsCanonicalizing([$oral->id_registration, $poster->id_registration], $ids());
     }
 
     public function test_on_the_event_day_the_qr_comes_first_and_the_slide_card_stays(): void
