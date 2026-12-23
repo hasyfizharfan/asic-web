@@ -10,6 +10,8 @@ use App\Models\RegistrationPeriod;
 use App\Services\DocumentRenderer as Money;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Aturan jatuh tempo invoice (kesepakatan mitra Meeting 2, 10 Nov 2026; rincian = keputusan
@@ -109,8 +111,13 @@ class OverdueInvoiceProcessor
             ->whereRaw('COALESCE(tanggal_jatuh_tempo_baru, tanggal_jatuh_tempo) < ?', [now()->toDateString()])
             ->orderBy('id_invoice')
             ->each(function (Invoice $invoice) use (&$counts): void {
-                if ($result = $this->process($invoice)) {
-                    $counts[$result]++;
+                try {
+                    if ($result = $this->process($invoice)) {
+                        $counts[$result]++;
+                    }
+                } catch (Throwable $e) {
+                    // Satu invoice bermasalah (mis. tarif layanan tambahannya dihapus) tidak boleh menahan yang lain.
+                    Log::error('invoice.overdue_failed', ['id_invoice' => $invoice->id_invoice, 'error' => $e->getMessage()]);
                 }
             });
 
