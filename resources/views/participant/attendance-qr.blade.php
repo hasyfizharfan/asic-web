@@ -125,5 +125,6 @@
 
         </section>
     </template>
+    @include('participant._slides')
 </main>
 @endsection

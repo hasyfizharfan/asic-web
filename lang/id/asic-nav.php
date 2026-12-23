@@ -9,6 +9,7 @@ return [
 
     'groups' => ['register' => 'Pendaftaran', 'event' => 'Seminar', 'account' => 'Akun & berkas', 'participants' => 'Peserta', 'website' => 'Website', 'fees' => 'Biaya', 'payments' => 'Pembayaran', 'review' => 'Penilaian', 'access' => 'Akses', 'documents' => 'Dokumen resmi'],
     'done' => 'Selesai',
+    'todo' => 'Belum',
     'dashboard' => 'Dasbor',
     'my_abstract' => 'Abstrak Saya',
     'payment' => 'Pembayaran',

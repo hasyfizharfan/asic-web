@@ -31,6 +31,7 @@
     $actionRoute = match ($actionKey) {
         'abstract', 'selection', 'revision' => 'portal.participant.abstract',
         'payment', 'payment_rejected', 'payment_failed', 'verification' => 'portal.participant.payment.checkout',
+        'slides' => 'portal.participant.full-paper',
         'reregistration', 'seminar' => 'portal.participant.attendance',
         'certificate', 'done' => 'portal.participant.certificate',
         default => 'portal.participant.documents',
@@ -42,6 +43,7 @@
         'due' => $due ? \App\Support\DateRange::short($due) : '-',
         'revision_due' => $abstract?->batas_revisi ? \App\Support\DateRange::short($abstract->batas_revisi) : '-',
         'date' => $eventDate,
+        'slides_due' => ($slidesDue = \App\Support\Slides::due($event)) ? \App\Support\DateRange::short($slidesDue) : '-',
     ];
     $alert = in_array($actionKey, ['selection_failed', 'payment_rejected', 'payment_failed'], true);
     // Masalah yang biasanya butuh jawaban panitia: tombol tanya langsung di samping tombol utama.
@@ -74,21 +76,21 @@
         'register' => ['icon' => 'how_to_reg', 'state' => 'done', 'main' => $trackLabel, 'sub' => \App\Support\StatusLabel::of($reg->attendance_mode), 'links' => [[$t['view_registration'], route('portal.participant.registration')]], 'docs' => []],
         'abstract' => $reg->isPresenter() ? ['icon' => 'description', 'state' => $phaseState(['abstract', 'selection']), 'main' => $abstract ? \App\Support\StatusLabel::of($abstract->status_abstrak) : $t['not_submitted'], 'sub' => $abstract?->judul_abstrak, 'links' => [[$abstract ? $t['view_abstract'] : $t['actions']['abstract']['cta'], route('portal.participant.abstract', $q)]], 'docs' => [$docButton('LOA'), $docButton('Penolakan')]] : null,
         'payment' => ['icon' => 'payments', 'state' => $phaseState(['loa_invoice', 'payment', 'verification']), 'main' => $amount ?? '—', 'sub' => $invoice ? ($invoice->status_pembayaran === 'Menunggu Pembayaran' ? $t['due'].' '.$actionParams['due'] : \App\Support\StatusLabel::of($invoice->status_pembayaran)) : ($reg->isPresenter() && $abstract?->status_abstrak !== 'Diterima' ? $t['after_accepted'] : $t['preparing']), 'links' => [], 'docs' => [$docButton('Invoice'), $docButton('Receipt'), $reg->isPresenter() ? null : $docButton('LOA')]],
-        'event' => ['icon' => 'groups', 'state' => $phaseState(['reregistration', 'seminar', 'certificate']), 'main' => $eventDate, 'sub' => $event?->lokasi, 'links' => $invoice?->status_pembayaran === 'Terverifikasi' ? [[__('asic-nav.attendance_qr'), route('portal.participant.attendance', $q)]] : [], 'docs' => [$docButton('Sertifikat')]],
+        'event' => ['icon' => 'groups', 'state' => $phaseState(['slides', 'reregistration', 'seminar', 'certificate']), 'main' => $eventDate, 'sub' => $event?->lokasi, 'links' => $invoice?->status_pembayaran === 'Terverifikasi' ? [[__('asic-nav.attendance_qr'), route('portal.participant.attendance', $q)]] : [], 'docs' => [$docButton('Sertifikat')]],
     ]) : [];
     $doneCount = $steps->where('state', 'done')->count();
     $percent = $steps->count() ? (int) round(100 * $doneCount / $steps->count()) : 0;
     $heroDocs = match (true) {
         in_array($actionKey, ['payment', 'payment_rejected', 'payment_failed'], true) => [$docButton('LOA'), $docButton('Invoice')],
         $actionKey === 'verification' => [$docButton('Invoice')],
-        $actionKey === 'reregistration' => [$docButton('LOA'), $docButton('Receipt')],
+        in_array($actionKey, ['slides', 'reregistration'], true) => [$docButton('LOA'), $docButton('Receipt')],
         $actionKey === 'selection_failed' => [$docButton('Penolakan')],
         $actionKey === 'done' => [$docButton('Sertifikat')],
         default => [],
     };
     $kicker = match ($actionKey) {
         'payment' => $reg->isPresenter() ? $t['kicker_accepted'] : $t['kicker_registered'],
-        'reregistration' => $t['kicker_paid'],
+        'slides', 'reregistration' => $t['kicker_paid'],
         'done' => $t['kicker_done'],
         default => $t['next_action'],
     };
@@ -135,6 +137,7 @@
             </div>
         </section>
 
+        @include('participant._slides', ['slidesMissing' => $actionKey === 'slides' ? $slidesMissing->reject(fn ($r) => $r->is($reg)) : $slidesMissing])
         @include('participant._papers', ['route' => 'portal.participant.dashboard'])
         @include('participant._group', ['group' => $group])
 

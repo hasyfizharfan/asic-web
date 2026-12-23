@@ -6,12 +6,14 @@ use App\Models\Attendance;
 use App\Models\Participant;
 use App\Models\Registration;
 use App\Services\CertificateEligibility;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
  * Tahapan peserta untuk stepper dashboard (desain Figma "Participant Portal").
  * Presenter: akun → abstrak → seleksi → LoA & invoice → bayar → verifikasi → registrasi ulang → seminar → sertifikat.
  * Listener tanpa abstrak/seleksi; registrasi ulang hanya untuk peserta luring.
+ * Presenter oral punya tahap kirim slide sebelum acara. Mulai hari acara tahap itu tidak menghalangi QR; ajakannya pindah ke kartu terpisah.
  */
 class ParticipantJourney
 {
@@ -24,7 +26,7 @@ class ParticipantJourney
      */
     public static function doneMenus(?Participant $participant): array
     {
-        $papers = $participant ? Registration::with(['abstractSubmission', 'invoice'])->where('id_participant', $participant->id_participant)
+        $papers = $participant ? Registration::with(['abstractSubmission', 'invoice', 'participantFiles'])->where('id_participant', $participant->id_participant)
             ->where('registration_status', 'Terdaftar')->latest('id_registration')->get() : null;
         if (! $registration = $papers?->first()) {
             return [];
@@ -37,6 +39,7 @@ class ParticipantJourney
         return array_keys(array_filter([
             'portal.participant.registration' => true,
             'portal.participant.abstract' => $accepted->isNotEmpty() && $open->isEmpty(),
+            'portal.participant.full-paper' => ($oral = $accepted->filter(fn (Registration $r) => Slides::applies($r)))->isNotEmpty() && $open->isEmpty() && $oral->every(fn (Registration $r) => Slides::sent($r)),
             'portal.participant.payment.checkout' => $accepted->isNotEmpty() && $accepted->every(fn (Registration $r) => $r->invoice?->status_pembayaran === 'Terverifikasi'),
         ]));
     }
@@ -103,6 +106,9 @@ class ParticipantJourney
         $done['loa_invoice'] = $invoice !== null;
         $done['payment'] = in_array($payment, ['Menunggu Verifikasi', 'Terverifikasi'], true);
         $done['verification'] = $payment === 'Terverifikasi';
+        if (Slides::applies($registration) && (Slides::sent($registration) || ! $registration->event?->tanggal_mulai || Carbon::parse($registration->event->tanggal_mulai)->startOfDay()->isFuture())) {
+            $done['slides'] = Slides::sent($registration);
+        }
         $attended = Attendance::where('id_registration', $registration->id_registration)->where('status_kehadiran', 'Hadir')->exists();
         if ($registration->isLuring()) {
             // Sudah tercatat hadir di sesi berarti sudah masuk lokasi, walau registrasi ulang tidak dipindai.

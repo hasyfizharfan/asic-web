@@ -203,7 +203,7 @@ return [
             'quick_access' => 'Akses cepat · Layanan peserta', 'quick_access_hint' => 'Semua menu peserta dalam satu tempat.',
             'portal_badge' => 'Portal Peserta', 'conference_date' => 'Tanggal konferensi',
             'progress' => 'Tahapan Anda', 'cancelled' => 'Registrasi ini dibatalkan. Hubungi sekretariat bila ada pertanyaan.',
-            'steps' => ['account' => 'Buat akun', 'registration' => 'Registrasi Seminar', 'abstract' => 'Kirim abstrak', 'selection' => 'Seleksi', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Pembayaran', 'verification' => 'Verifikasi', 'reregistration' => 'Registrasi ulang', 'seminar' => 'Seminar', 'certificate' => 'Sertifikat'],
+            'steps' => ['account' => 'Buat akun', 'registration' => 'Registrasi Seminar', 'abstract' => 'Kirim abstrak', 'selection' => 'Seleksi', 'loa_invoice' => 'LoA & invoice', 'payment' => 'Pembayaran', 'verification' => 'Verifikasi', 'slides' => 'Kirim slide', 'reregistration' => 'Registrasi ulang', 'seminar' => 'Seminar', 'certificate' => 'Sertifikat'],
             'states' => ['done' => 'Selesai', 'current' => 'Sedang berjalan', 'failed' => 'Perlu perhatian', 'upcoming' => 'Berikutnya'],
             'phase' => 'Tahap saat ini', 'next_action' => 'Langkah berikutnya',
             'actions' => [
@@ -215,6 +215,7 @@ return [
                 'payment_rejected' => ['title' => 'Unggah ulang bukti bayar', 'body' => 'Bukti sebelumnya ditolak bendahara.', 'cta' => 'Unggah ulang'],
                 'payment_failed' => ['title' => 'Batas bayar sudah lewat', 'body' => 'Hubungi panitia untuk perpanjangan.', 'cta' => 'Lihat invoice'],
                 'verification' => ['title' => 'Bukti bayar sedang diperiksa', 'body' => 'Receipt terbit setelah diverifikasi.', 'cta' => 'Lihat status'],
+                'slides' => ['title' => 'Kirim slide presentasi', 'body' => 'PPT atau PPTX, paling lambat :slides_due.', 'cta' => 'Kirim slide'],
                 'reregistration' => ['title' => 'Sampai jumpa di seminar', 'body' => 'Tunjukkan QR Anda saat tiba, :date.', 'cta' => 'Buka QR'],
                 'seminar' => ['title' => 'Ikuti seminar', 'body' => 'Pindai QR di setiap sesi yang Anda ikuti.', 'cta' => 'Buka kehadiran'],
                 'certificate' => ['title' => 'Sertifikat belum bisa diunduh', 'body' => 'Lengkapi kehadiran Anda dulu.', 'cta' => 'Cek syarat'],
@@ -241,6 +242,7 @@ return [
             'field_title' => 'Judul abstrak', 'field_scope' => 'Bidang (scope)', 'choose_scope' => 'Pilih bidang', 'field_method' => 'Metode presentasi',
             'field_file' => 'Berkas abstrak (Word: DOCX atau DOC, maks. 10 MB)', 'submit' => 'Kirim abstrak', 'submitting' => 'Mengirim…',
         ],
+        'slides' => ['title' => 'Slide presentasi belum dikirim', 'due' => 'Paling lambat :date', 'cta' => 'Kirim slide'],
         'full_paper' => [
             'title' => 'Presentasi', 'listener_note' => 'Halaman ini untuk presenter. Non-presenter tidak perlu mengunggah berkas.', 'not_accepted_note' => 'Slide bisa diunggah setelah abstrak Anda diterima.',
             'choose' => 'Pilih berkas PowerPoint', 'replace' => 'Ganti dengan berkas baru', 'format' => 'PPT atau PPTX, maksimal 25 MB', 'upload' => 'Kirim slide', 'uploading' => 'Mengirim…', 'upload_failed' => 'Berkas gagal dikirim.', 'download' => 'Unduh',

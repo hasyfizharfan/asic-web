@@ -12,6 +12,7 @@ use App\Services\DocumentService;
 use App\Services\OverdueInvoiceProcessor;
 use App\Services\PaperFamily;
 use App\Services\StatusNotifier;
+use App\Support\Slides;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -198,6 +199,11 @@ class PaymentVerificationController extends Controller
             'verification:'.$outcome['verification']->id_verification,
             ['reason' => $outcome['verification']->alasan_penolakan]
         );
+        // Setelah lunas, tugas presenter oral berikutnya adalah mengirim slide.
+        $paid = $outcome['invoice']->registration->fresh();
+        if (Slides::missing($paid)) {
+            app(StatusNotifier::class)->notify($paid, 'slides_request', 'slides:'.$paid->id_registration, Slides::params($paid));
+        }
 
         Log::info('payment.verified', [
             'id_invoice' => $outcome['invoice']->id_invoice, 'id_payment_proof' => $outcome['proof']->id_payment_proof,
