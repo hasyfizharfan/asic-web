@@ -55,7 +55,7 @@ class InfoContent
         ['Pembayaran', 'Berapa batas waktu pembayaran?', 'What is the payment deadline?',
             'Tujuh hari sejak invoice terbit. Tanggal pastinya tertulis di invoice Anda. Tarif early bird hangus bila lewat batas.', 'Seven days from the date your invoice is issued. The exact date is stated on the invoice. The early bird rate lapses after that date.'],
         ['Kehadiran', 'Bagaimana syarat sertifikat?', 'What are the certificate requirements?',
-            'Presenter wajib presentasi sesuai jadwal dan mengisi daftar hadir. Non-presenter wajib mengikuti acara secara penuh.', 'Presenters must present as scheduled and record their attendance. Non-presenters must attend the full event.'],
+            'Presenter wajib presentasi sesuai jadwal dan mengisi daftar hadir. Non-presenter wajib mengisi daftar hadir minimal satu sesi. Sertifikat terbit serentak setelah acara dan dikirim ke email.', 'Presenters must present as scheduled and record their attendance. Non-presenters must record their attendance in at least one session. All certificates are released together after the conference and sent by email.'],
         ['Presentasi', 'Apakah ada penghargaan untuk presenter?', 'Are there awards for presenters?',
             'Ada, untuk 6 presenter oral luring, 6 presenter oral daring, 1 poster, dan 3 presenter mahasiswa terbaik.', 'Yes: the 6 best onsite oral presenters, 6 best online oral presenters, 1 best poster and 3 best student presenters.'],
         ['Umum', 'Siapa yang boleh mengikuti ASIC 2027?', 'Who can take part in ASIC 2027?',

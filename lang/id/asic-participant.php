@@ -219,6 +219,7 @@ return [
                 'reregistration' => ['title' => 'Sampai jumpa di seminar', 'body' => 'Tunjukkan QR Anda saat tiba, :date.', 'cta' => 'Buka QR'],
                 'seminar' => ['title' => 'Ikuti seminar', 'body' => 'Pindai QR di setiap sesi yang Anda ikuti.', 'cta' => 'Buka kehadiran'],
                 'certificate' => ['title' => 'Sertifikat belum bisa diunduh', 'body' => 'Lengkapi kehadiran Anda dulu.', 'cta' => 'Cek syarat'],
+                'certificate_wait' => ['title' => 'Sertifikat terbit :release', 'body' => 'Syarat Anda sudah lengkap. Sertifikat juga kami kirim ke email.', 'cta' => 'Cek syarat'],
                 'done' => ['title' => 'Sertifikat Anda siap', 'body' => 'Semua tahap sudah selesai.', 'cta' => 'Buka sertifikat'],
                 'revision' => ['title' => 'Revisi abstrak Anda', 'body' => 'Unggah versi baru paling lambat :revision_due.', 'cta' => 'Lihat catatan'],
             ],

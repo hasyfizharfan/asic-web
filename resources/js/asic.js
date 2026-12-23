@@ -625,6 +625,10 @@ if (window.Alpine) {
     }));
 }
 
+/** Tautan tanya cepat: isi :id dan :invoice yang baru diketahui di browser. Harus ada sebelum Alpine.start(). */
+window.asicAsk = (url, message, params = {}) => url + (url.startsWith('mailto:') ? '?subject=ASIC%202027&body=' : '?text=')
+    + encodeURIComponent(Object.entries(params).reduce((text, [key, value]) => text.replaceAll(':' + key, value ?? '-'), message));
+
 if (window.Alpine) {
     registerMotion(window.Alpine);
     registerRoll(window.Alpine);
@@ -641,10 +645,6 @@ if (!window._alpineStarted && window.Alpine) {
 }
 
 registerCropper();
-
-/** Tautan tanya cepat: isi :id dan :invoice yang baru diketahui di browser. */
-window.asicAsk = (url, message, params = {}) => url + (url.startsWith('mailto:') ? '?subject=ASIC%202027&body=' : '?text=')
-    + encodeURIComponent(Object.entries(params).reduce((text, [key, value]) => text.replaceAll(':' + key, value ?? '-'), message));
 
 /** Salin teks; ikon berubah menjadi centang sebentar. */
 window.asicCopy = async (text, button) => {

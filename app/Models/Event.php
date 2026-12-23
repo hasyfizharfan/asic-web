@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\DateRange;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 
 class Event extends Model
@@ -30,7 +32,10 @@ class Event extends Model
         'lokasi',
         'mode_kegiatan',
         'status_event',
+        'sertifikat_rilis_pada',
     ];
+
+    protected $casts = ['sertifikat_rilis_pada' => 'datetime'];
 
     protected static function booted(): void
     {
@@ -40,6 +45,27 @@ class Event extends Model
                 Storage::disk('public')->delete($path);
             }
         });
+    }
+
+    /** Waktu sertifikat terbit serentak. Bila belum diatur: sehari setelah acara selesai, pukul 16.00 WIB. */
+    public function certificateReleaseAt(): ?Carbon
+    {
+        $end = $this->tanggal_selesai ?? $this->tanggal_mulai;
+
+        return $this->sertifikat_rilis_pada ?? ($end ? Carbon::parse($end)->addDay()->setTime(16, 0) : null);
+    }
+
+    public function certificatesReleased(): bool
+    {
+        return $this->certificateReleaseAt()?->lte(now()) ?? false;
+    }
+
+    /** "5 Agustus 2027, 16.00 WIB" sesuai bahasa halaman. */
+    public function certificateReleaseLabel(): string
+    {
+        $at = $this->certificateReleaseAt();
+
+        return $at ? DateRange::format($at).', '.$at->format(app()->getLocale() === 'id' ? 'H.i' : 'H:i').' WIB' : '-';
     }
 
     public function photos(): HasMany

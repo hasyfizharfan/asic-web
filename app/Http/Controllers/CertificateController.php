@@ -6,8 +6,7 @@ use App\Http\Requests\IssueCertificateRequest;
 use App\Models\IssuedDocument;
 use App\Models\Registration;
 use App\Services\CertificateEligibility;
-use App\Services\DocumentService;
-use App\Support\Audit;
+use App\Services\CertificateReleaser;
 use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -20,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class CertificateController extends Controller
 {
-    public function __construct(private readonly CertificateEligibility $eligibility, private readonly DocumentService $documents) {}
+    public function __construct(private readonly CertificateEligibility $eligibility, private readonly CertificateReleaser $releaser) {}
 
     #[OA\Get(path: '/api/registrations/{id_registration}/certificate', summary: 'Status kelayakan & dokumen sertifikat', tags: ['Sertifikat'], security: [['sanctumAuth' => []]],
         parameters: [new OA\Parameter(name: 'id_registration', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
@@ -43,14 +42,15 @@ class CertificateController extends Controller
 
         $existing = IssuedDocument::where('id_registration', $registration->id_registration)->where('jenis_dokumen', 'Sertifikat')->first();
         if (! $existing) {
+            // Sertifikat keluar serentak: tidak ada yang bisa menerbitkan sebelum waktu rilis.
+            if (! $registration->event?->certificatesReleased()) {
+                return response()->json(['success' => false, 'message' => __('asic-documents.certificate.not_released', ['date' => $registration->event?->certificateReleaseLabel()]), 'data' => $this->payload($registration)], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
             $result = $this->eligibility->evaluate($registration);
             if (! $result['eligible']) {
                 return response()->json(['success' => false, 'message' => __('asic-documents.certificate.not_eligible'), 'data' => $result], Response::HTTP_UNPROCESSABLE_ENTITY);
             }
-            $document = $this->documents->issue($registration, 'Sertifikat', [
-                'certificate_lang' => 'en',
-            ]);
-            Audit::log('certificate.issued', 'issued_document', $document->id_document, null, ['id_registration' => $registration->id_registration]);
+            $document = $this->releaser->issue($registration);
         }
 
         return response()->json(['success' => true, 'message' => __('asic-documents.certificate.issued', ['number' => ($existing ?? $document)->nomor_dokumen]), 'data' => $this->payload($registration)]);
@@ -61,7 +61,7 @@ class CertificateController extends Controller
     {
         $document = IssuedDocument::where('id_registration', $registration->id_registration)->where('jenis_dokumen', 'Sertifikat')->first();
 
-        return $this->eligibility->evaluate($registration) + ['document' => $document ? [
+        return $this->eligibility->evaluate($registration) + ['released' => (bool) $registration->event?->certificatesReleased(), 'release_label' => $registration->event?->certificateReleaseLabel(), 'document' => $document ? [
             'id_document' => $document->id_document, 'nomor_dokumen' => $document->nomor_dokumen,
             'tanggal_terbit' => $document->tanggal_terbit?->toIso8601String(), 'download_url' => '/api/documents/'.$document->id_document.'/download',
         ] : null];

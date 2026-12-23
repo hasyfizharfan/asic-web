@@ -40,9 +40,10 @@
                 <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[24px]" :class="check.ok ? 'text-primary' : 'text-[#7a5d00]'" x-text="check.ok ? 'check_circle' : 'radio_button_unchecked'"></span><span :class="check.ok ? 'font-bold' : ''" x-text="check.label"></span></li>
             </template>
         </ul>
-        <p class="text-xs text-on-surface-variant">{{ $t['name_note'] }}</p>
+        <p x-show="status && !status.document && !status.released" x-cloak class="flex items-center gap-3 rounded-xl bg-[#FEF6D8] p-4 text-[17px] font-bold text-[#5c4600]"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">schedule</span><span x-text="i18n.release_on.replace(':date', status?.release_label || '-')"></span></p>
+        <p class="text-[15px] text-on-surface-variant">{{ $t['name_note'] }}</p>
         <div class="flex flex-wrap gap-3">
-            <button type="button" x-show="!status?.document" @click="issue()" :disabled="issuing || !status?.eligible" :aria-busy="issuing" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-40" x-text="issuing ? i18n.issuing : i18n.issue"></button>
+            <button type="button" x-show="status?.released && !status?.document" @click="issue()" :disabled="issuing || !status?.eligible" :aria-busy="issuing" class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-40" x-text="issuing ? i18n.issuing : i18n.issue"></button>
             <template x-if="status?.document"><button type="button" @click="window.asicPreview(status.document.download_url, status.document.nomor_dokumen || '')" class="inline-flex items-center gap-1.5 rounded-xl border border-primary px-4 py-2 text-sm font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>{{ __('asic-common.preview') }}</button></template>
             <a x-show="status?.document" :href="status?.document?.download_url" class="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>{{ $t['download'] }}</a>
         </div>
