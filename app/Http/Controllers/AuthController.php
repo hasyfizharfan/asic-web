@@ -14,6 +14,7 @@ use App\Services\EmailVerifier;
 use App\Services\SeminarRegistrar;
 use App\Support\MailGuard;
 use App\Support\PersonName;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,12 +22,16 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use OpenApi\Attributes as OA;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
+    /** Percobaan sandi salah per akun dan IP dalam 15 menit. */
+    private const MAX_ACCOUNT_ATTEMPTS = 10;
+
     /**
      * Registrasi Akun Awal Peserta / Delegasi (KF-08).
      */
@@ -253,7 +258,13 @@ class AuthController extends Controller
         $user = $this->findUserByIdentifier($identifier);
 
         // 3. Validasi kredensial pengguna dan kecocokan password
+        // Satu akun bisa dicoba lewat email, nomor registrasi, atau telepon: dihitung per akun, bukan per isian.
+        $attempts = 'login-account|'.($user?->id_user ?? 0).'|'.$request->ip();
+        if ($user && RateLimiter::tooManyAttempts($attempts, self::MAX_ACCOUNT_ATTEMPTS)) {
+            throw new ThrottleRequestsException('Too Many Attempts.', null, ['Retry-After' => RateLimiter::availableIn($attempts)]);
+        }
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            RateLimiter::hit($attempts, 900);
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
@@ -265,6 +276,8 @@ class AuthController extends Controller
                 'email' => ['Email / Username atau kata sandi yang Anda masukkan salah.'],
             ]);
         }
+
+        RateLimiter::clear($attempts);
 
         // 4. Validasi status keaktifan akun pengguna
         if (! $user->isActive()) {
@@ -500,7 +513,7 @@ class AuthController extends Controller
 
         // 4. Pencarian fallback berdasarkan awalan email atau nomor identitas/telepon
         return UserAccount::with(['role', 'participant'])
-            ->where('email', 'like', strtolower($identifier).'@%')
+            ->where('email', 'like', addcslashes(strtolower($identifier), '%_\\').'@%')
             ->orWhereHas('participant', function ($q) use ($identifier) {
                 $q->where('phone', $identifier)
                     ->orWhere('passport_no', $identifier);

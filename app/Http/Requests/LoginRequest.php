@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\Request;
 
 class LoginRequest extends FormRequest
 {
@@ -39,11 +40,18 @@ class LoginRequest extends FormRequest
      */
     public function getLoginIdentifier(): string
     {
-        return trim((string) ($this->input('email_or_username')
-            ?? $this->input('email')
-            ?? $this->input('username')
-            ?? $this->input('login')
-            ?? ''));
+        return self::identifierOf($this);
+    }
+
+    public static function identifierOf(Request $request): string
+    {
+        foreach (['email_or_username', 'email', 'username', 'login'] as $field) {
+            if (is_string($value = $request->input($field))) {
+                return strtolower(trim($value));
+            }
+        }
+
+        return '';
     }
 
     /**

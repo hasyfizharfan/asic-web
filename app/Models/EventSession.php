@@ -63,6 +63,13 @@ class EventSession extends Model
     ];
 
     /**
+     * Kode QR sesi = bukti hadir di ruangan. Hanya dibuka untuk petugas presensi (EventSessionController).
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['qr_token', 'qr_code_path'];
+
+    /**
      * Casting atribut.
      *
      * @return array<string, string>

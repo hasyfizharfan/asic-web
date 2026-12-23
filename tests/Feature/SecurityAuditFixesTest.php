@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Role;
+use App\Notifications\WelcomeParticipant;
+use App\Support\MailGuard;
 use App\Support\StatusLabel;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use Tests\Concerns\BuildsAsicFixtures;
 use Tests\TestCase;
@@ -70,5 +74,71 @@ class SecurityAuditFixesTest extends TestCase
         $this->assertSame('Sesuatu Lain', StatusLabel::of('Sesuatu Lain'));
         app()->setLocale('id');
         $this->assertSame('Menunggu Pembayaran', StatusLabel::of('Menunggu Pembayaran'));
+    }
+
+    public function test_deactivated_account_loses_access_immediately(): void
+    {
+        $user = $this->user(Role::ROLE_SEKRETARIAT);
+        $this->as(Role::ROLE_SEKRETARIAT)->getJson('/api/me')->assertOk();
+        $user->update(['status_akun' => 'Nonaktif']);
+        $this->actingAs($user->fresh(), 'sanctum')->getJson('/api/me')->assertUnauthorized();
+        $this->actingAs($user->fresh(), 'web')->get('/secretariat/dashboard')->assertRedirect(route('login'));
+    }
+
+    public function test_changing_the_password_signs_out_other_devices(): void
+    {
+        $user = $this->user(Role::ROLE_SEKRETARIAT);
+        $session = [Auth::guard('web')->getName() => $user->id_user];
+        $this->withSession($session)->get('/secretariat/dashboard')->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->withSession($session + ['password_hash_web' => 'sandi-lama'])->get('/secretariat/dashboard')->assertRedirect();
+    }
+
+    public function test_login_limit_cannot_be_bypassed_with_other_identifiers(): void
+    {
+        $user = $this->user(Role::ROLE_PESERTA, '.target');
+        // Kolom "email" diganti-ganti, akun yang dituju tetap sama.
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['email' => "acak$i@example.test", 'email_or_username' => 'peserta.target@example.test', 'password' => 'salah'])->assertUnprocessable();
+        }
+        $this->postJson('/api/login', ['email' => 'acak9@example.test', 'email_or_username' => 'peserta.target@example.test', 'password' => 'salah'])->assertStatus(429);
+
+        // Isian lain untuk akun yang sama ikut dihitung (10 per 15 menit).
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/login', ['username' => (string) $user->id_user, 'password' => 'salah'])->assertUnprocessable();
+        }
+        $this->postJson('/api/login', ['username' => 'peserta.target', 'password' => 'salah'])->assertStatus(429)->assertHeader('Retry-After');
+        $this->postJson('/api/login', ['email' => ['x'], 'password' => 'salah'])->assertUnprocessable();
+    }
+
+    public function test_names_cannot_become_links_in_official_emails(): void
+    {
+        $this->assertSame('Prof. Dr. Siti O\'Neil-Rahmah, M.Si. (Hons)', MailGuard::plainName("Prof. Dr. Siti O'Neil-Rahmah, M.Si. (Hons)"));
+        $user = $this->registration('1', [], ['first_name' => 'Menang [klik](https://jahat.test)', 'last_name' => '<b>x</b> www.jahat.test'])->participant->userAccount;
+        $html = (string) (new WelcomeParticipant('123456'))->toMail($user->load('participant'))->render();
+        $this->assertStringNotContainsString('jahat.test', $html);
+        $this->assertStringContainsString('Menang', $html);
+    }
+
+    public function test_user_export_neutralizes_spreadsheet_formulas(): void
+    {
+        $this->registration('1', [], ['first_name' => '=HYPERLINK("https://jahat.test")', 'institution' => '+62 Universitas']);
+        $csv = $this->as(Role::ROLE_ADMIN)->get('/api/admin/users/export-csv');
+        $csv = $csv->assertOk()->streamedContent();
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
+        $this->assertStringContainsString("'+62", $csv);
+    }
+
+    public function test_signature_upload_refuses_svg(): void
+    {
+        $this->as(Role::ROLE_ADMIN)->postJson('/api/digital-signatures', [
+            'id_role' => Role::where('nama_role', Role::ROLE_ADMIN)->value('id_role'),
+            'file_ttd' => UploadedFile::fake()->createWithContent('t.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>1</script></svg>'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('file_ttd');
+    }
+
+    public function test_pages_send_a_content_security_policy(): void
+    {
+        $this->assertStringContainsString("object-src 'none'", (string) $this->get('/faq')->headers->get('Content-Security-Policy'));
     }
 }

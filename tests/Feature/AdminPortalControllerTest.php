@@ -147,8 +147,15 @@ class AdminPortalControllerTest extends TestCase
         $this->patchJson('/api/admin/users/'.$admin->id_user.'/toggle-status')->assertForbidden();
         $this->postJson('/api/admin/users/batch-action', ['action' => 'delete', 'user_ids' => [$admin->id_user]])->assertForbidden();
 
+        // Admin aktif terakhir tetap dijaga, juga dari peran lain yang diberi hak kelola pengguna.
+        $matrix = app(PermissionMatrix::class)->activeMatrix();
+        $matrix['manage_users'][(string) Role::where('nama_role', Role::ROLE_SEKRETARIAT)->value('id_role')] = 'full_access';
+        $this->postJson('/api/admin/roles-permissions', ['matrix' => $matrix])->assertOk();
         $admin->update(['status_akun' => 'Nonaktif']);
-        $this->postJson('/api/admin/users/batch-action', ['action' => 'deactivate', 'user_ids' => [$otherAdmin->id_user]])->assertUnprocessable();
+        $deactivate = ['action' => 'deactivate', 'user_ids' => [$otherAdmin->id_user]];
+        $this->as(Role::ROLE_SEKRETARIAT)->postJson('/api/admin/users/batch-action', $deactivate)->assertUnprocessable();
+        // Admin yang sudah nonaktif langsung kehilangan akses.
+        $this->actingAs($admin->fresh(), 'sanctum')->postJson('/api/admin/users/batch-action', $deactivate)->assertUnauthorized();
         $this->assertSame('Aktif', $otherAdmin->fresh()->status_akun);
     }
 

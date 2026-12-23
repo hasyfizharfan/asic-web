@@ -32,7 +32,7 @@ class PasswordResetLink extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $event = config('asic.event_short_name', '4th ASIC 2027');
-        $name = trim((string) ($notifiable->participant?->full_name ?? ''));
+        $name = MailGuard::plainName($notifiable->participant?->full_name);
         $mail = (new MailMessage)
             ->subject(__('asic-notifications.password_reset.subject', ['event' => $event]))
             ->greeting($name !== '' ? __('asic-notifications.mail.greeting', ['name' => $name]) : __('asic-notifications.mail.greeting_plain'))
