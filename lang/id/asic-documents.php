@@ -64,7 +64,7 @@ return [
     'certificate' => [
         'page_title' => 'Sertifikat',
         'heading' => 'Sertifikat kehadiran',
-        'subtitle' => 'Sertifikat terbit otomatis setelah syarat terpenuhi.',
+        'subtitle' => 'Terbit serentak untuk semua peserta yang memenuhi syarat.',
         'loading' => 'Memeriksa syarat sertifikat…',
         'load_failed' => 'Status sertifikat gagal dimuat.',
         'no_registration' => 'Belum ada registrasi.',
@@ -73,7 +73,9 @@ return [
         'issuing' => 'Menerbitkan…',
         'download' => 'Unduh sertifikat',
         'issued' => 'Sertifikat sudah terbit dengan nomor :number.',
-        'name_note' => 'Nama sertifikat mengikuti profil. Periksa dulu sebelum menerbitkan.',
+        'name_note' => 'Nama sertifikat mengikuti profil. Periksa sebelum sertifikat terbit.',
+        'release_on' => 'Sertifikat terbit :date.',
+        'not_released' => 'Sertifikat baru terbit :date.',
         'checks' => [
             'registered' => 'Status pendaftaran Terdaftar',
             'attendance' => 'Tercatat hadir minimal :count sesi',
@@ -100,6 +102,15 @@ return [
             'at' => 'pada',
             'number' => 'Nomor',
         ],
+    ],
+    'release' => [
+        'title' => 'Rilis sertifikat', 'scheduled' => 'Terbit otomatis :date.', 'since' => 'Sudah dirilis sejak :date.',
+        'counts' => ':issued sudah terbit, :ready siap terbit.', 'when' => 'Tanggal dan jam rilis (WIB)', 'change' => 'Tahan lagi sampai (WIB)',
+        'save' => 'Simpan jadwal', 'now' => 'Rilis sekarang', 'failed' => 'Pengaturan rilis gagal diproses.', 'future' => 'Pilih tanggal dan jam yang belum lewat.',
+        'confirm_now' => 'Terbitkan :n sertifikat sekarang dan kirim emailnya? Sertifikat yang sudah terbit tidak bisa ditarik.',
+        'before_end' => 'Jadwal ini sebelum penutupan acara. Presenter yang belum tampil belum mendapat sertifikat.',
+        'unmarked' => ':n presenter hadir tetapi belum ditandai presentasi', 'unmarked_help' => 'Sertifikat mereka tidak terbit sampai ditandai.', 'mark' => 'Tandai presentasi',
+        'saved' => 'Sertifikat akan terbit :date.', 'released_now' => 'Sertifikat sedang diterbitkan. Emailnya dikirim bertahap.',
     ],
     'archive' => [
         'title' => 'Arsip seminar',

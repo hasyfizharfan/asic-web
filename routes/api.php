@@ -10,6 +10,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\CertificateLayoutController;
+use App\Http\Controllers\CertificateReleaseController;
 use App\Http\Controllers\CommunicationChannelController;
 use App\Http\Controllers\ContentItemController;
 use App\Http\Controllers\ContentPhotoController;
@@ -352,6 +353,13 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('/preview/{token}', [SignatureLayoutController::class, 'preview'])->whereUuid('token')->name('preview');
         Route::get('/assets/{jenis}/{source}', [SignatureLayoutController::class, 'asset'])->whereIn('source', ['signature', 'stamp'])->name('asset');
     });
+    // Waktu rilis sertifikat serentak (Sekretariat, Admin).
+    Route::prefix('events/{id_event}/certificate-release')->whereNumber('id_event')->name('api.certificate-release.')->middleware('permission:manage_registrations')->group(function (): void {
+        Route::get('/', [CertificateReleaseController::class, 'show'])->name('show');
+        Route::put('/', [CertificateReleaseController::class, 'update'])->name('update');
+        Route::post('/now', [CertificateReleaseController::class, 'now'])->name('now');
+    });
+
     Route::prefix('certificate-layout')->name('api.certificate-layout.')->middleware('permission:manage_document_templates')->group(function (): void {
         Route::put('/', [CertificateLayoutController::class, 'update'])->name('update');
         Route::delete('/', [CertificateLayoutController::class, 'reset'])->name('reset');

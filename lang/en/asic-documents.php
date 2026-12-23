@@ -64,7 +64,7 @@ return [
     'certificate' => [
         'page_title' => 'Certificate',
         'heading' => 'Attendance certificate',
-        'subtitle' => 'The certificate is issued automatically once the requirements are met.',
+        'subtitle' => 'Released at the same time for everyone who meets the requirements.',
         'loading' => 'Checking certificate requirements…',
         'load_failed' => 'Failed to load the certificate status.',
         'no_registration' => 'No registration yet.',
@@ -73,7 +73,9 @@ return [
         'issuing' => 'Issuing…',
         'download' => 'Download certificate',
         'issued' => 'The certificate has been issued with number :number.',
-        'name_note' => 'The certificate uses the name in your profile. Check it before issuing.',
+        'name_note' => 'The certificate uses the name in your profile. Check it before the release.',
+        'release_on' => 'Certificates are released on :date.',
+        'not_released' => 'Certificates are released on :date.',
         'checks' => [
             'registered' => 'Registration status is Registered',
             'attendance' => 'Recorded present in at least :count session(s)',
@@ -100,6 +102,15 @@ return [
             'at' => 'at',
             'number' => 'Number',
         ],
+    ],
+    'release' => [
+        'title' => 'Certificate release', 'scheduled' => 'Released automatically on :date.', 'since' => 'Released since :date.',
+        'counts' => ':issued issued, :ready ready to issue.', 'when' => 'Release date and time (WIB)', 'change' => 'Hold again until (WIB)',
+        'save' => 'Save schedule', 'now' => 'Release now', 'failed' => 'The release settings could not be processed.', 'future' => 'Choose a date and time in the future.',
+        'confirm_now' => 'Issue :n certificates now and email them? Issued certificates cannot be withdrawn.',
+        'before_end' => 'This is before the closing ceremony. Presenters who have not presented yet will not receive a certificate.',
+        'unmarked' => ':n presenters attended but are not marked as presented', 'unmarked_help' => 'Their certificates stay on hold until they are marked.', 'mark' => 'Mark as presented',
+        'saved' => 'Certificates will be released on :date.', 'released_now' => 'Certificates are being issued. Emails go out gradually.',
     ],
     'archive' => [
         'title' => 'Seminar archive',

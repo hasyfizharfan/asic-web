@@ -149,6 +149,7 @@ class PhaseTwoDocumentsTest extends TestCase
     public function test_certificate_issue_is_idempotent_owner_only_and_follows_template_format(): void
     {
         $this->as(Role::ROLE_ADMIN)->putJson('/api/document-templates/issued/Sertifikat', ['id_event' => $this->event->id_event, 'format_nomor' => '{SEQ}/SERT/{YYYY}'])->assertOk();
+        $this->event->update(['sertifikat_rilis_pada' => now()->subMinute()]);
         $listener = $this->listener('cert');
         $this->attend($listener);
 

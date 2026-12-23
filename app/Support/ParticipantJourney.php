@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Attendance;
+use App\Models\IssuedDocument;
 use App\Models\Participant;
 use App\Models\Registration;
 use App\Services\CertificateEligibility;
@@ -87,8 +88,8 @@ class ParticipantJourney
     }
 
     /**
-     * @return array{steps: list<array{key: string, state: string}>, current: ?string, cancelled: bool}
-     *                                                                                                  state: done | current | failed | upcoming
+     * @return array{steps: list<array{key: string, state: string}>, current: ?string, cancelled: bool, awaiting_release: bool}
+     *                                                                                                                          state: done | current | failed | upcoming
      */
     public function evaluate(Registration $registration): array
     {
@@ -115,7 +116,9 @@ class ParticipantJourney
             $done['reregistration'] = $registration->root()->reregistered_at !== null || $attended;
         }
         $done['seminar'] = $attended;
-        $done['certificate'] = $done['verification'] && $this->eligibility->evaluate($registration)['eligible'];
+        $eligible = $done['verification'] && $this->eligibility->evaluate($registration)['eligible'];
+        $released = (bool) $registration->event?->certificatesReleased();
+        $done['certificate'] = ($eligible && $released) || IssuedDocument::where('id_registration', $registration->id_registration)->where('jenis_dokumen', 'Sertifikat')->exists();
 
         $failed = [
             'selection' => $abstract?->status_abstrak === 'Ditolak',
@@ -136,6 +139,6 @@ class ParticipantJourney
             $steps[] = ['key' => $key, 'state' => $state];
         }
 
-        return ['steps' => $steps, 'current' => $current, 'cancelled' => $registration->registration_status === 'Dibatalkan'];
+        return ['steps' => $steps, 'current' => $current, 'cancelled' => $registration->registration_status === 'Dibatalkan', 'awaiting_release' => $current === 'certificate' && $eligible && ! $released];
     }
 }

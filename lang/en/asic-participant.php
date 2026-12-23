@@ -219,6 +219,7 @@ return [
                 'reregistration' => ['title' => 'See you at the conference', 'body' => 'Show your QR when you arrive, :date.', 'cta' => 'Open QR'],
                 'seminar' => ['title' => 'Join the conference', 'body' => 'Scan the QR in every session you attend.', 'cta' => 'Open attendance'],
                 'certificate' => ['title' => 'Your certificate is not ready yet', 'body' => 'Complete your attendance first.', 'cta' => 'Check requirements'],
+                'certificate_wait' => ['title' => 'Certificates are released on :release', 'body' => 'You meet all requirements. We will also email it to you.', 'cta' => 'Check requirements'],
                 'done' => ['title' => 'Your certificate is ready', 'body' => 'All steps are done.', 'cta' => 'Open certificate'],
                 'revision' => ['title' => 'Revise your abstract', 'body' => 'Upload the new version by :revision_due.', 'cta' => 'View notes'],
             ],

@@ -3,6 +3,7 @@
 use App\Models\Event;
 use App\Models\EventSession;
 use App\Models\Registration;
+use App\Services\CertificateReleaser;
 use App\Services\OverdueInvoiceProcessor;
 use App\Services\StatusNotifier;
 use App\Support\Slides;
@@ -64,6 +65,12 @@ Artisan::command('slides:remind', function () {
     $this->info("{$sent} presenter belum mengirim slide.");
 })->purpose('Ingatkan presenter oral yang belum mengirim slide');
 
+// Sertifikat serentak pada waktu rilis event; yang baru memenuhi syarat menyusul pada menit berikutnya.
+Artisan::command('certificates:release', function () {
+    $this->info(app(CertificateReleaser::class)->releaseDue().' sertifikat diterbitkan.');
+})->purpose('Terbitkan sertifikat yang waktu rilisnya sudah tiba');
+
+Schedule::command('certificates:release')->everyMinute()->withoutOverlapping(10)->runInBackground();
 Schedule::command('slides:remind')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('registration-periods:close-expired')->hourly();
 Schedule::command('invoices:process-overdue')->hourly()->withoutOverlapping();

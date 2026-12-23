@@ -26,6 +26,7 @@
         $current === 'selection' && $abstract?->status_abstrak === 'Revisi' => $abstract->revisionExpired() ? 'selection' : 'revision',
         $current === 'payment' && $invoice?->status_pembayaran === 'Ditolak' => 'payment_rejected',
         $current === 'payment' && in_array($invoice?->status_pembayaran, ['Kedaluwarsa', 'Kadaluwarsa'], true) => 'payment_failed',
+        $journey['awaiting_release'] => 'certificate_wait',
         default => $current,
     };
     $actionRoute = match ($actionKey) {
@@ -33,7 +34,7 @@
         'payment', 'payment_rejected', 'payment_failed', 'verification' => 'portal.participant.payment.checkout',
         'slides' => 'portal.participant.full-paper',
         'reregistration', 'seminar' => 'portal.participant.attendance',
-        'certificate', 'done' => 'portal.participant.certificate',
+        'certificate', 'certificate_wait', 'done' => 'portal.participant.certificate',
         default => 'portal.participant.documents',
     };
     $actionParams = [
@@ -43,6 +44,7 @@
         'due' => $due ? \App\Support\DateRange::short($due) : '-',
         'revision_due' => $abstract?->batas_revisi ? \App\Support\DateRange::short($abstract->batas_revisi) : '-',
         'date' => $eventDate,
+        'release' => $event?->certificateReleaseLabel() ?? '-',
         'slides_due' => ($slidesDue = \App\Support\Slides::due($event)) ? \App\Support\DateRange::short($slidesDue) : '-',
     ];
     $alert = in_array($actionKey, ['selection_failed', 'payment_rejected', 'payment_failed'], true);
