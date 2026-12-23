@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEventSessionRequest;
 use App\Models\Event;
 use App\Models\EventSession;
+use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -14,6 +15,16 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EventSessionController extends Controller
 {
+    private const QR_FIELDS = ['qr_token', 'qr_code_path'];
+
+    /** Peserta yang tahu kode QR sesi bisa absen tanpa hadir, jadi hanya petugas presensi yang boleh melihatnya. */
+    private function mayShowQr(): bool
+    {
+        $user = request()->user();
+
+        return $user !== null && app(PermissionMatrix::class)->allows($user, 'scan_attendance_qr');
+    }
+
     /**
      * Menampilkan daftar sesi dari suatu event.
      */
@@ -54,6 +65,9 @@ class EventSessionController extends Controller
             ->withAttendeeCount()
             ->orderBy('waktu', 'asc')
             ->get();
+        if ($this->mayShowQr()) {
+            $sessions->makeVisible(self::QR_FIELDS);
+        }
 
         return response()->json([
             'success' => true,
@@ -142,7 +156,7 @@ class EventSessionController extends Controller
         return response()->json([
             'success' => true,
             'message' => __('asic-api.messages.sesi_acara_berhasil_dibuat_dengan_qr_code_sesi_ter'),
-            'data' => $session,
+            'data' => $session->makeVisible(self::QR_FIELDS),
             'qr_image_url' => Storage::disk('public')->url($qrRelativePath),
         ], Response::HTTP_CREATED);
     }
@@ -182,11 +196,12 @@ class EventSessionController extends Controller
     )]
     public function showQr(int $id_session): JsonResponse
     {
+        abort_unless($this->mayShowQr(), Response::HTTP_FORBIDDEN);
         $session = EventSession::with('event')->findOrFail($id_session);
 
         return response()->json([
             'success' => true,
-            'data' => $session,
+            'data' => $session->makeVisible(self::QR_FIELDS),
             'qr_image_url' => $session->qr_code_url,
         ], Response::HTTP_OK);
     }

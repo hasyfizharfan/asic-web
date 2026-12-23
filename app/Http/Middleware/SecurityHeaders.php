@@ -21,6 +21,10 @@ class SecurityHeaders
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(self), microphone=(), geolocation=(), payment=()',
         ];
+        // Hanya untuk halaman: aturan object-src pada berkas PDF bisa mematikan penampil PDF browser.
+        if (str_contains((string) $response->headers->get('Content-Type'), 'text/html')) {
+            $headers['Content-Security-Policy'] = "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'";
+        }
         foreach ($headers as $name => $value) {
             if (! $response->headers->has($name)) {
                 $response->headers->set($name, $value);

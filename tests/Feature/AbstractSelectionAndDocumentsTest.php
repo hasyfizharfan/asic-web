@@ -257,8 +257,9 @@ class AbstractSelectionAndDocumentsTest extends TestCase
         $loa = $this->issuedLoa();
         $invoiceDoc = IssuedDocument::where('jenis_dokumen', 'Invoice')->firstOrFail();
 
-        // Tim Abstrak: LOA ya, Invoice tidak. Bendahara: Invoice ya, LOA tidak.
-        $this->as(Role::ROLE_TIM_ABSTRAK)->get("/api/documents/{$loa->id_document}/download")->assertOk();
+        // Tim Abstrak: tidak keduanya (LoA memuat nama penulis). Sekretariat: LOA ya. Bendahara: Invoice ya, LOA tidak.
+        $this->as(Role::ROLE_TIM_ABSTRAK)->get("/api/documents/{$loa->id_document}/download")->assertForbidden();
+        $this->as(Role::ROLE_SEKRETARIAT)->get("/api/documents/{$loa->id_document}/download")->assertOk();
         $this->as(Role::ROLE_TIM_ABSTRAK)->get("/api/documents/{$invoiceDoc->id_document}/download")->assertForbidden();
         $this->as(Role::ROLE_BENDAHARA)->get("/api/documents/{$invoiceDoc->id_document}/download")->assertOk();
         $this->as(Role::ROLE_BENDAHARA)->get("/api/documents/{$loa->id_document}/download")->assertForbidden();

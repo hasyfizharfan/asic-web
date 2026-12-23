@@ -15,8 +15,8 @@ class StoreDigitalSignatureRequest extends FormRequest
     {
         return [
             'id_role' => ['required', 'integer', 'exists:role,id_role'],
-            'file_ttd' => ['required', 'file', 'mimes:png,jpg,jpeg,svg', 'max:2048'],
-            'file_stempel' => ['nullable', 'file', 'mimes:png,jpg,jpeg,svg', 'max:2048'],
+            'file_ttd' => ['required', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],
+            'file_stempel' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:2048'],
         ];
     }
 
@@ -26,9 +26,9 @@ class StoreDigitalSignatureRequest extends FormRequest
             'id_role.required' => 'Peran (Role) target wajib dipilih.',
             'id_role.exists' => 'Peran (Role) tidak valid atau tidak ditemukan.',
             'file_ttd.required' => 'Berkas gambar tanda tangan wajib diunggah.',
-            'file_ttd.mimes' => 'Format berkas tanda tangan harus berupa PNG, JPG, JPEG, atau SVG.',
+            'file_ttd.mimes' => 'Format berkas tanda tangan harus berupa PNG, JPG, atau JPEG.',
             'file_ttd.max' => 'Ukuran berkas tanda tangan maksimal 2MB.',
-            'file_stempel.mimes' => 'Format berkas stempel harus berupa PNG, JPG, JPEG, atau SVG.',
+            'file_stempel.mimes' => 'Format berkas stempel harus berupa PNG, JPG, atau JPEG.',
             'file_stempel.max' => 'Ukuran berkas stempel maksimal 2MB.',
         ];
     }

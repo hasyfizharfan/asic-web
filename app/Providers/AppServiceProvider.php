@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Requests\LoginRequest;
 use App\Models\Registration;
 use App\Models\Role;
 use App\Observers\RegistrationObserver;
@@ -36,7 +37,8 @@ class AppServiceProvider extends ServiceProvider
         // Audit QA 18 Nov 2026: batasi tebakan kata sandi & spam pendaftaran. Per IP dibuat longgar
         // karena peserta satu kampus bisa berbagi IP yang sama (NAT).
         RateLimiter::for('login', fn (Request $r) => [
-            Limit::perMinute(5)->by('login|'.strtolower((string) $r->input('email')).'|'.$r->ip()),
+            // Isian yang sama dengan yang dipakai LoginRequest, supaya batasnya tidak bisa diakali lewat nama kolom lain.
+            Limit::perMinute(5)->by('login|'.LoginRequest::identifierOf($r).'|'.$r->ip()),
             Limit::perMinute(60)->by('login-ip|'.$r->ip()),
         ]);
         RateLimiter::for('register', fn (Request $r) => Limit::perMinute(10)->by('register|'.$r->ip()));

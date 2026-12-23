@@ -218,7 +218,7 @@ class UserManagementController extends Controller
         $user = DB::transaction(function () use ($validated) {
             $rawPassword = ! empty($validated['password'])
                 ? $validated['password']
-                : 'Asic2026#'.Str::random(6);
+                : Str::password(32);
 
             $userAccount = UserAccount::create([
                 'id_role' => $validated['id_role'],
@@ -715,7 +715,8 @@ class UserManagementController extends Controller
 
             UserAccount::with(['role', 'participant'])->chunk(100, function ($users) use ($handle) {
                 foreach ($users as $user) {
-                    fputcsv($handle, [
+                    // Nama/instansi diisi peserta: awalan rumus dinetralkan agar tidak dijalankan Excel.
+                    fputcsv($handle, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) && $v !== '-' ? "'".$v : $v, [
                         $user->id_user,
                         $user->participant?->full_name ?? explode('@', $user->email)[0],
                         $user->email,
@@ -723,7 +724,7 @@ class UserManagementController extends Controller
                         $user->participant?->institution ?? '-',
                         $user->status_akun,
                         $user->created_at?->toDateTimeString(),
-                    ]);
+                    ]));
                 }
             });
 

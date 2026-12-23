@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Models\IssuedDocument;
 use App\Models\Registration;
+use App\Models\Role;
 use App\Models\UserAccount;
 use App\Support\PermissionMatrix;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,8 @@ class DocumentController extends Controller
     {
         $m = app(PermissionMatrix::class);
         $types = [];
-        if ($m->allows($user, 'review_abstracts', 'view_only')) {
+        // LoA/penolakan memuat nama penulis, jadi tidak dibuka untuk Tim Abstrak.
+        if ($m->allows($user, 'review_abstracts', 'view_only') && $user->role?->nama_role !== Role::ROLE_TIM_ABSTRAK) {
             array_push($types, 'LOA', 'Penolakan');
         }
         if ($m->allows($user, 'verify_payment', 'view_only')) {

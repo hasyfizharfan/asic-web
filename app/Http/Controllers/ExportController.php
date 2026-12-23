@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Role;
 use App\Services\ReportService;
 use App\Support\Excel\XlsxWriter;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class ExportController extends Controller
             'scope' => ['nullable', 'string', 'max:150'],
             'search' => ['nullable', 'string', 'max:150'],
         ]);
-        [$h, $rows] = $r->abstractRows($filters);
+        [$h, $rows] = $r->abstractRows($filters, $request->user()?->role?->nama_role !== Role::ROLE_TIM_ABSTRAK);
 
         return $this->download('abstrak', (new XlsxWriter)->addSheet('Abstrak', $h, $rows));
     }

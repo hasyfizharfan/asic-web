@@ -41,7 +41,7 @@ class WelcomeParticipant extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $event = config('asic.event_short_name', '4th ASIC 2027');
-        $name = trim((string) ($notifiable->participant?->full_name ?? ''));
+        $name = MailGuard::plainName($notifiable->participant?->full_name);
         $verify = $notifiable->email_verified_at === null;
 
         $mail = (new MailMessage)

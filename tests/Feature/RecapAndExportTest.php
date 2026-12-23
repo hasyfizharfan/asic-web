@@ -211,7 +211,9 @@ class RecapAndExportTest extends TestCase
         $this->assertCount(4, $rows);
         $statuses = array_column($rows, 4);
         $this->assertEqualsCanonicalizing(['Status Seleksi', 'Diterima', 'Ditolak', 'Diajukan'], $statuses);
-        $this->assertContains('timabstrak@example.test', array_column($rows, 12));
+        $this->assertContains('timabstrak@example.test', array_column($rows, 9)); // tanpa kolom identitas penulis
+        $full = $this->sheetRows($this->as(Role::ROLE_SEKRETARIAT)->get('/api/exports/abstracts')->assertOk()->getContent());
+        $this->assertContains('timabstrak@example.test', array_column($full, 12));
 
         $accepted = $this->sheetRows($this->as(Role::ROLE_TIM_ABSTRAK)->get('/api/exports/abstracts?status=Diterima')->getContent());
         $this->assertCount(2, $accepted);

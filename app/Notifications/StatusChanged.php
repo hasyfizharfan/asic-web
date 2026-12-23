@@ -94,7 +94,7 @@ class StatusChanged extends Notification implements ShouldQueue
     {
         $replace = ['id' => $this->idRegistration ?? '-'] + array_map(fn ($v) => (string) ($v ?? '-'), $this->params);
         $event = config('asic.event_short_name', '4th ASIC 2027');
-        $name = trim((string) ($notifiable->participant?->full_name ?? ''));
+        $name = MailGuard::plainName($notifiable->participant?->full_name);
         $document = $this->document();
 
         $mail = (new MailMessage)

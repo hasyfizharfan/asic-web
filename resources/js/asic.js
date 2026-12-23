@@ -167,6 +167,11 @@ window.asicRenderDocx = async (url, target) => {
     if (!response.ok) throw new Error(String(response.status));
     const { renderAsync } = await import('docx-preview');
     await renderAsync(await response.blob(), target, undefined, { inWrapper: true, ignoreLastRenderedPageBreak: true, renderAltChunks: false });
+    // Berkas berasal dari peserta: tautan javascript:/data: di dalam dokumen dimatikan.
+    target.querySelectorAll('a[href]').forEach((link) => {
+        if (!/^(https?:|mailto:|#)/i.test(link.getAttribute('href').trim())) { link.removeAttribute('href'); return; }
+        if (!link.getAttribute('href').startsWith('#')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    });
 };
 
 /** Teks UI untuk JavaScript disuntikkan dari layout (window.asicI18n, lang/{id,en}/asic-common.php 'js'). */

@@ -241,19 +241,20 @@ class ReportService
             'Jenis Partisipasi', 'Opsi Publikasi', 'Status Registrasi', 'Tanggal Registrasi', 'Status Pembayaran', 'ID Registrasi Utama'], $rows];
     }
 
-    public function abstractRows(array $f): array
+    /** $withAuthors = false: identitas penulis dihapus dan tidak bisa dicari (Tim Abstrak menilai tanpa tahu penulisnya). */
+    public function abstractRows(array $f, bool $withAuthors = true): array
     {
         $q = $this->regFilter(AbstractSubmission::with(['registration.participant.userAccount', 'registration.event', 'latestReview.reviewer']), $f, viaRegistration: true);
         $q->when(! empty($f['status']), fn ($x) => $x->where('status_abstrak', $f['status']));
         $q->when(! empty($f['scope']), fn ($x) => $x->where('scope', $f['scope']));
-        $q->when(! empty($f['search']), function ($query) use ($f): void {
+        $q->when(! empty($f['search']), function ($query) use ($f, $withAuthors): void {
             $search = trim((string) $f['search']);
-            $query->where(function ($where) use ($search): void {
+            $query->where(function ($where) use ($search, $withAuthors): void {
                 $where->where('judul_abstrak', 'like', '%'.$search.'%');
                 if (ctype_digit($search)) {
                     $where->orWhere('abstract_submission.id_abstract', (int) $search);
                 }
-                $where->orWhereHas('registration.participant', fn ($participant) => $participant
+                $withAuthors && $where->orWhereHas('registration.participant', fn ($participant) => $participant
                     ->where('first_name', 'like', '%'.$search.'%')
                     ->orWhere('last_name', 'like', '%'.$search.'%')
                     ->orWhereHas('userAccount', fn ($account) => $account->where('email', 'like', '%'.$search.'%')));
@@ -262,13 +263,12 @@ class ReportService
 
         $rows = $q->orderBy('id_abstract')->get()->map(fn (AbstractSubmission $a) => [
             $a->id_abstract, $a->judul_abstrak, $a->scope, $a->metode_presentasi, $a->status_abstrak, (string) $a->tanggal_submit,
-            $a->registration?->participant?->full_name, $a->registration?->participant?->userAccount?->email,
-            $a->registration?->participant?->institution, $a->registration?->event?->nama_event,
-            $a->latestReview?->hasil_review, $a->latestReview?->catatan_review, $a->latestReview?->reviewer?->email, (string) $a->latestReview?->tanggal_review,
+            ...($withAuthors ? [$a->registration?->participant?->full_name, $a->registration?->participant?->userAccount?->email, $a->registration?->participant?->institution] : []),
+            $a->registration?->event?->nama_event, $a->latestReview?->hasil_review, $a->latestReview?->catatan_review, $a->latestReview?->reviewer?->email, (string) $a->latestReview?->tanggal_review,
         ])->all();
 
-        return [['ID Abstrak', 'Judul', 'Scope', 'Metode Presentasi', 'Status Seleksi', 'Tanggal Submit', 'Penulis', 'Email', 'Instansi',
-            'Event', 'Hasil Review Terakhir', 'Catatan Review', 'Reviewer', 'Tanggal Review'], $rows];
+        return [['ID Abstrak', 'Judul', 'Scope', 'Metode Presentasi', 'Status Seleksi', 'Tanggal Submit',
+            ...($withAuthors ? ['Penulis', 'Email', 'Instansi'] : []), 'Event', 'Hasil Review Terakhir', 'Catatan Review', 'Reviewer', 'Tanggal Review'], $rows];
     }
 
     public function invoiceRows(array $f): array
