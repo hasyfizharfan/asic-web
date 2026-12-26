@@ -6,7 +6,7 @@ const PAD = 8;
 const GAP = 14;
 const EDGE = 12;
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
-const find = (target) => [...document.querySelectorAll('[data-tour]')].find((el) => el.dataset.tour === target && el.getClientRects().length > 0);
+const find = (target) => [...document.querySelectorAll('[data-tour]')].find((el) => el.dataset.tour === target && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden');
 
 export default function guidedTour({ page, overview, auto, key: storageKey, i18n }) {
     return {

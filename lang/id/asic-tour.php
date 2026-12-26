@@ -75,7 +75,9 @@ return [
         'portal.participant.payment.checkout' => [
             ['papers', 'Pilih invoice', 'Setiap abstrak yang diterima punya invoice sendiri. Tekan salah satu untuk membukanya.'],
             ['pay-first', 'Bayar invoice utama dulu', 'Invoice berdiskon baru bisa dibayar setelah invoice utama dibayar.'],
-            ['pay-total', 'Jumlah dan batas bayar', 'Bayar sesuai jumlah ini sebelum tanggal batasnya. Statusnya ada di sebelah kanan.'],
+            ['pay-total', 'Jumlah dan batas bayar', 'Bayar sesuai jumlah ini sebelum tanggal batasnya. Rinciannya ada di panel yang sama.'],
+            ['pay-online', 'Bayar sekarang', 'Pilih QRIS, virtual account, atau kartu di halaman berikutnya. Invoice langsung lunas tanpa unggah bukti.'],
+            ['pay-manual', 'Atau transfer sendiri', 'Buka bagian ini bila ingin mengirim ke rekening panitia dan mengunggah buktinya.'],
             ['pay-method', 'Cara membayar', 'Pilih salah satu cara. Tekan ikon salin di samping nomor rekening agar tidak salah ketik.'],
             ['pay-proof', 'Unggah bukti', 'Setelah membayar, unggah foto atau PDF buktinya. Bendahara memeriksanya, lalu receipt terbit.'],
         ],

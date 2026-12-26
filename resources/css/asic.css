@@ -773,3 +773,46 @@ input[type="file"][required]:valid { border-color: #15803D; background: #E9F6EE;
 @keyframes asic-tour-in { from { opacity: 0; } }
 .info-prose--dark, .info-prose--dark a { color: #fff; }
 .info-prose--dark li::marker { color: #E9B41A; }
+
+/* ---------- Halaman pembayaran peserta ---------- */
+/* Aula ASIC redup selama belum lunas; lampunya menyala setelah lunas. Animasinya hanya sekali, tepat setelah bayar (is-new). */
+.asic-hall { position: relative; isolation: isolate; display: grid; min-height: 440px; overflow: hidden; border-radius: 28px; background: #06291A; color: #fff; }
+.asic-hall__photo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 62%; filter: brightness(.5) saturate(.6); }
+.asic-hall::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(6 41 26 / .93), rgb(6 41 26 / .48)); }
+.asic-hall.is-lit .asic-hall__photo { filter: none; }
+.asic-hall.is-lit::before { background: rgb(4 28 18 / .66); }
+.asic-hall__main { display: flex; flex-direction: column; justify-content: center; padding: 36px 24px; }
+.asic-portal .asic-hall__title { font-size: 24px; font-weight: 700; line-height: 1.2; }
+.asic-hall__amount { margin-top: 6px; font-size: clamp(46px, 13vw, 84px); font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.asic-hall__bill { display: flex; flex-direction: column; padding: 28px 24px; background: rgb(4 28 18 / .72); }
+.asic-hall__alert { margin-top: 20px; max-width: 34rem; border-radius: 14px; background: #ffdad6; padding: 14px 18px; color: #7a0009; font-size: 17px; line-height: 1.4; }
+.asic-hall__alert > b { display: block; }
+.asic-hall__alert.is-calm { background: rgb(255 255 255 / .14); color: #fff; }
+.asic-hall__check { flex: none; width: 38px; height: 38px; stroke: #E9B41A; stroke-width: 6; }
+.asic-hall__spin { flex: none; width: 26px; height: 26px; border: 3px solid #E9B41A; border-right-color: transparent; border-radius: 50%; animation: asic-spin .8s linear infinite; }
+@media (min-width: 640px) { .asic-hall__main { padding: 48px; } .asic-hall__bill { padding: 32px 48px; } .asic-portal .asic-hall__title { font-size: 28px; } }
+@media (min-width: 1100px) { .asic-hall.is-lit::before { background: linear-gradient(90deg, rgb(4 28 18 / .9), rgb(4 28 18 / .62) 45%, rgb(4 28 18 / .12)); } .asic-hall { grid-template-columns: minmax(0, 1fr) 372px; } .asic-hall__bill { padding: 44px 36px 36px; } }
+@media (prefers-reduced-motion: no-preference) {
+    .asic-hall.is-new .asic-hall__photo { animation: asic-lights 1.8s linear both; }
+}
+/* Seperti lampu gantung: berkedip dua kali lalu terang penuh. */
+@keyframes asic-lights { 0%, 18% { filter: brightness(.5) saturate(.6); } 22% { filter: brightness(.8) saturate(.8); } 27% { filter: brightness(.55) saturate(.6); } 38% { filter: brightness(.9) saturate(.9); } 44% { filter: brightness(.6) saturate(.75); } 100% { filter: none; } }
+/* Transfer sendiri */
+.asic-manual-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 20px; border-block: 1px solid #cbd7ce; padding: 20px 4px; text-align: left; cursor: pointer; }
+.asic-manual-toggle__icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: #E2ECE5; color: #0A4527; font-size: 28px; transition: rotate .35s cubic-bezier(.2, .7, .2, 1), background-color .18s, color .18s; }
+.asic-manual-toggle:hover .asic-manual-toggle__icon { background: #0A4527; color: #fff; }
+.asic-manual-toggle[aria-expanded="true"] .asic-manual-toggle__icon { rotate: 180deg; }
+.asic-seg { display: inline-flex; flex-wrap: wrap; border-radius: 26px; background: #E2ECE5; padding: 5px; }
+.asic-seg label { position: relative; cursor: pointer; }
+.asic-seg label > span { display: block; border-radius: 99px; padding: 9px 20px; font-size: 17px; font-weight: 700; color: #3b4a41; transition: background-color .18s, color .18s; }
+.asic-seg label:hover > span { color: #0A4527; }
+.asic-seg input:checked + span { background: #0A4527; color: #fff; }
+.asic-seg input:focus-visible + span { outline: 3px solid #E9B41A; outline-offset: 2px; }
+.asic-account { display: flex; align-items: center; gap: 10px; margin-block: 2px 4px; font-size: clamp(30px, 8.4vw, 42px); font-weight: 700; line-height: 1.15; color: #0A4527; font-variant-numeric: tabular-nums; }
+.asic-account > span { min-width: 0; overflow-wrap: anywhere; }
+.asic-account.is-text { font-size: clamp(20px, 5.4vw, 26px); }
+.asic-drop { position: relative; display: flex; min-height: 168px; align-items: center; justify-content: center; border: 2px dashed #8fa596; border-radius: 20px; padding: 20px; cursor: pointer; transition: border-color .18s, background-color .18s; }
+.asic-drop:hover, .asic-drop.is-over { border-color: #0A4527; background: #EBF1EC; }
+.asic-drop.has-file { border-style: solid; border-color: #15803D; background: #E9F6EE; justify-content: flex-start; }
+.asic-drop:has(input:focus-visible) { outline: 3px solid #E9B41A; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .asic-hall__spin { animation-duration: 2.4s; } .asic-manual-toggle__icon { transition: none; } }

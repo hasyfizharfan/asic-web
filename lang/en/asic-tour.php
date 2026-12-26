@@ -74,7 +74,9 @@ return [
         'portal.participant.payment.checkout' => [
             ['papers', 'Choose an invoice', 'Each accepted abstract has its own invoice. Press one to open it.'],
             ['pay-first', 'Pay the main invoice first', 'A discounted invoice can be paid only after the main invoice has been paid.'],
-            ['pay-total', 'Amount and due date', 'Pay this amount before the due date. The status is shown on the right.'],
+            ['pay-total', 'Amount and due date', 'Pay this amount before the due date. The breakdown is in the same panel.'],
+            ['pay-online', 'Pay now', 'Choose QRIS, a virtual account, or a card on the next page. The invoice is settled right away, with no proof to upload.'],
+            ['pay-manual', 'Or transfer it yourself', 'Open this part to send money to the committee account and upload the proof.'],
             ['pay-method', 'How to pay', 'Choose one of the methods. Use the copy icon next to the account number to avoid typing mistakes.'],
             ['pay-proof', 'Upload your proof', 'After paying, upload a photo or PDF of the proof. The treasurer checks it, then your receipt is issued.'],
         ],
