@@ -228,6 +228,9 @@ return [
         'to_payments' => 'Buka antrean pembayaran',
     ],
     'payment_detail' => [
+        'online_paid' => 'Dibayar online', 'online_review_title' => 'Pembayaran online perlu ditinjau', 'online_order' => 'Nomor order', 'online_test' => 'mode uji, bukan uang asli',
+        'online_reasons' => ['amount' => 'Nominal yang dibayar berbeda dengan tagihan.', 'already_paid' => 'Invoice sudah lunas, jadi peserta membayar dua kali.', 'cancelled' => 'Registrasinya sudah dibatalkan.', 'invoice_changed' => 'Tagihan berubah setelah halaman bayar dibuat.'],
+        'online_review_help' => 'Uangnya sudah masuk ke DOKU, tetapi invoice ini tidak diubah otomatis. Cocokkan di dashboard DOKU, lalu hubungi peserta. Bila pembayarannya sah, minta peserta mengunggah buktinya untuk Anda verifikasi.',
         'title' => 'Detail pembayaran', 'back' => 'Kembali ke antrean', 'loading' => 'Memuat invoice…', 'load_failed' => 'Invoice gagal dimuat.',
         'invoice_no' => 'Nomor invoice', 'participant' => 'Peserta', 'total' => 'Total', 'status' => 'Status', 'method' => 'Metode pembayaran', 'note' => 'Catatan peserta',
         'uploaded_at' => 'Diunggah', 'view_proof' => 'Lihat bukti transfer', 'verify' => 'Verifikasi', 'reject' => 'Tolak', 'reject_prompt' => 'Alasan penolakan:',

@@ -21,6 +21,7 @@ return [
         'slides_request' => ['title' => 'Kirim slide presentasi Anda', 'body' => 'Unggah slide untuk ":title" (PPT atau PPTX) di menu Presentasi, paling lambat :due.'],
         'slides_reminder' => ['title' => 'Slide presentasi belum kami terima', 'body' => 'Unggah slide untuk ":title" (PPT atau PPTX) di menu Presentasi, paling lambat :due.'],
         'payment_proof_submitted' => ['title' => 'Bukti bayar baru masuk', 'body' => ':name mengunggah bukti bayar untuk invoice :number. Silakan diverifikasi.'],
+        'online_payment_review' => ['title' => 'Pembayaran online perlu ditinjau', 'body' => 'Ada pembayaran online untuk invoice :number yang tidak cocok dengan tagihannya. Silakan diperiksa.'],
         'abstract_submitted' => ['title' => 'Abstrak baru masuk', 'body' => '":title" (bidang :scope) menunggu keputusan Tim Abstrak.'],
         'abstract_resubmitted' => ['title' => 'Abstrak diganti peserta', 'body' => 'Peserta mengganti abstraknya menjadi ":title" (bidang :scope). Mohon tinjau versi terbaru.'],
         'sponsorship_inquiry' => ['title' => 'Permintaan kerja sama baru', 'body' => ':org mengajukan :jenis lewat website.'],

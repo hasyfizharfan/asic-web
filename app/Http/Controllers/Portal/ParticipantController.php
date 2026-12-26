@@ -10,6 +10,8 @@ use App\Models\IssuedDocument;
 use App\Models\Registration;
 use App\Models\RegistrationFee;
 use App\Models\UserAccount;
+use App\Services\Doku;
+use App\Services\OnlinePayments;
 use App\Services\PaperFamily;
 use App\Services\PublicContent;
 use App\Support\DateTimeline;
@@ -97,7 +99,11 @@ class ParticipantController extends Controller
         $view = $this->page($request, 'participant.payment.checkout');
         $invoice = $view->getData()['registration']?->invoice;
 
-        return $view->with('payFirst', $invoice ? app(PaperFamily::class)->waitsForFull($invoice) : null);
+        $doku = app(Doku::class);
+
+        return $view->with('payFirst', $invoice ? app(PaperFamily::class)->waitsForFull($invoice) : null)
+            ->with('online', $doku->availableFor($request->user()) ? app(OnlinePayments::class)->quote($invoice) : null)
+            ->with('onlineTest', $doku->sandbox());
     }
 
     public function paymentStatus(Request $request): View

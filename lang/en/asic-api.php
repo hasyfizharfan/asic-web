@@ -17,6 +17,12 @@ return [
         'addon_onsite_only' => 'The field trip is only for onsite participants.',
         'addon_no_price' => 'The fee for this additional service in :currency has not been set by the committee yet.',
         'presenter_abstract_not_accepted' => 'Presenter payment proof can only be uploaded after the abstract has been accepted.',
+        'not_payable' => 'An invoice with status ":status" cannot be paid.',
+        'online_ready' => 'The payment page is ready.',
+        'online_checked' => 'Payment status checked.',
+        'online_unavailable' => 'Online payment is not available for this invoice yet. Please use a manual transfer.',
+        'online_failed' => 'The payment page could not be opened. Try again shortly, or use a manual transfer.',
+        'online_invoice_changed' => 'The deadline has passed and your invoice has changed. Please reload this page.',
     ],
     'attendance' => [
         'qr_offline_only' => 'The personal attendance QR is only for on-site participants. Online participants record attendance with the session QR.',

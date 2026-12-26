@@ -252,6 +252,11 @@ return [
             'paper_title' => 'Full paper (:publication)', 'paper_when' => 'Submitted on :date.', 'paper_soon' => 'The submission link will appear here.', 'paper_open' => 'Use the link to submit it.', 'paper_button' => 'Submit paper',
         ],
         'checkout' => [
+            'online_title' => 'Pay online', 'online_desc' => 'Choose QRIS, a bank virtual account, or a card. Confirmed automatically, no proof to upload.',
+            'online_rate' => 'Charged as :idr (committee rate 1 USD = :rate).', 'online_btn' => 'Pay now', 'online_opening' => 'Opening the payment page…', 'online_failed' => 'Failed to open the payment page.',
+            'online_or' => 'or transfer manually', 'online_checking' => 'Checking your payment…',
+            'online_pending' => 'We have not received your payment yet. If you have paid, the status updates automatically within a few minutes. Please do not pay twice.',
+            'online_review' => 'We have received your money, but the treasurer needs to check it. Please do not pay again.', 'online_test' => 'Test mode: no real money is used.',
             'free' => 'Free', 'free_note' => 'Your attendance is free. There is nothing to pay.',
             'title' => 'Payment', 'heading' => 'Registration payment', 'subtitle' => 'Transfer, upload the proof, then wait for the treasurer to check it.',
             'loading' => 'Loading invoice…', 'load_failed' => 'Failed to load registration data.', 'no_registration' => 'No registration to bill yet.', 'invoice_failed' => 'Failed to load the invoice.',
@@ -270,7 +275,7 @@ return [
             'fee_note_domestic' => 'Interbank transfer fees are paid by the participant.',
             'expired' => 'The deadline has passed. Contact the secretariat for an extension.',
             'cancelled' => 'This registration has been cancelled because payment was not received by the last extended deadline.',
-            'amount' => 'Amount to transfer', 'amount_note' => 'The amount the committee receives must match exactly.', 'proof' => 'Transfer proof (JPG, PNG, or PDF)', 'note' => 'Note', 'send' => 'Send for verification', 'sending' => 'Sending…',
+            'amount' => 'Amount to pay', 'amount_note' => 'The amount the committee receives must match exactly.', 'proof' => 'Transfer proof (JPG, PNG, or PDF)', 'note' => 'Note', 'send' => 'Send for verification', 'sending' => 'Sending…',
             'waiting' => 'Proof sent. Waiting for treasurer verification.', 'verified' => 'Payment verified. The attendance QR (on-site participants) is on the Attendance page.',
         ],
         'reg' => [

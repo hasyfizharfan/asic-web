@@ -21,6 +21,7 @@ return [
         'slides_request' => ['title' => 'Send your presentation slides', 'body' => 'Upload the slides for ":title" (PPT or PPTX) in the Presentation menu by :due.'],
         'slides_reminder' => ['title' => 'We have not received your slides', 'body' => 'Upload the slides for ":title" (PPT or PPTX) in the Presentation menu by :due.'],
         'payment_proof_submitted' => ['title' => 'New payment proof', 'body' => ':name uploaded a payment proof for invoice :number. Please verify it.'],
+        'online_payment_review' => ['title' => 'Online payment needs review', 'body' => 'An online payment for invoice :number does not match its bill. Please check it.'],
         'abstract_submitted' => ['title' => 'New abstract submitted', 'body' => '":title" (:scope) is awaiting a decision from the Abstract Team.'],
         'abstract_resubmitted' => ['title' => 'Abstract replaced by participant', 'body' => 'A participant replaced their abstract with ":title" (:scope). Please review the latest version.'],
         'sponsorship_inquiry' => ['title' => 'New partnership inquiry', 'body' => ':org submitted a :jenis inquiry through the website.'],

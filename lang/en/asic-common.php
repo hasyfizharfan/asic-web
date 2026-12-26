@@ -44,6 +44,7 @@ return [
         'network_error' => 'Connection problem. Check your network and try again.',
         'success' => 'Done.',
     ],
+    'online_payment' => ['card' => 'Credit/debit card'],
     'payment_methods' => [
         'bank' => 'Bank transfer',
         'paypal' => 'PayPal',

@@ -228,6 +228,9 @@ return [
         'to_payments' => 'Open payment queue',
     ],
     'payment_detail' => [
+        'online_paid' => 'Paid online', 'online_review_title' => 'Online payment needs review', 'online_order' => 'Order number', 'online_test' => 'test mode, not real money',
+        'online_reasons' => ['amount' => 'The amount paid differs from the bill.', 'already_paid' => 'The invoice was already paid, so the participant paid twice.', 'cancelled' => 'The registration has been cancelled.', 'invoice_changed' => 'The bill changed after the payment page was created.'],
+        'online_review_help' => 'The money has reached DOKU, but this invoice was not changed automatically. Check the DOKU dashboard, then contact the participant. If the payment is valid, ask them to upload the proof for you to verify.',
         'title' => 'Payment detail', 'back' => 'Back to queue', 'loading' => 'Loading invoice…', 'load_failed' => 'The invoice could not be loaded.',
         'invoice_no' => 'Invoice number', 'participant' => 'Participant', 'total' => 'Total', 'status' => 'Status', 'method' => 'Payment method', 'note' => 'Participant note',
         'uploaded_at' => 'Uploaded', 'view_proof' => 'View transfer proof', 'verify' => 'Verify', 'reject' => 'Reject', 'reject_prompt' => 'Reason for rejection:',

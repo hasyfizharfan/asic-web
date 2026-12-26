@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Pembayaran online (docs/PEMBAYARAN-ONLINE.md). Kosong = tombolnya tidak muncul.
+    'doku' => [
+        'client_id' => env('DOKU_CLIENT_ID'),
+        'secret_key' => env('DOKU_SECRET_KEY'),
+        'production' => (bool) env('DOKU_PRODUCTION', false),
+        // Mode uji memakai uang bohongan: hanya akun dengan email ini yang bisa membayar online.
+        'test_emails' => env('DOKU_TEST_EMAILS'),
+    ],
+
 ];

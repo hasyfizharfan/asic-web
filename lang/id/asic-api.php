@@ -17,6 +17,12 @@ return [
         'addon_onsite_only' => 'Field trip hanya untuk peserta luring.',
         'addon_no_price' => 'Tarif layanan tambahan ini dalam :currency belum diisi panitia.',
         'presenter_abstract_not_accepted' => 'Bukti bayar presenter baru dapat diunggah setelah abstrak diterima.',
+        'not_payable' => 'Invoice berstatus ":status" tidak dapat dibayar.',
+        'online_ready' => 'Halaman pembayaran siap.',
+        'online_checked' => 'Status pembayaran diperiksa.',
+        'online_unavailable' => 'Pembayaran online belum tersedia untuk invoice ini. Gunakan transfer manual.',
+        'online_failed' => 'Halaman pembayaran tidak bisa dibuka. Coba lagi beberapa saat, atau gunakan transfer manual.',
+        'online_invoice_changed' => 'Batas bayar sudah lewat dan invoice Anda berubah. Muat ulang halaman ini.',
     ],
     'attendance' => [
         'qr_offline_only' => 'QR kehadiran pribadi hanya untuk peserta Luring. Peserta Daring mencatat kehadiran lewat QR sesi.',

@@ -34,6 +34,7 @@ Status:
 | K-22 | Syarat sertifikat | Hadir minimal **1 sesi**; presenter juga harus ditandai sudah presentasi. Proposal ASIC 2027 menulis "hadir secara penuh". | Keputusan Bang | Ditetapkan tim | 23 Des 2026 | `ASIC_CERT_MIN_SESSIONS` |
 | K-23 | Berkas poster | Presenter poster tidak mengunggah berkas, cukup membawa X-banner sendiri. | Keputusan Bang | Ditetapkan tim | 23 Des 2026 | Menu Presentasi |
 | K-24 | Rilis sertifikat | Terbit **serentak** dan otomatis pada waktu rilis, bawaan sehari setelah acara pukul 16.00 WIB (5 Agustus 2027). Bisa diubah atau dirilis langsung oleh Sekretariat dan Admin. Yang syaratnya baru lengkap setelah rilis menyusul otomatis. | Permintaan panitia; tanggalnya menunggu konfirmasi | Sementara | 23 Des 2026 | Admin > Pengaturan, Sekretariat > Kehadiran |
+| K-25 | Pembayaran online | Peserta boleh membayar lewat payment gateway (sedang diuji: DOKU) dan invoice lunas otomatis; transfer manual tetap ada. Ditagih dalam rupiah; invoice USD memakai kurs panitia. Pembayaran yang tidak cocok dengan tagihan ditinjau Bendahara. | Keputusan Bang (QRIS dinamis, 19 Des) | Mode uji, menunggu akun resmi | 26 Des 2026 | Halaman pembayaran |
 
 ## Riwayat perubahan
 - 18 Nov 2026: dokumen dibuat (K-01 s.d. K-13); K-04 s.d. K-08 diterapkan di kode (ea1c8e4).

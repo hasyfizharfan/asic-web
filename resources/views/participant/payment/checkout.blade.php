@@ -9,6 +9,7 @@
 <main class="mx-auto max-w-3xl space-y-6" x-data="{
     i18n: @js($t), loading: true, submitting: false, loadError: '', notice: '', fieldErrors: {},
     registration: null, invoice: null, payFirst: @js($payFirst !== null),
+    online: @js($online), opening: false, onlineState: '',
     async init() {
         const requestedId = @js((string) ($registration?->id_registration ?? ''));
         const response = await window.asicApi.get('/api/registrations');
@@ -25,6 +26,26 @@
         this.loading = false;
         if (!invoiceResponse.ok) { this.loadError = invoiceResponse.error || this.i18n.invoice_failed; return; }
         this.invoice = invoiceResponse.data?.data;
+        if (new URLSearchParams(location.search).has('online')) this.checkOnline();
+    },
+    async payOnline() {
+        this.opening = true;
+        const response = await window.asicApi.post('/api/invoices/' + this.invoice.id_invoice + '/online-payment', {});
+        if (response.ok && response.data?.data?.url) { window.location.assign(response.data.data.url); return; }
+        this.opening = false;
+        window.asicApi.showToast(response.error || this.i18n.online_failed);
+    },
+    async checkOnline() {
+        const url = new URL(location.href); url.searchParams.delete('online'); history.replaceState(null, '', url);
+        if (!['Menunggu Pembayaran', 'Ditolak'].includes(this.invoice.status_pembayaran)) return;
+        this.onlineState = 'checking';
+        for (let attempt = 0; attempt < 10; attempt++) {
+            if (attempt) await new Promise(done => setTimeout(done, 6000));
+            const response = await window.asicApi.post('/api/invoices/' + this.invoice.id_invoice + '/online-payment/check', {});
+            if (response.data?.data?.status_pembayaran === 'Terverifikasi') { window.location.reload(); return; }
+            if (response.data?.data?.online_status === 'Perlu Ditinjau') { this.onlineState = 'review'; return; }
+        }
+        this.onlineState = 'pending';
     },
     async uploadProof(event) {
         this.fieldErrors = {};
@@ -87,6 +108,19 @@
                 <p x-show="rejection" class="mt-1 text-[17px]"><b>{{ __('asic-participant.portal.ask.reason') }}:</b> <span x-text="rejection"></span></p>
                 <x-ui.ask topic="payment_rejected" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" class="mt-4" />
             </div>
+            <p x-show="onlineState" x-text="i18n['online_' + onlineState]" role="status" class="rounded-xl bg-[#E8F0FE] p-5 text-[17px] font-bold text-[#1a4fa0]" style="display: none;"></p>
+            @if($online)
+                <div x-show="!payFirst && !cancelled && !isFree && !['checking', 'review'].includes(onlineState) && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-4">
+                    <article class="rounded-2xl border-2 border-primary bg-[#E9F6EE] p-5">
+                        <h2 class="flex items-center gap-2.5 text-xl font-bold text-primary"><span class="material-symbols-outlined text-[26px]" aria-hidden="true">bolt</span>{{ $t['online_title'] }}</h2>
+                        <p class="mt-1 text-[16px]">{{ $t['online_desc'] }}</p>
+                        @if($online['rate'])<p class="mt-2 text-[16px] font-bold">{{ strtr($t['online_rate'], [':idr' => \App\Support\Currency::format($online['amount'], 'IDR'), ':rate' => \App\Support\Currency::format($online['rate'], 'IDR')]) }}</p>@endif
+                        <button type="button" @click="payOnline()" :disabled="opening" :aria-busy="opening" class="mt-4 inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-6 text-[17px] font-bold text-white hover:bg-[#06291A] disabled:opacity-60"><span x-text="opening ? i18n.online_opening : i18n.online_btn">{{ $t['online_btn'] }}</span><span class="material-symbols-outlined asic-arrow text-[20px]" aria-hidden="true">arrow_forward</span></button>
+                        @if($onlineTest)<p class="mt-3 text-[15px] font-bold text-[#7a5d00]">{{ $t['online_test'] }}</p>@endif
+                    </article>
+                    <p class="flex items-center gap-3 text-[15px] font-bold text-on-surface-variant"><span class="h-px flex-1 bg-surface-container-highest"></span>{{ $t['online_or'] }}<span class="h-px flex-1 bg-surface-container-highest"></span></p>
+                </div>
+            @endif
             <div data-tour="pay-method" x-show="!payFirst && !isFree && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-3 rounded-xl bg-surface-container-low p-4 text-sm">
                 <h2 class="flex items-center gap-2.5 text-xl font-bold"><span class="flex h-8 w-8 items-center justify-center rounded-2xl bg-primary text-[17px] text-white">1</span>{{ $t['methods_title'] }}</h2>
                 <p x-show="invoice.payment_qr_info" class="whitespace-pre-line" x-text="invoice.payment_qr_info"></p>
