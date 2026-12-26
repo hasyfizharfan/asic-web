@@ -255,6 +255,7 @@ return [
             'online_title' => 'Bayar online', 'online_desc' => 'Pilih QRIS, virtual account bank, atau kartu. Lunas otomatis, tanpa unggah bukti.',
             'online_rate' => 'Ditagih :idr (kurs panitia 1 USD = :rate).', 'online_btn' => 'Bayar sekarang', 'online_opening' => 'Membuka halaman bayar…', 'online_failed' => 'Halaman pembayaran gagal dibuka.',
             'online_or' => 'atau transfer manual', 'online_checking' => 'Memeriksa pembayaran Anda…',
+            'online_declined' => 'Pembayaran ditolak dan belum tercatat. Tekan Bayar sekarang untuk mencoba lagi atau memilih cara lain.',
             'online_pending' => 'Pembayaran belum kami terima. Bila sudah membayar, statusnya berubah otomatis dalam beberapa menit. Jangan membayar dua kali.',
             'online_review' => 'Uang Anda sudah diterima, tetapi perlu diperiksa Bendahara. Jangan membayar lagi.', 'online_test' => 'Mode uji: tidak memakai uang asli.',
             'free' => 'Gratis', 'free_note' => 'Kehadiran Anda gratis. Tidak ada yang perlu dibayar.',

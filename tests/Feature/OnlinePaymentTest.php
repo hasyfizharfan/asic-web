@@ -186,6 +186,10 @@ class OnlinePaymentTest extends TestCase
         $answer = Http::response(['order' => ['invoice_number' => $order->nomor_order, 'amount' => 500000], 'transaction' => ['status' => 'PENDING']]);
         $check()->assertJsonPath('data.online_status', OnlinePayment::WAITING);
 
+        // Kartu ditolak: peserta langsung diberi tahu, dan percobaan berikutnya tetap bisa melunasi pesanan yang sama.
+        $answer = Http::response(['order' => ['invoice_number' => $order->nomor_order, 'amount' => 500000], 'transaction' => ['status' => 'FAILED'], 'channel' => ['id' => 'CREDIT_CARD']]);
+        $check()->assertJsonPath('data.last_attempt_failed', true)->assertJsonPath('data.online_status', OnlinePayment::WAITING)->assertJsonPath('data.status_pembayaran', 'Menunggu Pembayaran');
+
         $this->as(Role::ROLE_PESERTA, '2')->postJson("/api/invoices/{$invoice->id_invoice}/online-payment/check")->assertForbidden();
 
         // Pemberitahuan tidak sampai: jadwal lima menitan yang menemukannya.

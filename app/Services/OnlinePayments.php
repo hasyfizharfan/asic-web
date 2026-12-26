@@ -125,11 +125,15 @@ class OnlinePayments
         return $result;
     }
 
-    /** Tanya DOKU langsung; dipakai saat peserta kembali dari halaman bayar dan bila pemberitahuan DOKU tidak sampai. */
-    public function check(OnlinePayment $order): void
+    /**
+     * Tanya DOKU langsung; dipakai saat peserta kembali dari halaman bayar dan bila pemberitahuan DOKU tidak sampai.
+     *
+     * @return bool true bila percobaan terakhir ditolak; peserta masih bisa mencoba lagi
+     */
+    public function check(OnlinePayment $order): bool
     {
         if ($order->status !== OnlinePayment::WAITING || $order->mode_uji !== $this->doku->sandbox()) {
-            return;
+            return false;
         }
         $data = $this->doku->status($order->nomor_order);
         if (data_get($data, 'transaction.status') === 'SUCCESS' && data_get($data, 'order.invoice_number') === $order->nomor_order) {
@@ -137,6 +141,8 @@ class OnlinePayments
         } elseif ($order->berlaku_sampai->copy()->addHours(2)->isPast()) {
             OnlinePayment::whereKey($order->getKey())->where('status', OnlinePayment::WAITING)->update(['status' => OnlinePayment::EXPIRED]);
         }
+
+        return data_get($data, 'transaction.status') === 'FAILED';
     }
 
     public function checkOpen(): int

@@ -44,6 +44,8 @@
             const response = await window.asicApi.post('/api/invoices/' + this.invoice.id_invoice + '/online-payment/check', {});
             if (response.data?.data?.status_pembayaran === 'Terverifikasi') { window.location.reload(); return; }
             if (response.data?.data?.online_status === 'Perlu Ditinjau') { this.onlineState = 'review'; return; }
+            // Dicek dua kali: DOKU bisa sesaat masih melaporkan percobaan sebelumnya.
+            if (attempt && response.data?.data?.last_attempt_failed) { this.onlineState = 'declined'; return; }
         }
         this.onlineState = 'pending';
     },
@@ -108,7 +110,7 @@
                 <p x-show="rejection" class="mt-1 text-[17px]"><b>{{ __('asic-participant.portal.ask.reason') }}:</b> <span x-text="rejection"></span></p>
                 <x-ui.ask topic="payment_rejected" :js="'{ id: registration?.id_registration, invoice: invoice?.nomor_invoice }'" class="mt-4" />
             </div>
-            <p x-show="onlineState" x-text="i18n['online_' + onlineState]" role="status" class="rounded-xl bg-[#E8F0FE] p-5 text-[17px] font-bold text-[#1a4fa0]" style="display: none;"></p>
+            <p x-show="onlineState" x-text="i18n['online_' + onlineState]" role="status" class="rounded-xl p-5 text-[17px] font-bold" :class="onlineState === 'declined' ? 'bg-error-container text-on-error-container' : 'bg-[#E8F0FE] text-[#1a4fa0]'" style="display: none;"></p>
             @if($online)
                 <div x-show="!payFirst && !cancelled && !isFree && !['checking', 'review'].includes(onlineState) && ['Menunggu Pembayaran', 'Ditolak'].includes(invoice.status_pembayaran)" class="space-y-4">
                     <article class="rounded-2xl border-2 border-primary bg-[#E9F6EE] p-5">

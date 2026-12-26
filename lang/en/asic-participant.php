@@ -255,6 +255,7 @@ return [
             'online_title' => 'Pay online', 'online_desc' => 'Choose QRIS, a bank virtual account, or a card. Confirmed automatically, no proof to upload.',
             'online_rate' => 'Charged as :idr (committee rate 1 USD = :rate).', 'online_btn' => 'Pay now', 'online_opening' => 'Opening the payment page…', 'online_failed' => 'Failed to open the payment page.',
             'online_or' => 'or transfer manually', 'online_checking' => 'Checking your payment…',
+            'online_declined' => 'The payment was declined and has not been recorded. Press Pay now to try again or choose another method.',
             'online_pending' => 'We have not received your payment yet. If you have paid, the status updates automatically within a few minutes. Please do not pay twice.',
             'online_review' => 'We have received your money, but the treasurer needs to check it. Please do not pay again.', 'online_test' => 'Test mode: no real money is used.',
             'free' => 'Free', 'free_note' => 'Your attendance is free. There is nothing to pay.',
