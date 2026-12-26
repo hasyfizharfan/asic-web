@@ -200,6 +200,36 @@ class OnlinePaymentTest extends TestCase
         $this->assertSame('QRIS', $order->fresh()->kanal_label);
     }
 
+    /** DOKU menutup halaman yang pembayarannya ditolak, jadi peserta harus mendapat halaman baru. */
+    public function test_a_declined_payment_gets_a_fresh_page(): void
+    {
+        $invoice = $this->invoice();
+        $order = $this->start($invoice);
+        $status = 'PENDING';
+        Http::fake(['api-sandbox.doku.com/orders/v1/status/*' => function () use (&$status, $order) {
+            return $status === null ? Http::response([], 500) : Http::response(['order' => ['invoice_number' => $order->nomor_order, 'amount' => 500000], 'transaction' => ['status' => $status], 'channel' => ['id' => 'QRIS']]);
+        }]);
+        $open = fn () => $this->as(Role::ROLE_PESERTA, '1')->postJson("/api/invoices/{$invoice->id_invoice}/online-payment")->assertOk()->json('data.url');
+
+        $this->assertSame($order->url_bayar, $open());
+        $status = null;
+        $this->assertSame($order->url_bayar, $open());
+
+        $status = 'FAILED';
+        $fresh = $open();
+        $this->assertNotSame($order->url_bayar, $fresh);
+        $this->assertSame([$fresh, 2], [OnlinePayment::latest('id_online_payment')->value('url_bayar'), OnlinePayment::count()]);
+
+        // Ternyata sudah dibayar tetapi kabarnya belum sampai: jangan buka halaman bayar lagi.
+        OnlinePayment::latest('id_online_payment')->first()->update(['nomor_order' => $order->nomor_order.'B']);
+        OnlinePayment::whereKey($order->getKey())->delete();
+        OnlinePayment::query()->update(['nomor_order' => $order->nomor_order]);
+        $status = 'SUCCESS';
+        $this->assertStringContainsString('/participant/payment/checkout', $open());
+        $this->assertSame('Terverifikasi', $this->payStatus($invoice));
+        $this->assertSame(1, OnlinePayment::count());
+    }
+
     public function test_abandoned_pages_expire(): void
     {
         $order = $this->start($this->invoice());

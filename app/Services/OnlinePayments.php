@@ -37,7 +37,10 @@ class OnlinePayments
         return $total > 0 && $amount > 0 ? ['amount' => $amount, 'rate' => $rate] : null;
     }
 
-    /** Alamat halaman bayar. Halaman yang masih berlaku dipakai lagi supaya peserta tidak membayar dua kali. */
+    /**
+     * Alamat halaman bayar. Halaman yang masih berlaku dipakai lagi supaya peserta tidak membayar dua kali,
+     * kecuali pembayarannya sudah ditolak: DOKU menutup halaman itu, jadi peserta diberi halaman baru.
+     */
     public function start(Invoice $invoice, UserAccount $user, string $returnUrl): string
     {
         return Cache::lock('online-payment:'.$invoice->id_invoice, 40)->block(25, function () use ($invoice, $user, $returnUrl): string {
@@ -46,7 +49,13 @@ class OnlinePayments
                 ->where('mode_uji', $this->doku->sandbox())->where('jumlah_idr', $quote['amount'])->where('total_tagihan', $invoice->total_tagihan)
                 ->whereNotNull('url_bayar')->where('berlaku_sampai', '>', now()->addMinutes(5))->latest('id_online_payment')->first();
             if ($open) {
-                return $open->url_bayar;
+                $failed = $this->checkQuietly($open);
+                if ($open->fresh()->status !== OnlinePayment::WAITING) {
+                    return $returnUrl;
+                }
+                if (! $failed) {
+                    return $open->url_bayar;
+                }
             }
 
             $due = OverdueInvoiceProcessor::dueDate($invoice);
@@ -128,7 +137,7 @@ class OnlinePayments
     /**
      * Tanya DOKU langsung; dipakai saat peserta kembali dari halaman bayar dan bila pemberitahuan DOKU tidak sampai.
      *
-     * @return bool true bila percobaan terakhir ditolak; peserta masih bisa mencoba lagi
+     * @return bool true bila percobaan terakhir ditolak; peserta bisa mencoba lagi lewat halaman bayar baru
      */
     public function check(OnlinePayment $order): bool
     {
@@ -145,6 +154,18 @@ class OnlinePayments
         return data_get($data, 'transaction.status') === 'FAILED';
     }
 
+    /** Sama seperti check(), tetapi gangguan di DOKU hanya dicatat. */
+    public function checkQuietly(OnlinePayment $order): bool
+    {
+        try {
+            return $this->check($order);
+        } catch (Throwable $e) {
+            Log::warning('payment.online_check_failed', ['order' => $order->nomor_order, 'error' => $e->getMessage()]);
+
+            return false;
+        }
+    }
+
     public function checkOpen(): int
     {
         if (! $this->doku->configured()) {
@@ -153,11 +174,7 @@ class OnlinePayments
         $orders = OnlinePayment::where('status', OnlinePayment::WAITING)->where('mode_uji', $this->doku->sandbox())
             ->where('dibuat_pada', '<', now()->subMinute())->orderBy('id_online_payment')->limit(100)->get();
         foreach ($orders as $order) {
-            try {
-                $this->check($order);
-            } catch (Throwable $e) {
-                Log::warning('payment.online_check_failed', ['order' => $order->nomor_order, 'error' => $e->getMessage()]);
-            }
+            $this->checkQuietly($order);
         }
 
         return $orders->count();

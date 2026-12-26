@@ -65,14 +65,7 @@ class OnlinePaymentController extends Controller
         }
 
         $order = OnlinePayment::where('id_invoice', $id_invoice)->latest('id_online_payment')->first();
-        $failed = false;
-        if ($order && $this->doku->configured()) {
-            try {
-                $failed = $this->payments->check($order);
-            } catch (Throwable $e) {
-                Log::warning('payment.online_check_failed', ['order' => $order->nomor_order, 'error' => $e->getMessage()]);
-            }
-        }
+        $failed = $order && $this->doku->configured() && $this->payments->checkQuietly($order);
 
         return $this->ok(__('asic-api.payment.online_checked'), [
             'status_pembayaran' => $invoice->fresh()->status_pembayaran,
