@@ -7,9 +7,8 @@ use App\Models\Invoice;
 use App\Models\PaymentProof;
 use App\Models\Role;
 use App\Models\UserAccount;
-use App\Services\PaperFamily;
+use App\Services\InvoiceSettlement;
 use App\Services\StaffNotifier;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -43,26 +42,8 @@ class PaymentProofController extends Controller
 
         $outcome = DB::transaction(function () use ($id_invoice, $user, $request, $input) {
             $invoice = Invoice::with(['registration.participant', 'registration.abstractSubmission'])->lockForUpdate()->find($id_invoice);
-            if (! $invoice) {
-                return ['error' => Response::HTTP_NOT_FOUND, 'message' => __('asic-api.messages.invoice_tidak_ditemukan')];
-            }
-            if ($invoice->registration?->participant?->id_user !== $user->id_user) {
-                return ['error' => Response::HTTP_FORBIDDEN, 'message' => __('asic-api.messages.anda_bukan_pemilik_invoice_ini')];
-            }
-            // KF-20: presenter membayar setelah abstrak diterima (invoice lama yang terbit dini tidak dihapus).
-            if ($invoice->registration?->isPresenter() && $invoice->registration->abstractSubmission?->status_abstrak !== 'Diterima') {
-                return ['error' => Response::HTTP_UNPROCESSABLE_ENTITY, 'message' => __('asic-api.payment.presenter_abstract_not_accepted')];
-            }
-            if (! in_array($invoice->status_pembayaran, ['Menunggu Pembayaran', 'Ditolak'], true)) {
-                return ['error' => Response::HTTP_CONFLICT, 'message' => "Bukti tidak dapat diunggah pada invoice berstatus '{$invoice->status_pembayaran}'."];
-            }
-            $due = $invoice->tanggal_jatuh_tempo_baru ?? $invoice->tanggal_jatuh_tempo;
-            if ($due && Carbon::parse($due)->endOfDay()->isPast()) {
-                return ['error' => Response::HTTP_UNPROCESSABLE_ENTITY, 'message' => __('asic-api.messages.batas_waktu_pembayaran_invoice_sudah_terlewat')];
-            }
-
-            if ($full = app(PaperFamily::class)->waitsForFull($invoice)) {
-                return ['error' => Response::HTTP_UNPROCESSABLE_ENTITY, 'message' => __('asic-api.papers.pay_full_first', ['id' => $full->id_registration])];
+            if ($blocker = app(InvoiceSettlement::class)->blocker($invoice, $user)) {
+                return $blocker;
             }
 
             $path = $request->file('file_bukti')->store('payment-proofs/'.$invoice->id_invoice, 'local');

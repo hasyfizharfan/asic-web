@@ -287,7 +287,7 @@ class ReportService
 
     public function paymentRows(array $f): array
     {
-        $q = $this->regFilter(Invoice::with(['registration.participant.userAccount', 'latestPaymentProof.verification.treasurer']), $f, viaRegistration: true);
+        $q = $this->regFilter(Invoice::with(['registration.participant.userAccount', 'latestPaymentProof.verification.treasurer', 'paidOnline']), $f, viaRegistration: true);
         $q->when(! empty($f['status']), fn ($x) => $x->where('status_pembayaran', $f['status']));
 
         $rows = $q->orderBy('id_invoice')->get()->map(function (Invoice $i) {
@@ -298,12 +298,12 @@ class ReportService
                 $i->nomor_invoice, $i->registration?->participant?->full_name, $i->registration?->participant?->userAccount?->email,
                 $i->status_pembayaran, (float) $i->total_tagihan, $proof?->nominal_transfer !== null ? (float) $proof->nominal_transfer : null,
                 (string) $proof?->tanggal_upload, $ver?->hasil_verifikasi, $ver?->alasan_penolakan, $ver?->treasurer?->email, (string) $ver?->tanggal_verifikasi,
-                $i->mata_uang ?? Currency::IDR,
+                $i->mata_uang ?? Currency::IDR, $i->paidOnline?->kanal_label, $i->paidOnline?->nomor_order, (string) $i->paidOnline?->dibayar_pada,
             ];
         })->all();
 
         return [['Nomor Invoice', 'Peserta', 'Email', 'Status Pembayaran', 'Total Tagihan', 'Nominal Transfer', 'Tanggal Upload Bukti',
-            'Hasil Verifikasi', 'Alasan Penolakan', 'Bendahara', 'Tanggal Verifikasi', 'Mata Uang'], $rows];
+            'Hasil Verifikasi', 'Alasan Penolakan', 'Bendahara', 'Tanggal Verifikasi', 'Mata Uang', 'Dibayar Online Lewat', 'Nomor Order Online', 'Tanggal Bayar Online'], $rows];
     }
 
     /** Ringkasan rekap multi-sheet untuk ekspor. @return array<string, array{0: array<int,string>, 1: array<int, array<int,mixed>>}> */

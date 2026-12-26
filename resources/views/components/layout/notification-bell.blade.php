@@ -14,11 +14,11 @@
         certificate_issued: 'workspace_premium', invoice_extended: 'event_repeat', invoice_expired: 'event_busy',
         invoice_repriced: 'price_change', invoice_full_price: 'price_change', registration_cancelled: 'block', payment_valid: 'paid', payment_invalid: 'money_off',
         abstract_accepted: 'thumb_up', abstract_rejected: 'thumb_down', reregistered: 'how_to_reg', slides_request: 'co_present', slides_reminder: 'co_present',
-        payment_proof_submitted: 'upload_file', abstract_submitted: 'description', abstract_resubmitted: 'restart_alt', sponsorship_inquiry: 'handshake'
+        payment_proof_submitted: 'upload_file', online_payment_review: 'currency_exchange', abstract_submitted: 'description', abstract_resubmitted: 'restart_alt', sponsorship_inquiry: 'handshake'
     },
     tone(kind) {
         if (['rejection_issued', 'invoice_expired', 'registration_cancelled', 'payment_invalid', 'abstract_rejected'].includes(kind)) return 'bg-[#FDECEA] text-error';
-        if (['invoice_extended', 'invoice_repriced', 'invoice_full_price', 'abstract_resubmitted', 'slides_reminder'].includes(kind)) return 'bg-[#FEF6D8] text-[#7a5d00]';
+        if (['invoice_extended', 'invoice_repriced', 'invoice_full_price', 'abstract_resubmitted', 'slides_reminder', 'online_payment_review'].includes(kind)) return 'bg-[#FEF6D8] text-[#7a5d00]';
         return 'bg-[#E2ECE5] text-primary';
     },
     async count() {

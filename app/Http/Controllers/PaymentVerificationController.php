@@ -5,14 +5,14 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ApiResponses;
 use App\Http\Requests\VerifyPaymentRequest;
 use App\Models\Invoice;
+use App\Models\OnlinePayment;
 use App\Models\PaymentProof;
 use App\Models\PaymentVerification;
 use App\Models\UserAccount;
-use App\Services\DocumentService;
+use App\Services\InvoiceSettlement;
 use App\Services\OverdueInvoiceProcessor;
 use App\Services\PaperFamily;
 use App\Services\StatusNotifier;
-use App\Support\Slides;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,7 +47,7 @@ class PaymentVerificationController extends Controller
             return $this->fail(__('asic-api.messages.status_pembayaran_tidak_valid'), Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $invoices = Invoice::with(['registration.participant.userAccount', 'latestPaymentProof.verification'])
+        $invoices = Invoice::with(['registration.participant.userAccount', 'latestPaymentProof.verification', 'paidOnline'])
             ->when($status !== 'all', fn ($q) => $q->where('status_pembayaran', $status))
             ->when($request->filled('id_event'), fn ($q) => $q->whereHas('registration', fn ($r) => $r->where('id_event', $request->integer('id_event'))))
             ->when($request->filled('search'), fn ($q) => $q->where('nomor_invoice', 'like', '%'.$request->string('search').'%'))
@@ -70,6 +70,7 @@ class PaymentVerificationController extends Controller
         $invoice = Invoice::with([
             'registration.participant.userAccount', 'invoiceDetails',
             'paymentProofs' => fn ($q) => $q->orderBy('id_payment_proof'), 'paymentProofs.verification.treasurer:id_user,email',
+            'onlinePayments' => fn ($q) => $q->whereIn('status', [OnlinePayment::PAID, OnlinePayment::REVIEW])->orderBy('id_online_payment'),
         ])->find($id_invoice);
 
         if (! $invoice) {
@@ -174,14 +175,7 @@ class PaymentVerificationController extends Controller
 
             $receipt = null;
             if ($valid) {
-                $invoice->update(['status_pembayaran' => 'Terverifikasi']);
-                $receipt = app(DocumentService::class)->issue($invoice->registration, 'Receipt', [
-                    'invoice_nomor' => $invoice->nomor_invoice,
-                    'amount' => $invoice->total_tagihan,
-                    'currency' => $invoice->mata_uang ?? 'IDR',
-                    'verified_at' => $verification->tanggal_verifikasi,
-                    'items' => $invoice->invoiceDetails()->get(['jenis_biaya', 'deskripsi', 'jumlah', 'harga_satuan', 'subtotal'])->toArray(),
-                ]);
+                $receipt = app(InvoiceSettlement::class)->settle($invoice, $verification->tanggal_verifikasi);
             } else {
                 $invoice->update(['status_pembayaran' => 'Ditolak']);
             }
@@ -199,11 +193,7 @@ class PaymentVerificationController extends Controller
             'verification:'.$outcome['verification']->id_verification,
             ['reason' => $outcome['verification']->alasan_penolakan]
         );
-        // Setelah lunas, tugas presenter oral berikutnya adalah mengirim slide.
-        $paid = $outcome['invoice']->registration->fresh();
-        if (Slides::missing($paid)) {
-            app(StatusNotifier::class)->notify($paid, 'slides_request', 'slides:'.$paid->id_registration, Slides::params($paid));
-        }
+        app(InvoiceSettlement::class)->remindSlides($outcome['invoice']->registration);
 
         Log::info('payment.verified', [
             'id_invoice' => $outcome['invoice']->id_invoice, 'id_payment_proof' => $outcome['proof']->id_payment_proof,

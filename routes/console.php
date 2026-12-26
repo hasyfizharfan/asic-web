@@ -4,6 +4,7 @@ use App\Models\Event;
 use App\Models\EventSession;
 use App\Models\Registration;
 use App\Services\CertificateReleaser;
+use App\Services\OnlinePayments;
 use App\Services\OverdueInvoiceProcessor;
 use App\Services\StatusNotifier;
 use App\Support\Slides;
@@ -70,6 +71,12 @@ Artisan::command('certificates:release', function () {
     $this->info(app(CertificateReleaser::class)->releaseDue().' sertifikat diterbitkan.');
 })->purpose('Terbitkan sertifikat yang waktu rilisnya sudah tiba');
 
+// Pembayaran online yang pemberitahuannya tidak sampai: tanyakan langsung ke DOKU.
+Artisan::command('payments:check-online', function () {
+    $this->info(app(OnlinePayments::class)->checkOpen().' pembayaran online diperiksa.');
+})->purpose('Periksa pembayaran online yang belum ada kabarnya');
+
+Schedule::command('payments:check-online')->everyFiveMinutes()->withoutOverlapping(10);
 Schedule::command('certificates:release')->everyMinute()->withoutOverlapping(10)->runInBackground();
 Schedule::command('slides:remind')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('registration-periods:close-expired')->hourly();

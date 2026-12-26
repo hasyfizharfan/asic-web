@@ -44,6 +44,7 @@ return [
         'network_error' => 'Koneksi bermasalah. Periksa jaringan lalu coba lagi.',
         'success' => 'Berhasil.',
     ],
+    'online_payment' => ['card' => 'Kartu kredit/debit'],
     'payment_methods' => [
         'bank' => 'Transfer bank',
         'paypal' => 'PayPal',

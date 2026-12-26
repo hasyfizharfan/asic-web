@@ -76,6 +76,17 @@ class Invoice extends Model
         return $this->hasOne(PaymentProof::class, 'id_invoice', 'id_invoice')->latestOfMany('id_payment_proof');
     }
 
+    public function onlinePayments(): HasMany
+    {
+        return $this->hasMany(OnlinePayment::class, 'id_invoice', 'id_invoice');
+    }
+
+    public function paidOnline(): HasOne
+    {
+        return $this->hasOne(OnlinePayment::class, 'id_invoice', 'id_invoice')
+            ->ofMany(['id_online_payment' => 'max'], fn ($q) => $q->where('status', OnlinePayment::PAID));
+    }
+
     public function isVerified(): bool
     {
         return $this->status_pembayaran === 'Terverifikasi';

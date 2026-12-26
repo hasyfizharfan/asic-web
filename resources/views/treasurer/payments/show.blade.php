@@ -72,6 +72,14 @@
                 <div class="sm:col-span-2"><dt class="text-sm text-on-surface-variant">{{ $t['note'] }}</dt><dd class="whitespace-pre-line" x-text="latestProof.catatan_peserta"></dd></div>
             </template>
         </dl>
+        <template x-for="order in invoice?.online_payments || []" :key="order.id_online_payment">
+            <div class="rounded-xl p-4" :class="order.catatan ? 'bg-[#FEF6D8] text-[#5c4600]' : 'bg-[#E9F6EE] text-primary'">
+                <p class="font-bold" x-text="order.catatan ? i18n.online_review_title : i18n.online_paid"></p>
+                <p x-text="[order.kanal_label, order.dibayar_idr === null ? '' : window.asicMoney(order.dibayar_idr, 'IDR'), asicDateTime(order.dibayar_pada), order.mode_uji ? i18n.online_test : ''].filter(Boolean).join(' · ')"></p>
+                <p class="text-sm" x-text="i18n.online_order + ': ' + order.nomor_order"></p>
+                <p x-show="order.catatan" class="mt-2 text-sm font-semibold" x-text="(i18n.online_reasons[order.catatan] || '') + ' ' + i18n.online_review_help"></p>
+            </div>
+        </template>
         <template x-if="latestProof"><button type="button" class="act-btn" @click="window.asicPreview('/api/payment-proofs/' + latestProof.id_payment_proof + '/file', @js($t['view_proof']), window.asicFileKind(latestProof.file_bukti))"><span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>{{ $t['view_proof'] }}</button></template>
         <div x-show="invoice?.status_pembayaran === 'Menunggu Verifikasi' && latestProof" class="flex gap-3">
             <button type="button" :disabled="busy" @click="verify(true)" class="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white">{{ $t['verify'] }}</button>

@@ -28,6 +28,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\LegalDocumentController;
 use App\Http\Controllers\MyNotificationController;
 use App\Http\Controllers\MyProfileController;
+use App\Http\Controllers\OnlinePaymentController;
 use App\Http\Controllers\PaperController;
 use App\Http\Controllers\ParticipantDirectoryController;
 use App\Http\Controllers\ParticipantFileController;
@@ -83,6 +84,8 @@ Route::get('/public/downloads', [PublicDownloadController::class, 'index'])->nam
 Route::get('/public/archive', [PublicArchiveController::class, 'index'])->name('api.public.archive.index');
 Route::get('/public/archive/{id_event}', [PublicArchiveController::class, 'show'])->whereNumber('id_event')->name('api.public.archive.show');
 Route::post('/public/sponsorship-inquiries', [SponsorshipInquiryController::class, 'publicStore'])->middleware('throttle:5,1')->name('api.public.sponsorship-inquiries.store');
+// Pemberitahuan dari server DOKU (tanpa login; keasliannya diperiksa lewat tanda tangan).
+Route::post('/payments/doku/notification', [OnlinePaymentController::class, 'notification'])->middleware('throttle:300,1')->name('api.payments.doku.notification');
 
 // =========================================================================
 // 2. AUTHENTICATED ROUTES
@@ -256,6 +259,10 @@ Route::middleware(['auth:sanctum'])->group(function () {
     // -----------------------------------------------------------------
     Route::post('/invoices/{id_invoice}/payment-proofs', [PaymentProofController::class, 'store'])
         ->whereNumber('id_invoice')->middleware('permission:pay_registration')->name('api.invoices.payment-proofs.store');
+    Route::post('/invoices/{id_invoice}/online-payment', [OnlinePaymentController::class, 'store'])
+        ->whereNumber('id_invoice')->middleware(['permission:pay_registration', 'throttle:20,1'])->name('api.invoices.online-payment.store');
+    Route::post('/invoices/{id_invoice}/online-payment/check', [OnlinePaymentController::class, 'check'])
+        ->whereNumber('id_invoice')->middleware(['permission:pay_registration', 'throttle:40,1'])->name('api.invoices.online-payment.check');
     Route::middleware('permission:verify_payment,view_only')->group(function () {
         Route::get('/payments', [PaymentVerificationController::class, 'index'])->name('api.payments.index');
         Route::get('/payments/{id_invoice}', [PaymentVerificationController::class, 'show'])->whereNumber('id_invoice')->name('api.payments.show');

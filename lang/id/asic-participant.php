@@ -252,6 +252,11 @@ return [
             'paper_title' => 'Makalah lengkap (:publication)', 'paper_when' => 'Dikirim pada :date.', 'paper_soon' => 'Tautan pengiriman akan muncul di sini.', 'paper_open' => 'Kirim lewat tautan berikut.', 'paper_button' => 'Kirim makalah',
         ],
         'checkout' => [
+            'online_title' => 'Bayar online', 'online_desc' => 'Pilih QRIS, virtual account bank, atau kartu. Lunas otomatis, tanpa unggah bukti.',
+            'online_rate' => 'Ditagih :idr (kurs panitia 1 USD = :rate).', 'online_btn' => 'Bayar sekarang', 'online_opening' => 'Membuka halaman bayar…', 'online_failed' => 'Halaman pembayaran gagal dibuka.',
+            'online_or' => 'atau transfer manual', 'online_checking' => 'Memeriksa pembayaran Anda…',
+            'online_pending' => 'Pembayaran belum kami terima. Bila sudah membayar, statusnya berubah otomatis dalam beberapa menit. Jangan membayar dua kali.',
+            'online_review' => 'Uang Anda sudah diterima, tetapi perlu diperiksa Bendahara. Jangan membayar lagi.', 'online_test' => 'Mode uji: tidak memakai uang asli.',
             'free' => 'Gratis', 'free_note' => 'Kehadiran Anda gratis. Tidak ada yang perlu dibayar.',
             'title' => 'Pembayaran', 'heading' => 'Pembayaran registrasi', 'subtitle' => 'Transfer, unggah bukti, lalu tunggu bendahara memeriksa.',
             'loading' => 'Memuat invoice…', 'load_failed' => 'Data pendaftaran gagal dimuat.', 'no_registration' => 'Belum ada pendaftaran untuk ditagihkan.', 'invoice_failed' => 'Invoice gagal dimuat.',
@@ -270,7 +275,7 @@ return [
             'fee_note_domestic' => 'Biaya transfer antarbank ditanggung peserta.',
             'expired' => 'Batas bayar sudah lewat. Hubungi sekretariat untuk perpanjangan.',
             'cancelled' => 'Registrasi ini dibatalkan karena pembayaran tidak diterima sampai batas perpanjangan terakhir.',
-            'amount' => 'Jumlah yang harus ditransfer', 'amount_note' => 'Jumlah yang diterima panitia harus persis sama.', 'proof' => 'Bukti transfer (JPG, PNG, atau PDF)', 'note' => 'Catatan', 'send' => 'Kirim untuk verifikasi', 'sending' => 'Mengirim…',
+            'amount' => 'Jumlah yang harus dibayar', 'amount_note' => 'Jumlah yang diterima panitia harus persis sama.', 'proof' => 'Bukti transfer (JPG, PNG, atau PDF)', 'note' => 'Catatan', 'send' => 'Kirim untuk verifikasi', 'sending' => 'Mengirim…',
             'waiting' => 'Bukti sudah dikirim. Menunggu verifikasi bendahara.', 'verified' => 'Pembayaran terverifikasi. QR kehadiran (peserta luring) tersedia di halaman Kehadiran.',
         ],
         'reg' => [
