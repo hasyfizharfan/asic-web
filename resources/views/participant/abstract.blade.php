@@ -2,16 +2,19 @@
 @extends('layouts.portal', ['role' => 'participant', 'roleName' => __('asic-participant.portal.abstract.title'), 'nav' => $participantNav])
 
 @section('content')
-<main class="mx-auto max-w-3xl space-y-6" x-data="{
+<main class="mx-auto {{ $sent ? 'max-w-5xl' : 'max-w-3xl' }} space-y-6" x-data="{
     i18n: @js($t), registrations: [], registration: null, abstractSubmission: null,
-    loading: true, submitting: false, loadError: '', fieldErrors: {}, editing: false, adding: @js($adding), quotes: @js($quotes), publication: '',
+    loading: true, submitting: false, loadError: '', fieldErrors: {}, editing: false, adding: @js($adding), sent: @js($sent), quotes: @js($quotes), publication: '',
     get revising() { return this.abstractSubmission?.status_abstrak === 'Revisi' && (!this.abstractSubmission.batas_revisi || new Date(String(this.abstractSubmission.batas_revisi).slice(0, 10) + 'T23:59:59+07:00') > new Date()); },
     get canReplace() { return this.abstractSubmission?.status_abstrak === 'Diajukan' || this.revising; },
     startEdit() {
         this.editing = true;
         this.$nextTick(() => { const f = this.$refs.absForm; f.judul_abstrak.value = this.abstractSubmission.judul_abstrak || ''; f.scope.value = this.abstractSubmission.scope || ''; f.kata_kunci.value = this.abstractSubmission.kata_kunci || ''; f.metode_presentasi.value = this.registration.attendance_mode === 'Daring' ? 'Oral' : (this.abstractSubmission.metode_presentasi || 'Oral'); f.judul_abstrak.focus(); });
     },
-    async init() { await this.load(); },
+    async init() {
+        if (this.sent) { const url = new URL(location.href); url.searchParams.delete('terkirim'); history.replaceState(null, '', url); }
+        await this.load();
+    },
     async load() {
         this.loading = true;
         const response = await window.asicApi.get('/api/registrations');
@@ -32,13 +35,15 @@
         const response = await window.asicApi.upload('/api/registrations/' + this.registration.id_registration + (this.adding ? '/papers' : '/abstract'), new FormData(event.target));
         this.submitting = false;
         if (!response.ok) { this.fieldErrors = response.errors || {}; window.asicApi.showToast(response.error || this.i18n.submit_failed); return; }
-        if (this.adding) { window.location.assign(@js(route('portal.participant.abstract')) + '?id_registration=' + response.data.data.id_registration); return; }
+        // Kiriman baru (bukan ganti berkas): muat ulang supaya sisa jatah dan harga abstrak berikutnya ikut terbaru.
+        if (this.adding || !this.abstractSubmission) { window.location.assign(@js(route('portal.participant.abstract')) + '?id_registration=' + (this.adding ? response.data.data.id_registration : this.registration.id_registration) + '&terkirim=1'); return; }
         this.editing = false; event.target.reset();
         await this.load();
         window.asicApi.showToast(response.data?.message || this.i18n.submitted, 'success');
     }
 }">
-    <header>
+    @includeWhen($sent, 'participant._abstract-sent')
+    <header @if($sent) x-show="!sent" style="display: none;" @endif>
         @if($adding)<a href="{{ route('portal.participant.abstract', ['id_registration' => $registration->id_registration]) }}" class="mb-2 inline-flex items-center gap-1.5 text-[16px] font-bold text-primary hover:underline"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>{{ __('asic-papers.back') }}</a>@endif
         <h1 class="text-2xl font-bold text-on-surface">{{ $adding ? __('asic-papers.form_title') : $t['heading'] }}</h1>
         @if($adding)<p class="mt-2 text-[17px] text-on-surface-variant">{{ __('asic-papers.form_lead') }}</p>@endif
@@ -116,7 +121,7 @@
         </form>
     </section>
     @if(! $adding && $paperBlock === null)
-        <section data-tour="paper-add" class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
+        <section data-tour="paper-add" @if($sent) x-show="!sent" style="display: none;" @endif class="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest p-6">
             <div class="min-w-0 max-w-md flex-1 basis-72">
                 <h2 class="text-xl font-bold">{{ __('asic-papers.add_title') }}</h2>
                 <p class="mt-1 text-[16px] text-on-surface-variant">{{ __('asic-papers.add_body', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>
@@ -125,7 +130,7 @@
             <a href="{{ route('portal.participant.abstract', ['baru' => 1]) }}" class="inline-flex h-12 items-center gap-2 rounded-xl border border-primary px-6 text-[16px] font-bold text-primary hover:bg-[#E2ECE5]"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>{{ __('asic-papers.add_cta') }}</a>
         </section>
     @elseif(! $adding && $paperBlock === 'limit')
-        <p class="text-[16px] text-on-surface-variant">{{ __('asic-papers.limit', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>
+        <p @if($sent) x-show="!sent" style="display: none;" @endif class="text-[16px] text-on-surface-variant">{{ __('asic-papers.limit', ['max' => \App\Services\PaperFamily::MAX_PAPERS]) }}</p>
     @endif
 </main>
 @endsection
