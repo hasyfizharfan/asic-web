@@ -91,7 +91,11 @@ class ParticipantController extends Controller
         $current = $view->getData()['registration'];
         $adding = $request->boolean('baru') && $view->getData()['paperBlock'] === null;
 
-        return $view->with(['adding' => $adding, 'quotes' => $adding ? app(PaperFamily::class)->quotes($current) : []]);
+        // Baru saja mengirim: kabar berhasil + ajakan mengirim abstrak lain. Hilang bila halamannya dimuat ulang.
+        $sent = ! $adding && $request->boolean('terkirim') && $current?->abstractSubmission?->status_abstrak === 'Diajukan';
+        $offer = $adding || ($sent && $view->getData()['paperBlock'] === null);
+
+        return $view->with(['adding' => $adding, 'sent' => $sent, 'quotes' => $offer ? app(PaperFamily::class)->quotes($current) : []]);
     }
 
     public function checkout(Request $request): View

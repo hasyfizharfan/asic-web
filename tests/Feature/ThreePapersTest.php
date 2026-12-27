@@ -308,6 +308,26 @@ class ThreePapersTest extends TestCase
         $this->get(route('portal.participant.abstract', ['id_registration' => $other->id_registration]))->assertViewHas('registration', fn ($r) => ! $r->is($other));
     }
 
+    public function test_after_submitting_the_participant_is_invited_to_send_another(): void
+    {
+        $first = $this->registration('1');
+        $abstract = $this->abstractFor($first);
+        $page = fn (Registration $r) => $this->as(Role::ROLE_PESERTA, '1')->get(route('portal.participant.abstract', ['id_registration' => $r->id_registration, 'terkirim' => 1]))->assertOk();
+        $title = __('asic-papers.sent.title');
+
+        $page($first)->assertViewHas('sent', true)->assertSee($title)->assertSee('Rp 625.000')->assertSee(trans_choice('asic-papers.sent.left', 2, ['n' => 2]));
+        $this->get(route('portal.participant.abstract'))->assertViewHas('sent', false)->assertDontSee($title);
+
+        // Abstrak ketiga: kabar berhasil tetap ada, ajakannya tidak.
+        $this->send($first)->assertCreated();
+        $third = Registration::findOrFail($this->send($first)->assertCreated()->json('data.id_registration'));
+        $page($third)->assertSee($title)->assertDontSee(__('asic-papers.sent.price'))->assertSee(__('asic-papers.limit', ['max' => 3]));
+
+        // Sudah diputuskan: alamat lama tidak menampilkan kabar "terkirim" lagi.
+        $abstract->update(['status_abstrak' => 'Diterima']);
+        $page($first)->assertViewHas('sent', false)->assertDontSee($title);
+    }
+
     public function test_faq_is_added_to_sites_that_already_have_their_information_pages(): void
     {
         $migration = require database_path('migrations/2026_12_23_100003_add_three_papers_faq.php');
